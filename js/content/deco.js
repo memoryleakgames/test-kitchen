@@ -22,6 +22,7 @@
     warm: "Still warm. Drizzle might manage. Frosting is braver.",
     cool: "It is cool. Frosting will stay where you put it.",
     cold: "It is frozen. Frosting will hold on tight.",
+    chilly: "Straight from the cold. Frosting will stay right where you put it.",
     back: "Your decorations are back on. Add more, or wipe it clean.",
     melt: "It is sliding! Butter goes soft at 90°F, and this is a lot hotter.",
     soft: "It is getting soft at the edges. It is still warm in there.",

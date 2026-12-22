@@ -88,13 +88,13 @@
   dish("jiggle", "Pineapple Wobbler", "The canned kind, for a good reason", "jello", [{ a: { gelatin: 2, juice: 3, pinecan: 2 } }, smooth()], { pan: "cake", heat: "fridge", min: 240 }, "", true);
   dish("cheesecake", "Cheesecake", "Low heat, no cracks", "cheesecake", [{ a: { creamcheese: 4, sugar: 2 } }, smooth("fast"), { a: { egg: 2, vanilla: 1 } }, smooth()], { pan: "cake", heat: "low", min: 45 }, "");
   dish("amaretti", "Almond Cookies", "No wheat at all", "almondcookie", [{ a: { white: 2, sugar: 2, almond: 4 } }, smooth()], { pan: "sheet", heat: "medium", min: 15 }, "");
-  dish("applecake", "Apple Pecan Cake", "Soft fruit, crunchy nuts", "cake", [{ a: { butter: 2, brown: 2 } }, smooth("fast"), { a: { egg: 2, milk: 1 } }, smooth("fast"), { a: { flour: 2, powder: 2, cinnamon: 1, apple: 1, pecan: 2 } }, smooth()], { pan: "cake", heat: "medium", min: 45 }, "");
+  dish("applecake", "Apple Pecan Cake", "Soft fruit, crunchy nuts", "cake", [{ a: { butter: 2, brown: 2 } }, smooth("fast"), { a: { egg: 2, milk: 1 } }, smooth("fast"), { a: { flour: 2, powder: 2, cinnamon: 1, apple: 2, pecan: 2 } }, smooth()], { pan: "cake", heat: "medium", min: 45 }, "");
 
   // ---- three more dares
   function made(id) { var q = TK.recipes.filter(function (r) { return r.id === id; })[0]; return { steps: TK.recipeSteps(q).filter(function (s) { return s.do === "add" || s.do === "mix" || s.do === "rest" || s.do === "toast"; }), o: q.o }; }
   TK.dares.push({ id: "fresh", name: "Beat the pineapple", ask: "Set gelatin with fresh pineapple in it. The clue is a hot, dry pan.", win: function (M, J, r) { return J.name === "jello" && r.pineapple > 0; }, ex: { steps: [{ do: "add", what: "pineapple", n: 2 }, { do: "toast", min: 4 }, { do: "add", what: "gelatin", n: 2 }, { do: "add", what: "juice", n: 3 }, { do: "mix", speed: "slow", until: "m3" }], o: { pan: "cake", heat: "fridge", min: 240 } } },
-    { id: "pull", name: "Stretch the cheese", ask: "Make something so stretchy that I have to stand on a chair.", win: function (M) { return M.stringy > 0.55 && M.cheesy > 0.15; }, ex: { steps: [{ do: "add", what: "mozz", n: 3 }], o: { pan: "cake", heat: "medium", min: 5 } } },
-    { id: "layers", name: "Bake in layers", ask: "Make a biscuit with layers. The clue is in the freezer.", win: function (M, J) { return J.name === "flaky" && J.score >= 72; }, ex: made("biscuits") });
+    { id: "pull", name: "Stretch the cheese", ask: "Make something so stretchy that I have to stand on a chair.", win: function (M) { return M.stringy > 0.55 && M.cheesy > 0.15 && M.lost < 0.6; }, ex: { steps: [{ do: "add", what: "mozz", n: 3 }], o: { pan: "cake", heat: "medium", min: 5 } } },
+    { id: "layers", name: "Bake in layers", ask: "Make a biscuit with layers. The clue is very cold.", win: function (M, J) { return J.name === "flaky" && J.score >= 72; }, ex: made("biscuits") });
 
   // ---- what they say about toppings
   function to(t) { return function (n) { return t || n; }; }

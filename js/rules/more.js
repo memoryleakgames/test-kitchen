@@ -140,6 +140,7 @@
     if (f.id === "bland" || f.id === "fakeout") f.not = (f.not || []).concat(PLAIN);
     if (/^(flat|dry|sunk|overfizz)$/.test(f.id)) f.for = f.for.concat(f.id === "flat" ? ["cornbread"] : ["cornbread", "almondcake", "flaky"]);
     if (/^(crumbly|overmixed)$/.test(f.id)) f.for = f.for.concat("cornbread"); if (f.id === "overmixed" || f.id === "pale") f.for = f.for.concat("flaky");
+    if (f.id === "pale") f.not = (f.not || []).concat("flaky"); // a biscuit this small dries out before it gets dark
     if (f.id === "salty") f.not = (f.not || []).concat("cheesepull", "frico", "cheesepool", "quesadilla", "snackmix", "popcorn");
     if (f.id === "sour") f.not = (f.not || []).concat("jam", "jello", "eaten", "unset", "fruitsalad", "icedrink", "bakedfruit");
     if (f.id === "sweet") f.not = f.not.concat("jam", "bites", "jello", "fruitsalad");

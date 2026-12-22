@@ -30,7 +30,7 @@
 - Save key: `ml.tk.save`. Kept dishes store their finished look, so new rules never change them.
 - Jokes are about the food, never the player. Raw flour, egg or batter always gets the safety line.
 - Ingredient numbers: `fdc` in `foods.js` is the USDA FoodData Central id. Keep it when changing a row, and leave it off for estimates.
-- **Shelves.** Every food has `at` in `foods.js`: pantry, fridge, spice or snack, the way it is kept at home once it is open (ketchup in the fridge, bananas out of it, tins in the pantry). The doors on the shelf come from `TK.places`; a food pack can add its own. "Used lately" shows once three foods have been used. A recipe opens the right door by itself.
+- **Shelves.** Every food has `at` in `foods.js`: pantry, fridge, crisper, spice or snack, the way it is kept at home once it is open (ketchup in the fridge, bananas out of it, tins in the pantry). The doors on the shelf come from `TK.places`; a food pack can add its own. "Used lately" shows once three foods have been used. A recipe opens the right door by itself.
 - **Adding a food:** numbers and `at` in `foods.js` (USDA source, or say it is an estimate), an icon in `art.js`, a `TK.pip` line, and if it stays whole, a `chunk` color and a `shape` with a drawing in `PIECE` (`draw.js`). Mark it `fix: 1` only if "Make it edible" should reach for it; that list stays short so the search stays quick. `wheat` is what makes gluten, not `starch`.
 - Good dishes are named after their main flavor: `TASTES` in `book.js`, first match wins.
 - `js/ui/input.js` is the studio's v3 helper plus one local fix in `moveFocus` (marked). Offer it to the master copy before copying a newer one over it.
@@ -54,3 +54,6 @@
 - Food shapes are in `TK.looks` (what it is) and `FORMS` in `ui/dishes.js` (how it is drawn, opened and garnished). `ui/stove.js` draws the cookers.
 - A dish keeps its own name, with a plain-English line under it. Real tools do the work. Jokes are about the food, never the culture. Before a pack is released, someone who grew up with the food checks it.
 - `tests-ui/guided.cjs` follows recipes with real taps. Run it after changing a step, a button or a rule.
+- **Second wave** (Dec 2026): foods in `content/morefoods.js`, behavior and the Fridge tool in `rules/more.js`, words and recipes in `content/more.js`, drawings in `ui/moreart.js` and `ui/moredishes.js`. Raw fruit holds its water as `juice` (locked in until heat or sugar lets it out) and ice is `frozen`; `TK.mixState` lets a rule change the bowl while it is being mixed. A dish form with `baking` borrows another form's drawing while it is still in the pan.
+- The fridge sets `cold()` like the freezer does, but nothing freezes in it: check `tool === 'fridge'` or `frost` before saying "frozen".
+- Recipes in the menu are grouped by pack, so take the recipe number from `data-q`, never from the position on screen.
