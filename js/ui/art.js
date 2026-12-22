@@ -316,5 +316,5 @@ const DOOR = {
   last: () => [e(60, 60, 48, 48, R(.35, .3, '#fff', '#fff0c8', '#ffd97a'), ''), l('M60 60V30M60 60L80 72', INK, 7) + e(60, 60, 5, 5, INK) + hi('M24 52Q28 32 44 24', 4)]
 };
 const door = (k, extra) => wrap(DOOR[k], '-6 -10 132 132', extra);
-window.ART = { icon, door, prop, tool, toolOf, image, taster, wrap, tools: { G, H, R, clip, p, l, n, hi, sh, ln, q, e, dots, sparkle, seeded, INK } };
+window.ART = { pictures: ART, doors: DOOR, icon, door, prop, tool, toolOf, image, taster, wrap, tools: { G, H, R, clip, p, l, n, hi, sh, ln, q, e, dots, sparkle, seeded, INK } };
 })();

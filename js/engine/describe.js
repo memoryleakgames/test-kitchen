@@ -18,9 +18,9 @@
     return out.map(function (v, j) { return Math.min(v, c[j]); });
   }
   TK.toast = toast;
-  function pieces(items, heat, brown) { // the bits you can still recognize
+  function pieces(items, heat, all, toasted) { // the bits you can still recognize
     var out = [];
-    for (var k in items) { var F = TK.foods[k]; if (!F.chunk) continue; var soft = F.taste.goo || F.taste.choc; out.push({ shape: k === "sardine" ? "fish" : k === "puffs" ? "stick" : k === "mallow" ? "pillow" : F.shape ? F.shape : k === "gummy" ? "bear" : "drop", n: items[k], color: F.taste.goo || F.taste.cheese ? toast(hex(F.chunk), brown * 0.8) : mix(hex(F.chunk), [30, 22, 20], brown / 9), heat: heat, melt: soft ? cl((heat - 120) / 90) : 0, brown: brown }); }
+    for (var k in items) { var F = TK.foods[k]; if (!F.chunk) continue; var brown = all + Math.min(3, (toasted && toasted[k] || 0) * 0.22), soft = F.taste.goo || F.taste.choc; out.push({ shape: k === "sardine" ? "fish" : k === "puffs" ? "stick" : k === "mallow" ? "pillow" : F.shape ? F.shape : k === "gummy" ? "bear" : "drop", n: items[k], color: F.taste.goo || F.taste.cheese ? toast(hex(F.chunk), brown * 0.8) : mix(hex(F.chunk), [30, 22, 20], brown / 9), heat: heat, melt: soft ? cl((heat - 120) / 90) : 0, brown: brown }); }
     return out;
   }
   // judged is left out while it is still cooking
@@ -45,7 +45,7 @@
       slices: zs.map(function (z) { return { d: z.d || 1, set: TK.setOf(z, p), brown: z.brown }; }),
       tunnels: M.m.stretch && M.gluten > 0.9 && M.sugar > 0.09 ? 1 : 0, lumps: M.wetFlour ? cl((0.75 - M.even) / 0.75) : 0, cracks: M.set > 0.75 && (M.str > 0.55 || M.lift > 1.6) && !M.ice ? 1 : 0,
       simmer: cl((M.coreNow - 150) / 60), boiledOff: M.lost, smoke: M.brown > 3 ? 1 : 0, over: M.volcano ? cl((cl((M.coreNow - 90) / 95) - 0.6) / 0.4) : 0, volcano: !!M.volcano, frost: M.ice || 0, blobs: M.goo && form === "pool" && !M.ice ? 1 : 0,
-      pieces: pieces(p.items, M.core, M.brown), hot: M.coreNow
+      pieces: pieces(p.items, M.core, M.brown, p.toast), hot: M.coreNow
     };
     TK.looks.forEach(function (f) { f(M, out); });
     return out;
@@ -55,7 +55,7 @@
   TK.describeBowl = function (p) {
     var m = p.m, x = p.mix, foam = m.foamCap && m.starch < 60 ? x.foam * cl(m.foamy * 1.6) : 0, whip = m.creamy > 0.5 ? Math.min(1, x.whip) : 0, gas = p.zones[0].s[TK.IX.gas];
     var specks = []; for (var k in p.items) specks.push({ n: p.items[k], color: TK.foods[k].color, wet: !!TK.foods[k].wet, chunk: TK.foods[k].chunk || null, long: k === "sardine" });
-    return { g: m.g, dry: m.water + m.fat < 0.3 * m.g ? 1 : 0, full: cl((m.g * (1 + 1.5 * Math.min(1, foam) + 0.8 * whip)) / 1500), color: mix(TK.colorOf(p.items), [255, 253, 244], cl(Math.max(foam, whip)) * 0.75), even: x.even, airy: cl(Math.max(foam, whip)), broken: (x.foam > 1.2 && foam > 0.3) || (whip && x.whip > 1.3) ? 1 : 0,
+    return { g: m.g, crush: x.crush, bits: pieces(p.items, 70, 0, p.toast), dry: m.water + m.fat < 0.3 * m.g ? 1 : 0, full: cl((m.g * (1 + 1.5 * Math.min(1, foam) + 0.8 * whip)) / 1500), color: mix(TK.colorOf(p.items), [255, 253, 244], cl(Math.max(foam, whip)) * 0.75), even: x.even, airy: cl(Math.max(foam, whip)), broken: (x.foam > 1.2 && foam > 0.3) || (whip && x.whip > 1.3) ? 1 : 0,
       peak: whip ? cl((x.whip - 0.35) / 0.55) : cl((x.foam - 0.25) / 0.6), stretchy: m.stretch && x.gluten > 0.75 ? 1 : 0, fizz: gas, dusty: m.starch > 20 && x.even < 0.5 ? 1 : 0, splashy: m.water > 40 && x.even < 0.95 ? 1 : 0, specks: specks };
   };
 })(typeof window !== "undefined" ? window : globalThis);

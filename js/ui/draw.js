@@ -160,6 +160,8 @@ function goo(c, d, X, Y, z) {
 
 // ---- the top of the food, seen from a little above
 const HEAPS = { powder: heap, swirl, butter };
+// whole dishes with a shape of their own, from dishes.js: { draw, tall, area, open, foot }
+const FORMS = {};
 // points along the back edge. A slab has squarish back corners, half a cookie is round
 function behind(d, x0, Y, hw, z, flat, on) {
   const L = [], n = d.sheet ? 2 : on ? 16 : 9, deep = d.sheet ? hw * .52 : on ? 3.1 : DEEP;
@@ -203,13 +205,14 @@ const bi = s => s % 4;
 // ---- decorations (TK.dress): strokes of frosting and drizzle, then toppings. x is in units from the middle, y from 0 (the plate) to 1 (the top)
 const SIX = [[-9.4, 4.7], [0, 4.9], [9.4, 4.7], [-10.4, 0], [0, -.2], [10.4, 0]]; // where the cookies lie on the sheet
 const high = d => tall0(d, false), sized = d => d.sheet ? .66 : 1, WIDE = { frosting: 2.9, drizzle: .7 };
-const BIG = { bits: .72, candle: 1.15, cherry: .95, dollop: 1.05, drop: .72, bear: .85, pillow: 1.02, berry: .82, tree: 1.35, fish: 1.55 };
+const BIG = { bits: .72, candle: 1.15, cherry: .95, dollop: 1.05, drop: .72, bear: .85, pillow: 1.02, berry: .82, tree: 1.35, fish: 1.55, specks: 1, pat: 1.7, gloss: 1.9, spoonful: 1.9, leaf: .95, dice: .8, round: 1.1, wedge: 1.5 };
 // where a decoration can land: hi and lo are the top and bottom of the food at x, on is false for the bare plate next to it
 function reach(d, x) {
-  if (d.sheet) return Math.abs(x) < 14.6 ? { hi: 4.9 + 5 * TILT * 2 + .6, lo: -2, on: true } : null;
+  if (FORMS[d.form]) { const a = FORMS[d.form].area(d), u = 1 - (x / a.hw) ** 2; if (u > 0) return { hi: a.y + a.b * Math.sqrt(u), lo: a.y - a.b * Math.sqrt(u), on: true }; }
+  else if (d.sheet) return Math.abs(x) < 14.6 ? { hi: 4.9 + 5 * TILT * 2 + .6, lo: -2, on: true } : null;
   const runny = d.form === 'pool' && !isGoo(d), H = high(d), a = Math.abs(x);
   if (d.form === 'solid' || runny) { const hw = runny ? 10 : 9.6; if (a < hw - .2) { if (!d._b) Object.defineProperty(d, '_b', { value: behind(d, 0, 0, hw, 1, runny, runny) }); const L = d._b; let i = 1; while (i < L.length - 1 && L[i][0] < x) i++; const p = L[i - 1], q = L[i], t = q[0] > p[0] ? cl((x - p[0]) / (q[0] - p[0])) : 0; return { hi: -(p[1] + (q[1] - p[1]) * t) - .25, lo: runny ? VZ * edge(d, x / hw, true) : 0, on: true }; } if (runny) return null; }
-  else if (a < 8.6) return { hi: H * (d.form === 'swirl' ? 1 - a / 10 : Math.sqrt(1 - a * a / 90)) - .3, lo: 0, on: true };
+  else if (a < 8.6 && !FORMS[d.form]) return { hi: H * (d.form === 'swirl' ? 1 - a / 10 : Math.sqrt(1 - a * a / 90)) - .3, lo: 0, on: true };
   return a < 12.4 ? { hi: 3.6 * Math.sqrt(1 - a * a / 160), lo: -3 * Math.sqrt(1 - a * a / 160), on: false } : null;
 }
 const front = d => d.form === 'solid' && !d.sheet ? VZ * edge(d, 0, false) / high(d) : .5;
@@ -235,7 +238,9 @@ function dress(c, d, X, Y, z, grown) {
     if (f && L.length && d.form === 'solid' && !d.sheet) { // the front is in the shade of the top, which turns a flat shape into a cake
       const e = new Path2D, lip = i => { const u = i / 20 - 1, y = VZ * edge(d, u, false); return [X + u * 11.6 * z, Y - (y + .35 + .12 * Math.sin(i * 1.7)) * z]; }; e.moveTo(...lip(0)); for (let i = 1; i <= 40; i++) e.lineTo(...lip(i)); e.lineTo(X + 14 * z, Y + 3 * z); e.lineTo(X - 14 * z, Y + 3 * z); e.closePath(); c.save(); c.clip(e); for (const q of L) { c.strokeStyle = c.fillStyle = css(dark(q.col, .5), .2 * (1 - .5 * q.m)); c.lineWidth = q.w * z; c.stroke(q.path); } c.restore(); } }
   c.globalAlpha = sunk ? .8 : 1;
-  D.t.map((t, i) => [t, i]).sort((a, b) => b[0].r - a[0].r || b[0].y - a[0].y).forEach(([t, i]) => { const q = BIG[t.shape] * (d.sheet ? .72 : 1) * z, stand = t.shape === 'candle' ? .25 : 0; piece(c, { shape: t.shape, color: t.color, melt: t.m, brown: 0, heat: 70, n: 1 }, i, X + t.x * z, Y - (t.y * H - stand - (t.shape === 'candle' || t.r || !D.s.some(s => s.k === 'frosting') ? 0 : t.sag || 0)) * z, q, ['candle', 'dollop', 'cherry'].includes(t.shape) ? 0 : ((i * 37) % 13 / 13 - .5) * 1.1, z); });
+  // a torn or cut round bread shows only its back half, so what was near the front moves up there with it
+  const A = d.cut && d.form === 'round' ? FORMS.round.area(d) : null, up = y => A ? A.y + Math.abs(y - A.y) - 1.4 : y;
+  D.t.map((t, i) => [t, i]).sort((a, b) => b[0].r - a[0].r || b[0].y - a[0].y).forEach(([t, i]) => { const q = BIG[t.shape] * (d.sheet ? .72 : 1) * z, stand = t.shape === 'candle' ? .25 : 0; piece(c, { shape: t.shape, color: t.color, melt: t.m, brown: 0, heat: 70, n: 1 }, i, X + t.x * z, Y - (up(t.y * H) - stand - (t.shape === 'candle' || t.r || !D.s.some(s => s.k === 'frosting') ? 0 : t.sag || 0)) * z, q, ['candle', 'dollop', 'cherry'].includes(t.shape) ? 0 : ((i * 37) % 13 / 13 - .5) * 1.1, z); });
   c.restore();
 }
 // the frosting you see edge on, along the top of a cut slice and down its two ends
@@ -255,9 +260,9 @@ function mine(d, cookie) { const H = high(d), k = SIX.indexOf(cookie), s = []; f
 function busiest(d) { const n = SIX.map((q, i) => [0, i]), H = high(d), hit = (x, y, k) => { n[nearest(x, y)][0] += k; }; d.deco.s.forEach(s => along(s.p, H).forEach(p => hit(...p, 1))); d.deco.t.forEach(t => hit(t.x, t.y * H, 4)); return n.sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 2).map(q => SIX[q[1]]); }
 
 // bare: in a pan, so no white edge of its own. cut on a cookie sheet means one whole cookie behind and one sliced in front
-function food(c, d, X, Y, z, cut, t, still, bare) { plain(c, d, X, Y, z, cut, t, still, bare); if (d.deco && (!cut || d.form !== 'solid')) dress(c, d, X, Y, z); }
+function food(c, d, X, Y, z, cut, t, still, bare) { plain(c, d, X, Y, z, cut, t, still, bare); if (d.deco && (!cut || d.form !== 'solid')) dress(c, cut ? { ...d, cut } : d, X, Y, z); }
 function plain(c, d, X, Y, z, cut, t, still, bare) {
-  if (still && isGoo(d)) return goo(c, d, X, Y, z); if (HEAPS[d.form]) return HEAPS[d.form](c, d, X, Y, z);
+  if (still && isGoo(d)) return goo(c, d, X, Y, z); if (HEAPS[d.form]) return HEAPS[d.form](c, d, X, Y, z); if (FORMS[d.form]) return FORMS[d.form].draw(c, d, X, Y, z, !!cut, still ? 0 : t, bare);
   const flat = d.form === 'pool', on = bare && !d.sheet, hw = d.sheet ? Math.min(5.1, 2.35 * d.spread) : on ? 10.2 : 9.6, small = z < 9;
   if (d.sheet && !cut) { for (const [x, y, s] of [[-9.4, -4.7, 3], [0, -4.9, 14], [9.4, -4.7, 25], [-10.4, 0, 36], [0, .2, 47], [10.4, 0, 58]]) disc(c, d, X + x * z, Y + y * z, hw, z, s + d.seed, bare); return; }
   const two = d.sheet && d.deco && cut ? busiest(d) : null, over = (q, x, y, r) => { const p = new Path2D; p.ellipse(x, y - 1.6 * z, r * 1.25 * z, r * .95 * z + 1.6 * z, 0, 0, TAU); c.save(); c.clip(p); dress(c, mine(d, q), x - q[0] * z, y + q[1] * z, z); c.restore(); };
@@ -365,6 +370,6 @@ function smoke(c, X, Y, z, t, n) { // sticker puffs: three round lumps with one 
     for (const [u, v, k] of [[-.8, .15, .75], [.1, -.35, 1], [.95, .2, .7]]) { P.moveTo(x + u * r + r * k, y + v * r); P.arc(x + u * r, y + v * r, r * k, 0, TAU); }
     c.globalAlpha = Math.min(1, p * 8, (1 - p) * 2.2); c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = Math.max(2, z * .5); c.stroke(P); c.fillStyle = '#b9acd0'; c.fill(P); c.fillStyle = '#d8cfe8'; c.beginPath(); c.arc(x - r * .25, y - r * .6, r * .42, 0, TAU); c.fill();
   } c.restore(); }
-const tall0 = (d, cut) => isGoo(d) ? 8.6 : d.form === 'swirl' ? 11 : d.form === 'butter' ? 7.6 : d.form === 'powder' ? 5.2 * Math.min(1.5, d.h) + 1 : (d.sheet ? cut ? 6 : 7.5 : DEEP) + VZ * Math.max(...[0, .3, .6].map(u => edge(d, u, d.form === 'pool')), edge(d, .3, d.form === 'pool', .9));
-root.DRAW = { INK, fish: PIECE.fish, food, slab, pan, panBack, plate, face, smoke, backing, ink, shine, css, pop, pale, dark, rng, isGoo, tall: (d, cut) => tall0(d, cut) + (!d.deco ? 0 : d.deco.t.some(t => t.shape === 'candle') ? 4.4 : .9), high, front, reach, dress, piece, SIX, BIG };
+const tall0 = (d, cut) => FORMS[d.form] ? FORMS[d.form].tall(d, cut) : isGoo(d) ? 8.6 : d.form === 'swirl' ? 11 : d.form === 'butter' ? 7.6 : d.form === 'powder' ? 5.2 * Math.min(1.5, d.h) + 1 : (d.sheet ? cut ? 6 : 7.5 : DEEP) + VZ * Math.max(...[0, .3, .6].map(u => edge(d, u, d.form === 'pool')), edge(d, .3, d.form === 'pool', .9));
+root.DRAW = { INK, PIECE, FORMS, fish: PIECE.fish, food, slab, pan, panBack, plate, face, smoke, backing, ink, shine, css, pop, pale, dark, rng, isGoo, tall: (d, cut) => tall0(d, cut) + (!d.deco ? 0 : d.deco.t.some(t => t.shape === 'candle') ? 4.4 : .9), high, front, reach, dress, piece, SIX, BIG };
 })(typeof window !== 'undefined' ? window : globalThis);

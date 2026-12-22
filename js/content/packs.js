@@ -59,7 +59,8 @@
   TK.good.push("tortilla", "roti", "manoushe", "arepas", "injera", "scallioncake", "flatbread", "tacos", "pozole", "tamal", "salsa", "ricepot", "flan", "churro", "fried");
 
   // a dish with one ingredient that changes its name
-  TK.variants.ricepot = { tomato: "Arroz Rojo", rice: "Plain Rice" };
+  // rice takes its name from the tomato, even when there is more broth in the pot than anything else
+  var variant = TK.variant; TK.variant = function (page, r) { return page === "ricepot" ? (r.tomato ? "Arroz Rojo" : "Plain Rice") : variant(page, r); };
   TK.variants.stew = { broth: "Hot Broth", water: "Hot Water, With a Lid", tomato: "Tomato Soup", milk: "Hot Milk", cola: "Boiled Soda", hominy: "A Pot of Corn", pork: "Pork Stew", sardine: "Fish Stew", gummy: "Boiled Bears" };
   TK.variants.skillet = { pork: "Pork in a Pan", onion: "Fried Onions", tomato: "Hot Tomatoes", egg: "Scramble", tortilla: "Warm Tortillas", gummy: "Pan-Fried Bears", rice: "Dry Rice, Toasted", sardine: "Fish in a Pan" };
   TK.variants.rawmeat = {}; TK.variants.flatbread = { masa: "Corn Flatbread", arepa: "Corn Flatbread", teff: "Teff Flatbread", whole: "Whole Wheat Flatbread", oats: "Oat Flatbread", banana: "Banana Flatbread" };

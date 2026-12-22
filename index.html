@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Test Kitchen</title>
-<meta name="claude:search" content="A playable early version of a baking experiment game drawn as glossy stickers with realistic slices, with a screen for each step: gather, mix, cook, decorate and taste. Settings, picture dares and a sticker album of your own dishes are in there too. You put any mix of forty ingredients, sensible or terrible, into a stand mixer, mix slow or fast, pick a pan, a heat or the freezer, and a time, spread on frosting or drizzle and drop on toppings, then cut open the result. A food science engine works out heat, rising, setting, browning and freezing. Three tasters react, and the scientist remakes the dish to find what mattered most.">
+<meta name="claude:search" content="A playable early version of a baking experiment game drawn as glossy stickers with realistic slices, with a screen for each step: gather, mix, cook, decorate and taste. Settings, picture dares and a sticker album of your own dishes are in there too. You put any mix of sixty ingredients, sensible or terrible, into a stand mixer, mix slow or fast or crush it in a stone mortar, pick the oven, a griddle, a pot, a steamer, hot oil or the freezer, a heat and a time, spread on frosting or drizzle and drop on toppings, then cut open the result. A food science engine works out heat, rising, setting, browning and freezing. Three tasters react, and the scientist remakes the dish to find what mattered most.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Put anything in the bowl, bake it, then cut it open and find out what happened. An early test version.">
 <meta name="robots" content="noindex">
@@ -13,17 +13,20 @@
 <div id="shelf" role="group" aria-label="The ingredients"><div id="shead"><h2>Ingredients</h2><button id="sx" class="red" aria-label="Close the ingredients">Close</button></div><div id="doors" role="group" aria-label="Where to look"></div><div id="ing"></div></div>
 <div id="tray" role="group" aria-label="On the counter"></div>
 <div id="mid"></div><div id="barbox"><div id="bar" role="img" hidden></div></div>
+<div id="ways" role="group" aria-label="Other ways to prepare it"><button id="wm" aria-pressed="false"></button><button id="wt">Toast it</button><button id="wr">Let it rest</button></div>
 <div id="hold"><button id="ms" class="hold">Hold: slow</button><button id="mf" class="hold">Hold: fast</button></div>
-<div id="range"><div id="set"><button id="pa"></button><button id="he"></button><button id="ti"></button></div><h2 id="clock"></h2><div id="win"></div></div>
+<div id="range"><div id="set"><button id="co"></button><button id="pa"></button><button id="he"></button><button id="ti"></button></div><h2 id="clock"></h2><div id="win"></div></div>
 <div id="cake"></div><div id="coat"><button id="dc"></button><div id="icing" role="group" aria-label="Frosting or drizzle"></div><div id="flav" role="group" aria-label="Flavor"></div></div><div id="tops" role="group" aria-label="Toppings"></div>
 <div id="acts"><button id="rb" class="g">Recipes</button><button id="db" class="g">Dares</button><button id="bo" class="g">Album</button><button id="pan" class="m c">Pantry</button><button id="bb" class="m">Bowl</button><button id="tomix" class="g red">Mix it</button><button id="tocook" class="m red">Cook it</button><button id="go" class="c red">Bake it</button><button id="dy" class="d">Do it for me</button><button id="du" class="d">Undo</button><button id="dw" class="d">Wipe it off</button><button id="dv" class="d red">Serve it</button><button id="sk" class="b">Skip to the end</button></div>
 </div>
 <div id="inb" class="pop" role="dialog" aria-label="In the bowl" hidden><h2>In the bowl</h2><p id="inw"></p><div id="in"></div><div class="row"><button id="un">Unmix it</button><button id="em">Empty it</button></div><button id="ix" class="red">Back to mixing</button></div>
 
+<div id="nap" class="pop" role="dialog" aria-label="Let it rest" hidden><h2>Let it rest</h2><p>Put a cloth over the bowl and wait. How long?</p><div class="row" id="napl"></div><button id="napx" class="red">Never mind</button></div>
+
 <section id="res" hidden><div id="back2"></div><div class="card" id="say"><h1 id="ti2" tabindex="-1"></h1><p id="why"></p><button id="np" hidden>New sticker! See it</button><p id="rv" hidden></p></div><div id="tas"></div><div id="was" hidden></div><div id="dish"></div><div id="nx0"><button id="cut" class="red">Cut it open</button>
 <div class="row" id="nx"><button id="ed" class="red">Make it edible</button><button id="ch">Change one thing</button><button id="ne">Start over</button></div></div><div id="fix" class="pop" role="dialog" aria-label="A fix" hidden></div><div id="nb" class="pop" role="dialog" aria-label="The scientist's notebook" hidden><h2>Dr. Petra's notebook</h2><div id="nbx"></div><button id="nbc" class="red">Close the notebook</button></div></section>
 
-<section id="rl" class="page" hidden><div class="hd"><h2>Pick a recipe</h2></div><p>Follow it exactly, or wander off whenever you like.</p><ol></ol><div class="row"><button id="su">Surprise me: fill the bowl with who knows what</button><button id="rc">Never mind</button></div></section>
+<section id="rl" class="page" hidden><div class="hd"><h2>Pick a recipe</h2></div><p>Follow it exactly, or wander off whenever you like.</p><div id="rlo"></div><div class="row"><button id="su">Surprise me: fill the bowl with who knows what</button><button id="rc">Never mind</button></div></section>
 
 <section id="rk" class="page" hidden><div class="hd"><h2>Recipe card</h2></div><div id="rkc"></div><div class="row"><button id="rkb">All recipes</button><button id="rkg" class="red">Cook this</button></div></section>
 
@@ -56,9 +59,12 @@
 <script src="js/ui/save.js"></script>
 <script src="js/ui/sound.js"></script>
 <script src="js/ui/draw.js"></script>
+<script src="js/ui/dishes.js"></script>
 <script src="js/ui/art.js"></script>
+<script src="js/ui/packart.js"></script>
 <script src="js/ui/mixer.js"></script>
 <script src="js/ui/scenes.js"></script>
+<script src="js/ui/stove.js"></script>
 <script src="js/ui/decorate.js"></script>
 <script src="js/ui/kitchen.js"></script>
 </body></html>

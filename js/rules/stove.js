@@ -31,7 +31,7 @@
   TK.pans.pot = { name: "Pot with a lid", height: function (p) { return cl(p.m.g * 0.95 / 314, 0.15, 12); } };
   TK.pans.husk = thick(3, "In corn husks");
   TK.pans.stick = thick(1.3, "Long sticks");
-  TK.pans.ball = thick(3.4, "Round blobs");
+  TK.pans.ball = thick(1.9, "Round blobs");
 
   // ================= resting
   function part(id, src, run) { TK.rule({ id: id, on: "part", src: src, run: run }); }
@@ -126,7 +126,7 @@
   name("flatbread", 58, 6, { heated: [1, N], disc: [1, N], starch: [0.2, N], sugar: [N, 0.09], egg: [N, 0.02] }, [[{ flour: 3, water: 2, yogurt: 1 }, "thick", "g-med", 12]]);
   name("tamal", 87, 0, COOKED({ husk: [1, N], masa: [0.4, N] }));
   name("churro", 87, 0, COOKED({ stick: [1, N], fry: [1, N], wheaty: [0.6, N] }));
-  name("fried", 58, 8, { heated: [1, N], fry: [1, N], starch: [0.1, N] }, [[{ flour: 2, egg: 1, milk: 1, powder: 1 }, "ball", "o-hot", 12]]);
+  name("fried", 58, 8, { heated: [1, N], fry: [1, N], starch: [0.1, N] }, [[{ flour: 2, egg: 1, milk: 1, powder: 1 }, "ball", "o-hot", 5]]);
   name("pozole", 88, 0, { heated: [1, N], pot: [1, N], corny: [0.08, N], meaty: [0.03, N], water: [0.5, N], stewed: [1, N] });
   name("ricepot", 87, 0, { heated: [1, N], pot: [1, N], riced: [0.6, N], stewed: [1, N] });
   name("stew", 66.5, 14, { heated: [1, N], pot: [1, N], stewed: [1, N] }, [[{ tomato: 3, broth: 4, onion: 1 }, "pot", "p-sim", 30]]);
@@ -139,7 +139,7 @@
   function fault(id, list, cost) { TK.fault({ id: id, for: list, cost: cost }); }
   var DOUGH = ["tortilla", "arepas", "manoushe", "scallioncake", "roti", "flatbread", "tamal", "churro"], WHEAT = ["roti", "manoushe", "scallioncake", "churro"];
   fault("cracked", DOUGH, function (M) { return M.damp.dry * 46; });
-  fault("sticky", DOUGH, function (M) { return M.damp.wet * 42; });
+  fault("sticky", DOUGH, function (M) { return Math.max(0, M.damp.wet - 0.12) * 46; });
   fault("nopuff", ["tortilla", "roti"], function (M) { return cl((0.55 - M.puff) / 0.55) * 12; });
   fault("springy", ["roti", "manoushe", "scallioncake"], function (M) { return cl((15 - M.rest) / 15) * 14; });
   fault("unrisen", ["manoushe"], function (M) { return cl((1 - M.gas) / 0.7) * 26; });
@@ -155,7 +155,7 @@
   fault("clumpy", ["ricepot"], function (M) { return cl((3 - M.golden) / 3) * 12; });
   fault("steamedmeat", ["tacos", "skillet"], function (M) { return M.meaty > 0.2 ? cl((0.35 - M.brown) / 0.35) * 20 : 0; });
   fault("nowraps", ["tacos"], function (M) { return M.meaty > 0.2 ? cl((M.m.meat / 80 - M.wraps) / 3) * 8 : 0; });
-  fault("chunky", ["salsa"], function (M) { return cl((0.3 - M.crush) / 0.3) * 16; });
+  fault("chunky", ["salsa"], function (M) { return cl((0.24 - M.crush) / 0.24) * 16; });
   fault("watery", ["salsa"], function (M) { return cl((M.crush - 1.2) / 0.5) * 18; });
   fault("holes", ["flan"], function (M) { return cl((M.core - 196) / 14) * 26; });
   fault("scorched", null, function (M) { return cl(M.scorch / 5) * 44; });
@@ -164,4 +164,16 @@
   // these are meant to be plain, spicy or tangy, so the cake rules for that don't apply to them
   var OURS = ["tortilla", "arepas", "injera", "manoushe", "scallioncake", "roti", "flatbread", "tamal", "churro", "ricepot", "pozole", "tacos", "stew", "skillet", "salsa"];
   TK.faults.forEach(function (f) { if (["bland", "spicy", "fakeout"].indexOf(f.id) >= 0) f.not = (f.not || []).concat(OURS); if (f.id === "sour") f.not = ["salsa", "injera", "tacos", "pozole"]; if (f.id === "sweet") f.not = f.not.concat("flan"); });
+
+  // ================= how they look. form is a drawing in ui/dishes.js
+  TK.looks.push(function (M, d) {
+    var pan = M.shape, n = d.dish, salsa = n === "salsa" || !M.heated && !M.dusty && M.crush > 0.2 && M.vegy > 0.5;
+    var form = salsa ? "mortar" : M.pot ? "bowl" : M.dusty ? "" : M.disc ? "round" : M.loose ? (n === "tacos" ? "tacos" : "tossed") : M.husk ? "tamal" : M.stick ? "sticks" : pan === "ball" ? "balls" : n === "flan" ? "flan" : "";
+    if (!form) return;
+    d.form = form; d.kind = pan; d.h = M.h; d.puff = M.puff; d.eyes = cl(M.ferm) * (M.teff > 0.3 ? 1 : 0.2); d.crush = M.crush; d.grains = M.riced > 0.4 ? 1 : 0; d.air = Math.max(M.beaten, cl(M.gas / 2)); d.dryness = M.damp.dry; d.bubbly = 0;
+    d.brown = M.brown; d.holes = cl((M.core - 196) / 14); d.runny = d.grains ? cl((M.water - 0.62) / 0.2) : cl((M.water - 0.45) / 0.2); d.crust = cl(M.brown) * 0.1 + cl((M.brown - 2) / 3) * 0.3; d.cracks = 0;
+    d.pieces.forEach(function (P) { P.bloom = cl(M.stewed / 70); });
+    if (form === "round") { var raw = TK.colorOf(M.part.items); d.top = TK.toast(raw, Math.max(M.brownTop * 0.18, M.brownTop - 1.3)); d.bottom = TK.toast(raw, Math.max(M.brownBottom * 0.35, M.brownBottom - 1.2)); } // it browns in spots, so the rest stays pale
+    if (form === "bowl" || form === "mortar") d.top = d.inside;
+  });
 })(typeof window !== "undefined" ? window : globalThis);

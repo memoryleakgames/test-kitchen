@@ -6,7 +6,7 @@
 (function (root) {
   var TK = root.TK;
   TK.flavors.push("masa", "teff", "arepa", "riced", "hominy", "meat", "veg", "red", "herb", "wild", "yeast", "solid", "zaatar", "scallion", "wraps", "garlic", "dried");
-  TK.places.push(["breads", "Flatbreads"], ["mexico", "Mexico"]);
+  TK.places.push(["breads", "Breads"], ["mexico", "Mexico"]);
   TK.stock({
     masa:     { at: "breads", name: "Masa harina", scoop: "1 cup", fdc: 169696, g: 114, has: { water: 11.2, protein: 9.6, starch: 75.2, sugar: 1.8, fat: 4.2 }, taste: { masa: 75.2 }, color: "#f6e7b4" },
     whole:    { at: "breads", name: "Whole wheat flour", scoop: "1 cup", fdc: 168893, g: 120, has: { water: 12.9, protein: 15.9, starch: 69.3, sugar: 0.5, fat: 3 }, taste: { wheat: 69.3 }, color: "#d9b584" },
@@ -25,7 +25,7 @@
     onion:    { at: "mexico", name: "Onion", scoop: "¼ cup", fdc: 170000, g: 40, has: { water: 35.6, sugar: 1.7, protein: 0.4 }, taste: { veg: 40 }, color: "#fbf1f6", tint: 0.3, chunk: "#fdf4fa", shape: "dice" },
     garlic:   { at: "mexico", name: "Garlic", scoop: "1 clove", fdc: 169230, g: 3, has: { water: 1.8, protein: 0.2, starch: 0.9 }, taste: { garlic: 1, veg: 3 }, color: "#fbf6e6", tint: 0.4 },
     chili:    { at: "mexico", name: "Jalapeño", scoop: "1 pepper", fdc: 168576, g: 14, has: { water: 12.8, sugar: 0.6, protein: 0.1 }, taste: { hot: 1, veg: 14 }, color: "#4f9d43", tint: 0.6, chunk: "#4fa043", shape: "ring" },
-    ancho:    { at: "mexico", name: "Dried ancho chili", scoop: "1 chili", fdc: 169396, g: 17, has: { water: 3.8, protein: 2, fat: 1.4, sugar: 3 }, taste: { hot: 0.4, dried: 1 }, color: "#8e2a1f", tint: 9 },
+    ancho:    { at: "mexico", name: "Dried ancho chili", scoop: "1 chili", fdc: 169396, g: 17, has: { water: 3.8, protein: 2, fat: 1.4, sugar: 3 }, taste: { hot: 0.4, dried: 1 }, color: "#b0301c", tint: 14 },
     cilantro: { at: "mexico", name: "Cilantro", scoop: "¼ cup", fdc: 169997, g: 4, has: { water: 3.7, protein: 0.1 }, taste: { herb: 1, veg: 4 }, color: "#5fae4c", tint: 1, chunk: "#4c9f40", shape: "leaf" },
     lime:     { at: "mexico", name: "Lime juice", scoop: "1 tbsp", fdc: 168156, g: 15, has: { water: 12.9, acid: 1.9 }, taste: { sour: 0.25 }, color: "#d6ec7a", wet: 1 },
     lard:     { at: "mexico", name: "Lard", scoop: "¼ cup", fdc: 171401, g: 51, has: { fat: 51 }, taste: { solid: 51 }, color: "#fffdf8", tint: 0.7 },
