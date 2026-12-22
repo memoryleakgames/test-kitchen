@@ -205,7 +205,7 @@ const bi = s => s % 4;
 // ---- decorations (TK.dress): strokes of frosting and drizzle, then toppings. x is in units from the middle, y from 0 (the plate) to 1 (the top)
 const SIX = [[-9.4, 4.7], [0, 4.9], [9.4, 4.7], [-10.4, 0], [0, -.2], [10.4, 0]]; // where the cookies lie on the sheet
 const high = d => tall0(d, false), sized = d => d.sheet ? .66 : 1, WIDE = { frosting: 2.9, drizzle: .7 };
-const BIG = { bits: .72, candle: 1.15, cherry: .95, dollop: 1.05, drop: .72, bear: .85, pillow: 1.02, berry: .82, tree: 1.35, fish: 1.55, specks: 1, pat: 1.7, gloss: 1.9, spoonful: 1.9, leaf: .95, dice: .8, round: 1.1, wedge: 1.5 };
+const BIG = { bits: .72, candle: 1.15, cherry: .95, dollop: 1.05, drop: .72, bear: .85, pillow: 1.02, berry: .82, tree: 1.35, fish: 1.55, specks: 1, pat: 1.7, gloss: 1.9, spoonful: 1.9, leaf: .95, dice: .8, round: 1.1, wedge: 1.5, chip: 1.7 };
 // where a decoration can land: hi and lo are the top and bottom of the food at x, on is false for the bare plate next to it
 function reach(d, x) {
   if (FORMS[d.form]) { const a = FORMS[d.form].area(d), u = 1 - (x / a.hw) ** 2; if (u > 0) return { hi: a.y + a.b * Math.sqrt(u), lo: a.y - a.b * Math.sqrt(u), on: true }; }

@@ -88,7 +88,7 @@
   dish("mexico", "tacos", "Tacos", "Seared pork with chili and lime", "tacos", [{ a: { pork: 4, onion: 1, garlic: 2, ancho: 1, salt: 1, lime: 1, tortilla: 6 } }, smooth()], { pan: "loose", heat: "g-high", min: 5 }, "cilantro");
   dish("mexico", "pozole", "Pozole Rojo", "Corn and pork soup, simmered for a long time", "pozole", [{ a: { pork: 3, hominy: 5, broth: 8, onion: 1, garlic: 3, ancho: 2 } }, smooth()], { pan: "pot", heat: "p-sim", min: 90 }, "radish");
   dish("mexico", "tamales", "Tamales", "Steamed corn dough in a husk", "tamal", [{ a: { lard: 2 } }, { m: "m3", v: "fast" }, { a: { masa: 3, broth: 4, powder: 1 } }, { m: "t2", v: "fast" }], { pan: "husk", heat: "steam", min: 75 }, "salsa");
-  dish("mexico", "salsa", "Salsa de Molcajete", "Charred, then crushed in a stone mortar", "salsa", [{ a: { tomato: 5, onion: 2, garlic: 2, chili: 2 } }, { t: 6 }, { a: { cilantro: 2, salt: 1, lime: 1 } }, { m: "k1", v: "crush" }], { pan: "cake", heat: "medium", min: 0 }, "");
+  dish("mexico", "salsa", "Salsa de Molcajete", "Charred, then crushed in a stone mortar", "salsa", [{ a: { tomato: 5, onion: 2, garlic: 2, chili: 2 } }, { t: 6 }, { a: { cilantro: 2, salt: 1, lime: 1 } }, { m: "k1", v: "crush" }], { pan: "cake", heat: "medium", min: 0 }, "chip");
   dish("mexico", "rice", "Arroz Rojo", "Red rice, toasted and then simmered", "ricepot", [{ a: { rice: 3, oil: 1 } }, { t: 4 }, { a: { tomato: 1, onion: 1, garlic: 1, broth: 4 } }, smooth()], { pan: "pot", heat: "p-sim", min: 30 }, "");
   dish("mexico", "flan", "Flan", "Baked custard with caramel", "flan", [{ a: { sugar: 1 } }, { t: 4 }, { a: { milk: 4, egg: 3, sugar: 1, vanilla: 1 } }, smooth()], { pan: "cake", heat: "low", min: 45 }, "");
   dish("mexico", "churros", "Churros", "Ridged dough, fried until crisp", "churro", [{ a: { flour: 2, water: 2, oil: 1, salt: 1 } }, smooth()], { pan: "stick", heat: "o-hot", min: 3 }, "cinsugar");
@@ -110,7 +110,19 @@
   top("onion", "Onion", "dice", [253, 244, 250], { light: 1 });
   top("radish", "Radish", "round", [226, 52, 98], {});
   top("lime", "Lime", "wedge", [142, 204, 74], {});
+  top("chip", "Tortilla chips", "chip", [240, 190, 92], {});
+  top("flakes", "Red pepper flakes", "specks", [206, 48, 30], { light: 1, many: 1 });
+  top("oregano", "Dried oregano", "specks", [112, 128, 62], { light: 1, many: 1 });
   top("cinsugar", "Cinnamon sugar", "specks", [190, 118, 62], { light: 1, many: 1 });
+
+  // desserts and baking use the stand mixer. Dinner gets a big bowl and a wooden spoon. A recipe decides for itself;
+  // otherwise it goes by what is in the bowl, and anything sweet means the mixer
+  var DINNER = "masa whole arepa teff zaatar scallion rice hominy pork broth tomato onion garlic chili ancho cilantro tortilla".split(" "), SWEET = "sugar brown honey cocoa chips cream white vanilla mallow sprinkles gummy cola dye blue".split(" ");
+  TK.byHand = function (r, recipe) {
+    if (recipe) return !!recipe.pack && !/^(flan|churro)$/.test(recipe.makes);
+    function any(l) { return l.some(function (k) { return r[k]; }); }
+    return any(DINNER) && !any(SWEET);
+  };
 
   function to(t) { return function () { return t; }; }
   var ROWS = [
@@ -118,11 +130,12 @@
     { id: "gheeroti", if: function (f) { return f.dish === "roti" && f.has.ghee; }, title: to("Roti with Ghee"), petra: "The fat keeps it soft by slowing down the water leaving.", rupert: "Shiny, soft and folded into quarters. I am very happy.", mood: 2, grandma: "A little ghee. A little more. There." },
     { id: "butterarepa", if: function (f) { return f.dish === "arepas" && f.has.butter; }, title: to("Arepa con Mantequilla"), petra: "Hot arepa, cold butter. Butter melts at about 90°F.", rupert: "The butter went in. The butter is never coming back.", mood: 2, grandma: "Eat it while it is hot, sweetheart." },
     { id: "shiroinjera", if: function (f) { return f.dish === "injera" && f.has.shiro; }, title: to("Injera with Shiro"), petra: "The eyes work like a sponge and hold on to the stew.", rupert: "I tore, I scooped, I had no fork and no regrets.", mood: 2, grandma: "One big plate for everybody. That is how to do it." },
-    { id: "tacotop", if: function (f) { return f.dish === "tacos" && (f.has.cilantro || f.has.onion || f.has.lime || f.has.salsa); }, title: to("Tacos, Dressed"), petra: "Raw toppings stay crunchy and sharp next to the rich meat.", rupert: "Crunchy, juicy and all over my shirt. Superb.", mood: 2, grandma: "I will take two. For each hand." },
-    { id: "pozoletop", if: function (f) { return f.dish === "pozole" && (f.has.radish || f.has.onion || f.has.lime || f.has.cilantro); }, title: to("Pozole with Everything"), petra: "Cold, crisp radish in hot broth. Your mouth notices the difference.", rupert: "It crunches. It is soup and it crunches. Marvelous.", mood: 2, grandma: "There is a garden on my soup!" },
+    { id: "tacotop", if: function (f) { return f.dish === "tacos" && (f.has.cilantro || f.has.onion || f.has.lime || f.has.salsa || f.has.oregano || f.has.flakes); }, title: to("Tacos, Dressed"), petra: "Raw toppings stay crunchy and sharp next to the rich meat.", rupert: "Crunchy, juicy and all over my shirt. Superb.", mood: 2, grandma: "I will take two. For each hand." },
+    { id: "pozoletop", if: function (f) { return f.dish === "pozole" && (f.has.radish || f.has.onion || f.has.lime || f.has.cilantro || f.has.oregano || f.has.flakes || f.has.chip); }, title: to("Pozole with Everything"), petra: "Cold, crisp radish in hot broth. Your mouth notices the difference.", rupert: "It crunches. It is soup and it crunches. Marvelous.", mood: 2, grandma: "There is a garden on my soup!" },
+    { id: "chipsalsa", if: function (f) { return f.dish === "salsa" && f.has.chip; }, title: to("Chips and Salsa"), petra: "A chip has almost no water left. That is why it snaps.", rupert: "I came for one chip. That was eleven chips ago.", mood: 2, grandma: "I am only having one more. And one more." },
     { id: "tamaltop", if: function (f) { return f.dish === "tamal" && f.has.salsa; }, title: to("Tamales with Salsa"), petra: "Sour, bright salsa balances the rich corn and lard.", rupert: "It had a coat, and now it has a scarf.", mood: 2, grandma: "We always make too many. That is the plan." },
     { id: "churrotop", if: function (f) { return f.dish === "churro" && f.has.cinsugar; }, title: to("Cinnamon Churros"), petra: "The ridges give the sugar more places to hold on.", rupert: "There is sugar on my eyebrows. I regret nothing.", mood: 2, grandma: "Dip it in something. Dip it in anything." },
-    { id: "savory", if: function (f) { return !f.has.candle && !f.frosting && !f.drizzle && (f.has.salt || f.has.salsa || f.has.onion || f.has.shiro || f.has.radish) && /^(cake|cookie|flan|whipped|meringue|icecream)$/.test(f.dish); }, title: function (t) { return t + ", With a Savory Hat"; }, petra: "Sweet and savory use different taste sensors. Both are shouting.", rupert: "Dessert is wearing dinner. I have questions.", mood: 1, grandma: "Dinner and dessert at once. So efficient." }
+    { id: "savory", if: function (f) { return !f.has.candle && !f.frosting && !f.drizzle && (f.has.salt || f.has.salsa || f.has.onion || f.has.shiro || f.has.radish || f.has.chip || f.has.flakes || f.has.oregano) && /^(cake|cookie|flan|whipped|meringue|icecream)$/.test(f.dish); }, title: function (t) { return t + ", With a Savory Hat"; }, petra: "Sweet and savory use different taste sensors. Both are shouting.", rupert: "Dessert is wearing dinner. I have questions.", mood: 1, grandma: "Dinner and dessert at once. So efficient." }
   ], at = TK.decoTalk.findIndex(function (t) { return t.id === "fish"; });
   Array.prototype.splice.apply(TK.decoTalk, [at, 0].concat(ROWS));
 })(typeof window !== "undefined" ? window : globalThis);

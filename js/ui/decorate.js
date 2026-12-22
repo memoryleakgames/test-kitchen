@@ -9,7 +9,7 @@ const TK = window.TK, D = window.DRAW, SND = window.SND, $ = i => document.getEl
 window.DECORATE = K => {
   let tool = 'frosting', icing = 'vanilla', dish = null, place = null, born = [], hist = [], line = null, last = '', tick = 0, warned = {}, picks = false, shelf = 'sweet';
   const base = document.createElement('canvas'), live = document.createElement('canvas'), deco = () => K.plan().deco, coat = () => tool in TK.coats, heat = at => TK.topHeat(K.plan(), at === undefined ? deco().at : at);
-  const SOME = { butter: 1, ghee: 1, shiro: 1, salsa: 1, lime: 2, radish: 5, salt: 10, cinsugar: 16, cilantro: 9, onion: 9 }; // how many "Add some for me" puts on
+  const SOME = { butter: 1, ghee: 1, shiro: 1, salsa: 1, lime: 2, radish: 5, salt: 10, cinsugar: 16, cilantro: 9, onion: 9, chip: 5, flakes: 12, oregano: 12 }; // how many "Add some for me" puts on
   const once = k => { if (warned[k]) return; warned[k] = 1; K.say(PIP[k]); };
   const busy = () => deco().s.length + deco().t.length;
 
@@ -24,7 +24,7 @@ window.DECORATE = K => {
     for (const b of document.querySelectorAll('#icing button, #tops [data-t]')) {
       const k = b.dataset.t, p = b.firstChild; if (!p.clientWidth || picks && k !== 'dollop' && !(k in TK.coats)) continue; const [g, w, h] = K.fit(p), F = TK.toppings[k], col = TK.icings[icing].color;
       if (!F) { const y = k === 'frosting' ? [.5, .62, .4, .62, .4, .5] : [.2, .85, .15, .85, .15, .8], z = h / (k === 'frosting' ? 4.4 : 3.6), W = w / z / 2 - (k === 'frosting' ? 1.7 : .7); D.dress(g, { form: 'swirl', h: 1, lift: 1, seed: 1, fall: 0, boiledOff: 0, spread: 1, deco: { s: [{ k, color: col, m: 0, p: y.flatMap((v, i) => [-W + 2 * W * i / 5, v * h / z / 11]) }], t: [] } }, w / 2, h, z); continue; }
-      const q = h * { candle: .16, cherry: .27, dollop: .3, bits: .36, bear: .3, fish: .25, tree: .4, pillow: .36, berry: .42, drop: .4, specks: .36, pat: .46, gloss: .44, spoonful: .42, leaf: .4, dice: .36, round: .5, wedge: .48 }[F.shape]; if (F.many) { for (let i = 0; i < 6; i++) D.piece(g, { shape: F.shape, color: k === 'salt' ? [176, 190, 226] : F.color, melt: 0, brown: 0, heat: 70 }, i, w / 2 + (i % 3 - 1) * w * .22, h * (i < 3 ? .36 : .68), h * .2, i, h / 13); continue; }
+      const q = h * { candle: .16, cherry: .27, dollop: .3, bits: .36, bear: .3, fish: .25, tree: .4, pillow: .36, berry: .42, drop: .4, specks: .36, pat: .46, gloss: .44, spoonful: .42, leaf: .4, dice: .36, round: .5, wedge: .48, chip: .42 }[F.shape]; if (F.many) { for (let i = 0; i < 6; i++) D.piece(g, { shape: F.shape, color: k === 'salt' ? [176, 190, 226] : F.color, melt: 0, brown: 0, heat: 70 }, i, w / 2 + (i % 3 - 1) * w * .22, h * (i < 3 ? .36 : .68), h * .2, i, h / 13); continue; }
       D.piece(g, { shape: F.shape, color: k === 'dollop' ? col : F.color, melt: 0, brown: 0, heat: 70 }, 0, w / 2, h * { candle: .94, cherry: .66, dollop: .74, bear: .56 }[F.shape] || h / 2, q, 0, h / 13);
     }
     picks = true;
