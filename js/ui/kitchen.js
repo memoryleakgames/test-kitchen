@@ -1,8 +1,9 @@
 /* Screens and buttons. It holds a plan (the steps so far), shows it, and hands it to the engine. It decides nothing about food.
- * One screen per step (Dec 22, 2026). STEPS is the list: a later step such as decorating is one more row, one more
+ * One screen per step (Dec 22, 2026). STEPS is the list: a later step is one more row, one more
  * room in scenes.js and its own rules in game.css. The person can jump between steps, and the shelves open from every one.
  * One canvas fills the screen behind everything. The mixer is drawn inside the empty #mid box, the food in the oven inside
  * #win and the dish inside #dish, so css/game.css alone decides where things go.
+ * Decorating has its own file, decorate.js. It works on P.deco.
  * Pictures come from draw.js (food), mixer.js, scenes.js (rooms and oven) and art.js (ingredients and tasters).
  */
 (function () {
@@ -12,22 +13,22 @@ TK.collectHeats();
 const store=ML.save.create({game:'tk',version:1,build:'engine-1'});
 const PAN={cake:'Cake pan',sheet:'Cookie sheet'},mins=n=>n?n+' min':'No bake',low=k=>F[k].name.toLowerCase(),unit=(k,n)=>`${low(k)} ×${n}`,plural=k=>F[k].name.endsWith('s');
 let P={steps:[],o:{pan:'cake',heat:'medium',min:30}},live=new TK.Session(),totals={},book=[],seen=[],made=[],kept=[],album={},dared=[],dare='',tapMix=false,lately=[],door='pantry',undo=null,paused=false;
-const STEPS=[['gather','Gather'],['mix','Mix'],['cook','Cook'],['res','Taste']];
-let tray={},open=false,done='';
+const STEPS=[['gather','Gather'],['mix','Mix'],['cook','Cook'],['deco','Decorate'],['res','Taste']];
+let tray={},open=false,done='',told=false;
 let ph='gather',S=null,J=null,look=null,frames=[],at=0,cut=false,drops=[],splat=[],tick=0,hold=0,due=0,lift=1,spin=0,last0='',RX=null,barKey='',needKey='',wanted='',job=null,home='gather';
 const count=()=>Object.values(totals).reduce((a,b)=>a+b,0),bowl=()=>live.bowl(),say=t=>{$('pipt').textContent=t;$('pb').hidden=!undo},heat=()=>TK.heat(P.o.heat),cold=()=>heat().tool==='freezer';
 function save(){store.write({plan:P,tray,book,seen,made,kept,album,dared,dare,tapMix,lately})}
 function rebuild(){live=new TK.Session();P.steps.forEach(s=>live.run(s));totals=TK.totals(P.steps);last0=TK.stage(bowl())||''}
 const PAGES=['res','bk','rl','rk','da'];
 // 'bake' is the cook screen while the oven is running
-function show(p){const work=['gather','mix','cook','bake'].includes(p);ph=p;open=false;document.body.dataset.ph=p;document.body.classList.remove('pantry');$('work').hidden=!work;$('inb').hidden=true;for(const s of PAGES)$(s).hidden=s!==p;const at=p==='res'?$('back2'):work?$('head'):$(p).querySelector('.hd');if(work||p==='res')at.prepend($('steps'),$('mb'));else at.append($('mb'));
-  $('sk').hidden=p!=='bake';for(const b of $('acts').children)if(b.id!=='sk')b.hidden=!b.classList.contains({gather:'g',mix:'m',cook:'c'}[p]||'x');$('clock').hidden=p!=='bake';$('set').style.visibility=p==='bake'?'hidden':'';scrollTo(0,0)}
+function show(p){const work=['gather','mix','cook','bake','deco'].includes(p);if(ph==='deco'&&p!=='deco')deco.leave();ph=p;open=false;document.body.dataset.ph=p;document.body.classList.remove('pantry');$('work').hidden=!work;$('inb').hidden=true;for(const s of PAGES)$(s).hidden=s!==p;const at=p==='res'?$('back2'):work?$('head'):$(p).querySelector('.hd');if(work||p==='res')at.prepend($('steps'),$('mb'));else at.append($('mb'));
+  $('sk').hidden=p!=='bake';for(const b of $('acts').children)if(b.id!=='sk')b.hidden=!b.classList.contains({gather:'g',mix:'m',cook:'c',deco:'d'}[p]||'x');$('clock').hidden=p!=='bake';$('set').style.visibility=p==='bake'?'hidden':'';scrollTo(0,0)}
 const HELLO={gather:'Pick anything. Tap something twice for two scoops. I am not here to judge. I am here to take notes.',mix:'Tap things on the counter to pour them in, in any order. The pantry is still open.',cook:'Turn the knobs. Pick a pan, a heat and a time. You can still add things. Nobody is stopping you.'};
-function go(p){if(p===ph)return;letGo();show(p);panel();if(HELLO[p]&&!RX)say(p==='mix'&&!trayN()&&!count()?'The bowl is empty. The kitchen has forty ideas.':p==='mix'&&!trayN()?'Everything is in the bowl. Mix it, or add something odd from the pantry.':HELLO[p]);if(p==='res')plate()}
+function go(p){if(p===ph)return;letGo();if(p==='res'&&!told)return serve();if(p==='deco')return bench();show(p);panel();if(HELLO[p]&&!RX)say(p==='mix'&&!trayN()&&!count()?'The bowl is empty. The kitchen has forty ideas.':p==='mix'&&!trayN()?'Everything is in the bowl. Mix it, or add something odd from the pantry.':HELLO[p]);if(p==='res')plate()}
 $('steps').innerHTML=STEPS.map(([k,n],i)=>`<button data-s="${k}"><i>${i+1}</i>${n}</button>`).join('');
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)go(b.dataset.s)};
 $('tomix').onclick=()=>go('mix');$('tocook').onclick=()=>go('cook');
-const trayN=()=>Object.values(tray).reduce((a,b)=>a+b,0),sum=()=>JSON.stringify(P);
+const trayN=()=>Object.values(tray).reduce((a,b)=>a+b,0),sum=()=>JSON.stringify([P.steps,P.o]);
 let fresh=''; // the last thing put on the counter, so the counter can scroll to it
 const edges=()=>{const T=$('tray');T.classList.toggle('l',T.scrollLeft>6);T.classList.toggle('r',T.scrollLeft+T.clientWidth<T.scrollWidth-6)};$('tray').addEventListener('scroll',edges,{passive:true});
 function trayUp(){ // what is on the counter: gathered, not poured in yet
@@ -40,10 +41,10 @@ function panel(){
   const inBowl=ph==='mix'||ph==='cook';for(const k in F){const d=$('i-'+k),n=(inBowl?0:tray[k]||0)+(totals[k]||0);d.classList.toggle('on',n>0);d.children[0].querySelector('small').textContent=n?'× '+n:'';d.children[0].setAttribute('aria-label',`${inBowl?'Add':'Get'} ${F[k].scoop} ${F[k].name}. ${n} so far`)}
   $('in').innerHTML=count()?Object.keys(totals).map(k=>`<button data-r="${k}" aria-label="Take out one ${F[k].name}. ${totals[k]} in the bowl">${A.icon(k,'aria-hidden="true"')}<span>− ${F[k].name}</span><small>× ${totals[k]}</small></button>`).join(''):'';$('inw').textContent=count()?'Tap one to take a scoop back out. It goes on the counter.':'Nothing. A very light recipe.';
   $('bb').textContent=count()?`Bowl (${count()})`:'Bowl';$('tomix').disabled=!trayN()&&!count();$('tocook').disabled=!count();$('pan').textContent=ph==='cook'?'Add something':'Pantry';
-  if(S&&done!==sum())S=null;for(const b of $('steps').children){const s=b.dataset.s;b.setAttribute('aria-current',s===(ph==='bake'?'cook':ph)?'step':'false');b.disabled=ph==='bake'||(s==='res'&&!S)}
+  if(S&&done!==sum())S=null;for(const b of $('steps').children){const s=b.dataset.s;b.setAttribute('aria-current',s===(ph==='bake'?'cook':ph)?'step':'false');b.disabled=ph==='bake'||((s==='res'||s==='deco')&&!S)}
   const h=heat();const dial=(i,n,name,t)=>`<i style="--a:${n<2?0:Math.round(-120+240*i/(n-1))}deg"></i><span><small>${name}</small>${t}</span>`,H=TK.heats.map(q=>q.id);$('pa').innerHTML=dial(P.o.pan==='sheet'?1:0,2,'Pan',PAN[P.o.pan]);$('he').innerHTML=dial(H.indexOf(P.o.heat),H.length,'Heat',`${h.name} ${h.heat}°F`);$('ti').innerHTML=dial(TK.times.indexOf(P.o.min),TK.times.length,'Time',mins(P.o.min));document.body.classList.toggle('ice',cold()&&!!P.o.min);
   $('go').disabled=$('bb').disabled=$('em').disabled=$('ms').disabled=$('mf').disabled=!count();$('un').disabled=!P.steps.some(s=>s.do==='mix');
-  $('go').innerHTML=!P.o.min?'Serve it':`${cold()?'Freeze it':'Bake it'}`;$('he').disabled=!P.o.min;
+  $('go').innerHTML=!P.o.min?'No baking':`${cold()?'Freeze it':'Bake it'}`;$('he').disabled=!P.o.min;
   $('ms').textContent=tapMix?(hold===1?'Stop':'Mix slow'):'Hold: slow';$('mf').textContent=tapMix?(hold===2?'Stop':'Mix fast'):'Hold: fast';$('tp').setAttribute('aria-pressed',tapMix);$('tp').textContent='Tap to mix instead of holding: '+(tapMix?'on':'off');
   $('bar').hidden=ph!=='mix'||!count();guide();trayUp();
 }
@@ -63,14 +64,14 @@ function need(){const st=TK.recipes[RX.r].s[RX.k];if(!st||!st.a)return{};const w
 const same=o=>P.o.pan===o.pan&&P.o.min===o.min&&(P.o.heat===o.heat||!o.min);
 const left=()=>{const o={};if(RX){const w=sofar(99);for(const k in w){const d=w[k]-(totals[k]||0)-(tray[k]||0);if(d>0)o[k]=d}}return o};
 function guide(){
-  const el=$('rx');el.hidden=!RX;let nd={},gather=ph==='gather';
+  const el=$('rx');el.hidden=!RX||ph==='deco';let nd={},gather=ph==='gather';
   if(RX){const q=TK.recipes[RX.r],n=q.s.length;
     while(RX.k<n){const st=q.s[RX.k];if(st.a?Object.keys(need()).length:!(RX.mixed&&!hold&&bowl().mix.even>=.82&&TK.stage(bowl())===st.m))break;RX.k++;RX.mixed=false}
     const st=q.s[RX.k];nd=gather?left():need();let t,past=false;const some=Object.keys(nd).length;
     if(gather)t=some?'Get '+Object.keys(nd).map(k=>unit(k,nd[k])).join(', ')+'.':'You have it all. Hit "Mix it."';
     else if(ph==='bake')t=`It is in the ${cold()?'freezer':'oven'}. Now we wait and watch.`;
     else if(!st&&ph==='mix')t='The bowl is ready. Hit "Cook it."';
-    else if(!st)t=same(q.o)?`Everything is ready. Hit "${q.o.min?'Bake it':'Serve it'}."`:'Set it up: '+[...(q.o.min?[PAN[q.o.pan].toLowerCase(),`${TK.heat(q.o.heat).name.toLowerCase()} heat`]:[]),mins(q.o.min).toLowerCase()].join(', ')+'.';
+    else if(!st)t=same(q.o)?`Everything is ready. Hit "${q.o.min?'Bake it':'No baking'}."`:'Set it up: '+[...(q.o.min?[PAN[q.o.pan].toLowerCase(),`${TK.heat(q.o.heat).name.toLowerCase()} heat`]:[]),mins(q.o.min).toLowerCase()].join(', ')+'.';
     else if(ph==='cook')t='The bowl is not finished yet. Go back to Mix, or cook it anyway and see.';
     else if(st.a)t='Add '+Object.keys(nd).map(k=>unit(k,nd[k])).join(', ')+'.';
     else{const tr=TK.track(bowl()),g=tr?tr.ids.indexOf(st.m):-1;past=tr&&g>=0&&tr.i>g;t=past?`That went past "${TK.STAGES[st.m]}." Carry on and see what happens, or use "Unmix it."`:`${tapMix?'Mix':'Hold'} ${st.v} until the bar reaches "${TK.STAGES[st.m]}," then ${tapMix?'stop':'let go'}.`}
@@ -83,8 +84,8 @@ function guide(){
 $('rx').onclick=e=>{const x=(e.target.closest('[data-x]')||e.target).dataset.x;if(!x)return;if(x==='card')return card(RX.r);if(x==='undo')return putBack();if(x==='grab'){const w=left();for(const k in w)tray[k]=(tray[k]||0)+w[k];save();say('Everything the recipe asked for. You can still add a sardine.')}if(x==='skip'){RX.k++;RX.mixed=false;say('Skipped. The recipe is pretending not to notice.')}if(x==='set')P.o={...TK.recipes[RX.r].o};if(x==='stop'){RX=null;say('Going off the map. I will hold the map, just in case.')}panel();(RX?$('rx').querySelector('.row button')||$('rx').querySelector('button'):$('rb')).focus({preventScroll:true})};
 $('rb').onclick=()=>{letGo();needKey='';show('rl');document.querySelector('#rl ol').innerHTML=TK.recipes.map((q,i)=>`<li><button data-q="${i}"><canvas aria-hidden="true"></canvas>${made.includes(q.id)?'✓ ':''}${q.name}</button></li>`).join('');pictures();document.querySelector('#rl button').focus({preventScroll:true})};
 $('rc').onclick=()=>{show('gather');panel()};
-function stash(){if(trayN()+count())undo={P:JSON.parse(sum()),tray:{...tray},RX}}
-function clear(){stash();tray={};P.steps=[];drops=[];splat=[];rebuild()}
+function stash(){if(trayN()+count())undo={P:JSON.parse(JSON.stringify(P)),tray:{...tray},RX}}
+function clear(){stash();tray={};P.steps=[];delete P.deco;drops=[];splat=[];rebuild()}
 document.querySelector('#rl ol').onclick=e=>{const b=e.target.closest('button');if(b)card(+b.dataset.q)};
 // ---- the recipe card: a picture of the finished dish, what goes in it and the steps, all worked out from recipes.js
 const looks={},lookOf=i=>{if(!looks[i]){const q=TK.recipes[i],s=new TK.Session();TK.recipeSteps(q).forEach(t=>s.run(t));looks[i]=TK.describe(s,TK.judge(s))}return looks[i]};
@@ -114,7 +115,7 @@ const behind=(d,k)=>d==='last'?lately.includes(k):F[k].at===d;
 function openDoor(d){door=d;$('shelf').dataset.door=d;for(const k in F){const b=$('i-'+k);b.hidden=!behind(d,k);b.style.order=d==='last'?lately.indexOf(k):''}for(const q of DOORS)$('d-'+q[0]).setAttribute('aria-pressed',q[0]===d);$('ing').scrollTo(0,0);board()}
 // carry the last shelf on to the wall where the food runs out
 function board(){$('gap').style.gridColumn='';const c=getComputedStyle($('ing')),n=Object.keys(F).filter(k=>behind(door,k)).length,row=c.gridAutoFlow==='row',m=(row?c.gridTemplateColumns:c.gridTemplateRows).split(' ').length,g=(m-n%m)%m;$('gap').hidden=!g;$('gap').style.gridColumn=row?'span '+(g||1):''}
-addEventListener('resize',()=>board())
+addEventListener('resize',()=>{board();if(ph==='deco')requestAnimationFrame(()=>deco.refresh())})
 // the little number on a door: how many scoops from behind it are already out
 function doors(nd){for(const[d]of DOORS){const b=$('d-'+d);let n=0;for(const k in F)if(d!=='last'&&F[k].at===d)n+=(tray[k]||0)+(totals[k]||0);b.querySelector('small').textContent=n||'';b.classList.toggle('need',d!==door&&d!=='last'&&nd.some(k=>F[k].at===d))}$('d-last').hidden=lately.length<3}
 $('doors').onclick=e=>{const b=e.target.closest('button');if(!b)return;openDoor(b.dataset.d);guide()};
@@ -157,8 +158,12 @@ addEventListener('blur',letGo);document.addEventListener('visibilitychange',()=>
 $('tp').onclick=()=>{letGo();tapMix=!tapMix;panel();save()};
 // ---- cooking
 function cook(){letGo();frames=[];undo=null;SND.door();const tool=P.o.min?heat().tool:'';S=TK.make(P,s=>{if(s.steps[s.steps.length-1].tool===tool){const d=TK.describe(s);d.t=s.minutes;frames.push(d)}});J=TK.judge(S);look=TK.describe(S,J);at=0;cut=false;
-  done=sum();if(!P.o.min)return reveal();show('bake');$('clock').textContent='';panel();$('sk').focus({preventScroll:true})}
-$('go').onclick=cook;$('sk').onclick=()=>reveal();
+  done=sum();told=false;if(!P.o.min)return bench();show('bake');$('clock').textContent='';panel();$('sk').focus({preventScroll:true})}
+$('go').onclick=cook;$('sk').onclick=()=>bench();
+// ---- decorating: the dish comes out, and waits on the counter until it is served
+function bench(){cut=false;show('deco');panel();deco.enter(look);$('dv').textContent=P.deco.s.length+P.deco.t.length?'Serve it':'Serve it plain';$('dy').focus({preventScroll:true});if(!told){if(look.smoke)SND.alarm();else SND.ding()}}
+function serve(){deco.leave();look.deco=TK.dress(P);reveal()}
+$('dv').onclick=serve;
 function note(d){
   if(cold())return d.frost>.6?'Solid. I tapped it. It tapped back.':d.frost>.1?'Ice crystals. Tiny ones. They look nice.':d.hot<40?'Very chilly. Not frozen yet.':'It is getting cold in here. I like it.';
   if(d.smoke)return'That smell is information. I am writing it down.';if(d.fall>.35)return'It is sinking. Nobody slam a door.';
@@ -169,15 +174,18 @@ function note(d){
 const nameOf=(id,items)=>TK.variant(id,items)||(W[id]||['Mystery Dish'])[0];
 let fixZ=null,wantFix=false; // the smallest fix, looked for quietly while the tasters eat
 function reveal(){
+  const again=told;told=true;topped=TK.decoFacts(P,look);talk=TK.talkDeco(topped,J.score);if(talk&&talk.bad&&topped.frosting+topped.drizzle+topped.n<1)talk=null;
   const id=J.page,w=W[id],sl=slight(),odd=TK.oddest(totals),plain=!totals.flour&&!totals.egg&&!totals.white;job=fixZ=null;wantFix=false;$('nb').hidden=true;show('res');panel();
-  title=(id==='raw'&&plain&&!odd?'Warm Puddle':nameOf(id,totals))+(sl?', '+(sl.cost>=14&&TK.shades[sl.id].b||TK.shades[sl.id].a):'');$('ti2').textContent=!P.o.min?'Straight from the bowl':cold()?'Fresh from the freezer':'Fresh from the oven';$('why').textContent=outside();$('say').classList.remove('hush');fresher=!book.includes(id);
+  title=(id==='raw'&&plain&&!odd?'Warm Puddle':nameOf(id,totals))+(sl?', '+(sl.cost>=14&&TK.shades[sl.id].b||TK.shades[sl.id].a):'');if(talk)title=talk.title(title);$('ti2').textContent=topped?'Dressed up and ready':!P.o.min?'Straight from the bowl':cold()?'Fresh from the freezer':'Fresh from the oven';$('why').textContent=outside();$('say').classList.remove('hush');fresher=!book.includes(id);
   $('cut').hidden=false;res.className='';$('cut').textContent=spoon(look)?'Scoop some out':'Cut it open';cutT=1;acts=[];gOn=false;
   $('nx').hidden=$('fix').hidden=$('rv').hidden=$('was').hidden=true;$('ch').textContent='Change one thing';$('ed').disabled=false;$('ed').textContent='Make it edible';
   $('tas').innerHTML=['s','c','g'].map(k=>`<div class="t wait"><button data-t="${k}" aria-label="What ${WHO[k]} thinks" disabled><span class="f">${A.taster(k,1)}</span><span>${WHO[k]}</span></button><div class="b" role="status"></div></div>`).join('');$('cut').focus({preventScroll:true});
   $('np').hidden=true;if(!book.includes(id))book.push(id);
-  const small=JSON.parse(JSON.stringify(look,(k,v)=>typeof v==='number'?Math.round(v*1000)/1000:v));kept.unshift(TK.keep(P,J,small));kept=kept.slice(0,12);album[id]={look:small,plan:kept[0].plan};save();
-  if(look.smoke)SND.alarm();else SND.ding();
+  const small=JSON.parse(JSON.stringify(look,(k,v)=>typeof v==='number'?Math.round(v*1000)/1000:v));if(again)kept.shift();kept.unshift(TK.keep(P,J,small));kept=kept.slice(0,12);album[id]={look:small,plan:kept[0].plan};save();
+  save();
 }
+let topped=null,talk=null; // the decorating, in numbers and in words
+function redo(){told=false}
 // Before the cut, the card only says what you can see from outside, so there is something to guess. The name, and why it
 // happened, come after the cut, and Dr. Petra is the one who explains it.
 let title='',fresher=false;
@@ -190,6 +198,7 @@ const fact=()=>{const sl=slight(),plain=!totals.flour&&!totals.egg&&!totals.whit
 const slight=()=>{const f=J.faults.find(i=>TK.shades[i.id]);return TK.good.includes(J.page)&&f&&f.cost>2.5?f:null};
 const pick=a=>a[(Math.round(J.M.g)+J.M.m.n*7+P.o.min+P.steps.reduce((q,s)=>q+(s.ticks||0),0))%a.length],shade=f=>pick(TK.shades[f.id].l[TK.shadeOf(f.cost)]);
 // what Rupert says: [one line, what else he noticed]
+function remarks(){const[t,also]=critic();if(!talk)return[t,also];return talk.bad||J.score>=72?[talk.rupert,t]:[t,also?`${talk.rupert} ${also}`:talk.rupert]}
 function critic(){const id=J.page,own=J.faults.find(f=>TK.pageOf(f.id)===id&&TK.shades[f.id]),sl=slight(),lines=W[id][2].concat(TK.more[id]||[]),used=sl||own,also=J.faults.find(f=>f!==used&&TK.shades[f.id]&&TK.pageOf(f.id)!==id&&f.cost>2.5);
   const lean=!sl&&!own&&TK.good.includes(id)&&!cold()&&P.o.min?TK.leans(J.M)[0]:null,k=Object.keys(totals).filter(q=>TK.noticed[q]&&!(used&&{spicy:'hot',fishy:'sardine',sour:'pickle',mustard:'mustard',cheesy:'puffs',ketchup:'ketchup',leafy:'broccoli',cinnamon:'cinnamon'}[used.id]===q)).sort((a,b)=>(F[b].odd||0)-(F[a].odd||0))[0],saw=k&&!['charcoal','fish','goo'].includes(id)?TK.noticed[k][totals[k]>2?1:0]:'';
   let t=sl?shade(sl):own?shade(own):lean?pick(lean[1]):'';if(!t)t=pick(saw&&F[k].odd?lines.concat(saw,saw):lines);
@@ -202,7 +211,8 @@ function changes(){const b=before;if(!b)return null;const D=[],all=new Set([...O
 const cap=t=>t[0].toUpperCase()+t.slice(1),DROP='<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1q9 11 0 14Q-3 12 6 1z"/></svg>';
 const sign=t=>/taller/.test(t)?'<i>▲</i>':/shorter|sunken/.test(t)?'<i>▼</i>':/darker/.test(t)?'<i class="sw" style="background:#6b3a1e"></i>':/paler/.test(t)?'<i class="sw" style="background:#f8dfae"></i>':/wetter/.test(t)?`<i class="wet">${DROP}</i>`:/drier/.test(t)?`<i class="dry">${DROP}</i>`:'';
 function wasBox(v){ // the last slice, small, with what changed since
-  const el=$('was');el.hidden=!v;if(!v)return;
+  const el=$('was');el.hidden=!v&&!topped;el.className=v?'':'whole';if(!v){ // decorated: keep the whole thing in view, because the slice shows only part of it
+    if(!topped)return;el.innerHTML='<figure><canvas role="img" aria-label="How you decorated it"></canvas><figcaption>Before the cut</figcaption></figure>';const[g,w,h]=fitCanvas(el.querySelector('canvas'));return mini(g,look,w/2,h-3,w-6,h-6,false)}
   el.innerHTML=`<figure><canvas role="img" aria-label="Your last one, cut open"></canvas><figcaption>Last time</figcaption></figure><div class="did">${v.did.map(([k,d,t])=>k?`<span aria-label="${t}">${A.icon(k,'aria-hidden="true"')}<b>${d>0?'+':'−'}${Math.abs(d)}</b></span>`:`<span>${t}</span>`).join('')}</div><div class="got">${v.got.length?v.got.map(t=>`<span>${sign(t)}${t}</span>`).join(''):'<span>almost the same</span>'}</div>`;
   const p=el.querySelector('canvas'),[g,w,h]=fitCanvas(p);try{mini(g,before.look,w/2,h-3,w-6,h-6,true)}catch(e){}}
 // how the mixing differed from what a good cook would do, in words
@@ -224,11 +234,11 @@ const kindOf=()=>spoon(look)?'wet':look.frost>.5||['charcoal','brick','candy','b
 // ---- the cut. cutT runs from 0 to 1 over CUT seconds: the knife comes in level, saws down behind the front slice, then that
 // slice falls forward and the knife lifts out. acts are the sounds and reactions, in turn: [when, what, 1 if it is only a sound]
 const CUT=3.5,OPEN=2.35,CHOP=OPEN/CUT;let cutT=1,acts=[],actT=0;
-$('cut').onclick=()=>{if(cut)return;cut=true;cutT=calm()?1:0;actT=0;$('cut').hidden=true;const q=J.score,M=J.M,m=q>=72?2:q>=45?1:0,face=q>=88?2:q>=55?1:0,rose=M.tall/M.h,sl=slight(),v=changes(),[line,also]=critic(),kind=kindOf();
-  const did=v&&listed(v.did.slice(0,2).map(d=>d[2])),petra=v&&q>=72?(v.got.length?`${cap(did)} made it ${listed(v.got.slice(0,2))}.`:`${cap(did)} changed almost nothing. Interesting.`):TK.petra[sl?sl.id:J.page]||TK.petra[J.page];
+$('cut').onclick=()=>{if(cut)return;cut=true;cutT=calm()?1:0;actT=0;$('cut').hidden=true;const q=J.score,M=J.M,m=q>=72?2:q>=45?1:0,mine=q>=88?2:q>=55?1:0,face=talk&&(talk.bad||q>=72)?Math.min(talk.mood,Math.max(1,mine)):mine,rose=M.tall/M.h,sl=slight(),v=changes(),[line,also]=remarks(),kind=kindOf();
+  const top=talk&&(talk.bad||q>=72&&!v),did=v&&listed(v.did.slice(0,2).map(d=>d[2])),petra=talk&&(talk.bad||q>=72&&!v)?talk.petra:v&&q>=72?(v.got.length?`${cap(did)} made it ${listed(v.got.slice(0,2))}.`:`${cap(did)} changed almost nothing. Interesting.`):TK.petra[sl?sl.id:J.page]||TK.petra[J.page];
   const eats=q>=92?'every crumb':q>=72?'almost all of it':q>=45?'about half of it':'one polite bite';
   notes={also,v,did,eats,num:`${!P.o.min?'It never saw an oven. ':cold()?`The middle got down to ${Math.round(M.coreNow)}°F. `:`The middle reached ${Math.round(M.core)}°F. `}${M.m.water>5?`About ${Math.round(100*M.water)}% of the bowl was water`:'There was almost no water in the bowl'}, and ${!P.o.min?'it stayed that way':cold()?(M.ice>.9?'it froze solid':M.ice>.1?'it only froze partway':'it did not freeze'):look.form==='pool'?'it never held a shape':rose>1.25?`it rose ${Math.round((rose-1)*100)}%`:rose<.95?'it sank':'it barely rose'}.`,was:before&&v?before.M:null};
-  const more='<button class="more">Tell me more</button>',T={s:[petra+' ',m,more],c:[line+' ',face,also?more:''],g:[TK.grandma[(Math.round(M.g)+M.m.n)%TK.grandma.length],2,`<canvas id="gp" role="img" aria-label="Grandma ate ${eats}"></canvas>`]},x={hot:M.m.hot>1,fish:M.m.fish>0,cold:M.ice>.35,shy:q<45};
+  const more='<button class="more">Tell me more</button>',T={s:[petra+' ',m,more],c:[line+' ',face,also?more:''],g:[talk?talk.grandma:TK.grandma[(Math.round(M.g)+M.m.n)%TK.grandma.length],2,`<canvas id="gp" role="img" aria-label="Grandma ate ${eats}"></canvas>`]},x={hot:M.m.hot>1,fish:M.m.fish>0,cold:M.ice>.35,shy:q<45};
   [...$('tas').children].forEach(t=>{const k=t.firstChild.dataset.t;t.firstChild.disabled=false;t.lastChild.innerHTML=`<b>${WHO[k]}</b><p>${T[k][0]}</p>${T[k][2]}`});hear('s');res.classList.add('open');gAt=1;gOn=false;gTo=q>=92?0:Math.min(.88,.16+(92-q)/92*.8);
   wasBox(v);before={look,totals:{...totals},o:{...P.o},M:J.M,ticks:P.steps.reduce((a,s)=>a+(s.ticks||0),0)};
   const bite=document.createElement('canvas');bite.width=120;bite.height=88;try{mini(bite.getContext('2d'),look,60,80,104,70,true)}catch(e){}
@@ -238,7 +248,7 @@ $('cut').onclick=()=>{if(cut)return;cut=true;cutT=calm()?1:0;actT=0;$('cut').hid
       [at+.62,()=>{t.querySelectorAll('.bite').forEach(b=>b.remove());f.innerHTML=A.taster(k,T[k][1],{hot:x.hot&&k==='c',tail:x.fish&&k==='c',cold:x.cold&&k!=='g',shy:x.shy&&k==='g'});t.classList.remove('eat','wait');t.classList.add(k==='g'?(x.shy?'dab':'glad'):['yuck','hmm','glad'][T[k][1]]);SND.taster(k,k==='g'?2:T[k][1]);if(x.hot&&k==='c')SND.steam();if(k==='g'){gOn=true;gAt=1}}])});
   acts.push([CUT+3.4,()=>{if(won.length)SND.sticker();else if(q>=95)SND.cheer();if(q<65)seek()}]);acts.sort((a,b)=>a[0]-b[0]);
   $('nx').hidden=false;$('ed').hidden=q>=65;$('ne').textContent='Start over';const say2=[];
-  const won=TK.dares.filter(d=>d.win(M,J,totals)&&(!dared.includes(d.id)||d.id===dare));if(won.length){won.forEach(d=>dared.includes(d.id)||dared.push(d.id));say2.push(`Dare done: ${won.map(d=>`"${d.name}"`).join(' and ')}`);if(won.some(d=>d.id===dare))dare='';save()}else if(dare)say2.push(`The dare is still on: "${TK.dares.find(d=>d.id===dare).name}"`);
+  const won=TK.dares.filter(d=>d.win(M,J,totals,topped)&&(!dared.includes(d.id)||d.id===dare));if(won.length){won.forEach(d=>dared.includes(d.id)||dared.push(d.id));say2.push(`Dare done: ${won.map(d=>`"${d.name}"`).join(' and ')}`);if(won.some(d=>d.id===dare))dare='';save()}else if(dare)say2.push(`The dare is still on: "${TK.dares.find(d=>d.id===dare).name}"`);
   if(RX){const y=TK.recipes[RX.r],L=strayed(),ok=!L.length&&q>=72;say2.push(L.length?`${y.name}, your version: ${L.join(', ')}.`:ok?`You made ${y.name}, just like the recipe. Now try it again and change one thing.`:`Same ingredients as ${y.name}, but the mixing went its own way.`);if(ok){$('ch').textContent='Ruin it on purpose';if(!made.includes(y.id)){made.push(y.id);save()}}RX=null}
   $('rv').hidden=!say2.length;$('rv').textContent=say2.join('. ').replace(/\.\. /g,'. ');
   $('ti2').textContent=title;$('np').hidden=!fresher;const safe=/In a real kitchen, never eat/.test(fact());$('why').textContent=safe?'In a real kitchen, never eat raw flour, eggs or batter.':'';$('say').classList.add('hush');
@@ -248,7 +258,7 @@ function finish(){const L=acts;acts=[];cutT=1;L.forEach(a=>a[2]||a[1]())}
 // ---- Dr. Petra's notebook: the numbers, for people who want them
 const meter=(n,v,was,a,b)=>`<div class="mt"><b>${n}</b><span>${a}</span><i role="img" aria-label="${n}: ${Math.round(v*100)} out of 100${was===null?'':`. Last time: ${Math.round(was*100)}`}"><u style="width:${Math.round(v*100)}%"></u>${was===null?'':`<s style="left:${Math.round(was*100)}%"></s>`}</i><span>${b}</span></div>`;
 function notebook(){const o=notes.was,G=[['Height','flat','tall',M=>cl((M.tall/M.h-.7)/1.3)],['Color','pale','black',M=>cl(M.brown/4.5)],['Water','dry','wet',M=>cl(M.water*(1-M.lost)/.6)]],f=mattered();
-  $('nbx').innerHTML=`<p>${fact()}</p>${G.map(([n,a,b,k])=>meter(n,k(J.M),o?k(o):null,a,b)).join('')}${o?'<p class="key"><s></s> is where your last one was.</p>':''}<p>${notes.num}</p>${notes.v?`<p>You tried ${listed(notes.v.did.map(d=>d[2]))}. Next to your last one, this is ${notes.v.got.length?listed(notes.v.got):'almost exactly the same'}.</p>`:''}${f?`<p><b>${f}</b></p>`:''}${notes.also?`<p><b>Rupert also says:</b> ${notes.also}</p>`:''}<p><b>Grandma ate</b> ${notes.eats}.</p>`;
+  $('nbx').innerHTML=`<p>${fact()}</p>${G.map(([n,a,b,k])=>meter(n,k(J.M),o?k(o):null,a,b)).join('')}${o?'<p class="key"><s></s> is where your last one was.</p>':''}<p>${notes.num}</p>${notes.v?`<p>You tried ${listed(notes.v.did.map(d=>d[2]))}. Next to your last one, this is ${notes.v.got.length?listed(notes.v.got):'almost exactly the same'}.</p>`:''}${f?`<p><b>${f}</b></p>`:''}${talk?`<p><b>On top:</b> ${talk.petra}</p>`:''}${notes.also?`<p><b>Rupert also says:</b> ${notes.also}</p>`:''}<p><b>Grandma ate</b> ${notes.eats}.</p>`;
   $('nb').hidden=false;$('nbc').focus({preventScroll:true})}
 $('nbc').onclick=()=>{$('nb').hidden=true;const b=$('tas').querySelector('.sel .more')||$('ti2');b.focus({preventScroll:true})};
 function fitCanvas(p){const w=p.clientWidth,h=p.clientHeight,d=Math.min(2,devicePixelRatio||1);if(p.width!==(w*d|0)||p.height!==(h*d|0)){p.width=w*d;p.height=h*d}const g=p.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
@@ -259,7 +269,7 @@ function plate(){ // what is left on Grandma's plate
   const L=88;if(gAt>.98){mini(g,look,X,Y+3,L,h-26,true);return}
   // Her share gone is a row of bites: draw the food apart, ink the bitten edge onto it, then cut away what she ate.
   const o=document.createElement('canvas'),k=p.width/w;o.width=p.width;o.height=p.height;const q=o.getContext('2d');q.scale(k,k);mini(q,look,X,Y+3,L,h-26,true);
-  const r=X-L/2+L*gAt,e=new Path2D;e.moveTo(r,-9);for(let y=-9;y<h;y+=17)e.quadraticCurveTo(r-13,y+8.5,r,y+17);
+  const wide=Math.min(L,21*(h-26)/(D.tall(look,true)+2.4)),r=X-wide/2+wide*gAt,e=new Path2D;e.moveTo(r,-9);for(let y=-9;y<h;y+=17)e.quadraticCurveTo(r-13,y+8.5,r,y+17);
   q.globalCompositeOperation='source-atop';q.strokeStyle='#4a2358';q.lineWidth=3.6;q.lineJoin='round';q.stroke(e);
   e.lineTo(w+20,h+20);e.lineTo(w+20,-9);e.closePath();q.globalCompositeOperation='destination-out';q.fill(e);g.drawImage(o,0,0,w,h);
 }
@@ -274,11 +284,11 @@ function fixed(z){const f=$('fix'),L=[],pics=[],r=TK.totals(z.plan.steps),o=z.pl
   // up to three changes is a fix. More than that is a rescue, and pictures read faster than a long list
   const big=L.length+food.length>3,K=(z.keeps||[z.keep]).filter(k=>k&&r[k]);
   f.innerHTML=`<h2>${!z.ok?'Closest I could get':big?'A rescue mission':'Smallest fix I found'}</h2><p><b>The problem:</b> ${TK.petra[J.page]}</p>${big&&pics.length?`<ul class="pics">${pics.join('')}</ul>`:''}<ul>${(big?L:L.concat(food)).map(t=>`<li>${t}</li>`).join('')}</ul><p>${K.length?`The ${listed(K.map(low))} ${K.length>1||plural(K[0])?'stay':'stays'}. I know better than to argue.`:big?'It can be saved. Everybody stand back.':'Hardly anything has to change.'}</p><div class="row"><button class="red" id="fx">${big?'Send in the rescue':'Make the fixed one'}</button><button id="fn">No thanks</button></div>`;
-  f.hidden=false;$('fx').onclick=()=>{P=JSON.parse(JSON.stringify(z.plan));rebuild();cook()};$('fn').onclick=()=>{f.hidden=true;$('ed').focus({preventScroll:true})};$('fx').focus({preventScroll:true})}
+  f.hidden=false;$('fx').onclick=()=>{const on=P.deco;P=JSON.parse(JSON.stringify(z.plan));if(on)P.deco=on;rebuild();cook()};$('fn').onclick=()=>{f.hidden=true;$('ed').focus({preventScroll:true})};$('fx').focus({preventScroll:true})}
 // ---- the sticker album: your own slice is the sticker. Pages nobody has found yet are an outline and a one-word hint
 const SHAPE={slab:'M12 62V34Q12 24 24 22Q60 10 96 22Q108 24 108 34V62Q108 70 98 70H22Q12 70 12 62z',puddle:'M10 56Q4 40 26 38Q34 26 58 32Q84 22 96 38Q118 42 108 58Q98 72 60 70Q18 72 10 56z',cookies:'M8 54a24 13 0 1 1 48 0a24 13 0 1 1-48 0zM62 58a24 13 0 1 1 48 0a24 13 0 1 1-48 0zM36 34a24 13 0 1 1 48 0a24 13 0 1 1-48 0z',swirl:'M18 64Q12 50 28 48Q24 36 42 34Q42 20 62 10Q62 22 76 26Q90 32 84 42Q104 46 98 60Q92 72 58 72Q24 72 18 64z',lump:'M14 66L22 34L44 20L76 22L98 38L106 66Q60 76 14 66z'};
 function sticker(p,d){ // the picture, with a thick white edge all the way around it
-  const[g,w,h]=fitCanvas(p),k=p.width/w,a=document.createElement('canvas'),b=document.createElement('canvas');a.width=b.width=p.width;a.height=b.height=p.height;const q=a.getContext('2d'),e=b.getContext('2d');q.scale(k,k);mini(q,d,w/2,h-9,w-20,h-18,true);
+  const[g,w,h]=fitCanvas(p),k=p.width/w,a=document.createElement('canvas'),b=document.createElement('canvas');a.width=b.width=p.width;a.height=b.height=p.height;const q=a.getContext('2d'),e=b.getContext('2d');q.scale(k,k);mini(q,d,w/2,h-9,w-20,h-18,!d.deco);
   e.drawImage(a,0,0);e.globalCompositeOperation='source-in';e.fillStyle='#fff';e.fillRect(0,0,b.width,b.height);g.shadowColor='#4a235855';g.shadowBlur=3*k;g.shadowOffsetY=1.5*k;for(let i=0;i<16;i++){g.drawImage(b,Math.cos(i*.3927)*4.5,Math.sin(i*.3927)*4.5,w,h);g.shadowColor='#0000'}g.drawImage(a,0,0,w,h)}
 const PG=Object.keys(W).filter(k=>TK.pageOf(k)===k);
 function openBook(id){letGo();home=ph==='res'?'res':'gather';show('bk');$('bh').textContent=`Sticker album: ${book.length} of ${PG.length}`;
@@ -297,7 +307,7 @@ $('bc').onclick=goHome;
 // ---- picture dares: something odd to aim for. No clock and no points, and any dish can win one by accident
 const dareLook={};
 $('db').onclick=()=>{letGo();home='gather';show('da');$('dal').innerHTML=TK.dares.map(d=>`<li><button data-d="${d.id}" class="${dared.includes(d.id)?'done':''}${d.id===dare?' on':''}"><canvas aria-hidden="true"></canvas><span>${dared.includes(d.id)?'✓ ':''}${d.name}</span></button></li>`).join('');$('dan').hidden=!dare;
-  const L=[...$('dal').querySelectorAll('canvas')],next=()=>{const p=L.shift();if(ph!=='da'||!p)return;const d=TK.dares.find(q=>q.id===p.parentNode.dataset.d);if(!dareLook[d.id]){const s=TK.make(d.ex);dareLook[d.id]=TK.describe(s,TK.judge(s))}const[g,w,h]=fitCanvas(p),pz=w/36,over=dareLook[d.id].volcano;try{if(over){D.panBack(g,dareLook[d.id],w/2,h-pz*3,pz);D.food(g,dareLook[d.id],w/2,h-pz*2.4,pz,false,0,true,true);D.pan(g,dareLook[d.id],w/2,h-pz*3,pz)}else{D.plate(g,w/2,h-pz*5.4,pz);mini(g,dareLook[d.id],w/2,h-pz*5.6,w*.6,h-pz*4.4,true)}}catch(e){}requestAnimationFrame(next)};next();$('dal').querySelector('button').focus({preventScroll:true})};
+  const L=[...$('dal').querySelectorAll('canvas')],next=()=>{const p=L.shift();if(ph!=='da'||!p)return;const d=TK.dares.find(q=>q.id===p.parentNode.dataset.d);if(!dareLook[d.id]){const s=TK.make(d.ex);dareLook[d.id]=TK.describe(s,TK.judge(s));dareLook[d.id].deco=TK.dress(d.ex)}const[g,w,h]=fitCanvas(p),pz=w/36,over=dareLook[d.id].volcano;try{if(over){D.panBack(g,dareLook[d.id],w/2,h-pz*3,pz);D.food(g,dareLook[d.id],w/2,h-pz*2.4,pz,false,0,true,true);D.pan(g,dareLook[d.id],w/2,h-pz*3,pz)}else{D.plate(g,w/2,h-pz*5.4,pz);mini(g,dareLook[d.id],w/2,h-pz*5.6,w*.6,h-pz*4.4,true)}}catch(e){}requestAnimationFrame(next)};next();$('dal').querySelector('button').focus({preventScroll:true})};
 $('dal').onclick=e=>{const b=e.target.closest('button');if(!b)return;dare=b.dataset.d;save();show('gather');panel();say(TK.dares.find(d=>d.id===dare).ask)};
 $('dan').onclick=()=>{dare='';save();show('gather');panel();say('No dare. Just us and forty ingredients.')};
 $('dac').onclick=()=>{show('gather');panel()};
@@ -314,7 +324,7 @@ const input=ML.input.create({actions:{left:{keys:['ArrowLeft'],pad:[14],axis:[0,
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&!e.ctrlKey&&!e.metaKey){const on=!SET.get().sound;SET.set({sound:on});document.querySelectorAll('[data-set=sound]').forEach(r=>r.checked=String(on)===r.value);say(on?'Sound is on.':'Sound is off. I will hum quietly.')}});
 // ---- size: a TV or a big text setting makes the whole kitchen bigger, as far as the screen has room for it
 function size1(){zk=0;const w=innerWidth,h=innerHeight,ask={normal:1,large:1.25,tv:1.6}[SET.get().text]||1,far=w>=1600&&h>=900?Math.min(w/1360,h/800):1,room=w<720&&h>=560?Math.min(w/360,h/640):h<560?Math.min(w/640,h/255):w<1000?Math.min(w/700,h/760):Math.min(w/1000,h/640),z=Math.max(1,Math.min(Math.max(ask,far),room)),root=document.documentElement.style;root.setProperty('--z',z.toFixed(3));root.setProperty('--rt',Math.max(1,Math.min(1.25,ask/z)).toFixed(3))}
-addEventListener('resize',size1);SET.onChange(()=>{size1();if(ph==='res')plate()});
+addEventListener('resize',size1);SET.onChange(()=>{size1();if(ph==='deco')deco.refresh();if(ph==='res')plate()});
 // ---- stage
 let sharp=2,slow=0,shown=0; // on a slow device, moving pictures get less sharp. The finished dish never does
 function pace(dt){if(!hold&&ph!=='bake'){slow=shown=0;return}slow+=dt;if(++shown===24){if(slow/shown>.031&&sharp>1)sharp-=.5;slow=shown=0}}
@@ -333,6 +343,8 @@ function dish(w,h,X,Y,z,d,runny,open,quiet){ // the finished dish is the costly 
   const o=dishCv[+open],k=[cv.width,cv.height,X,Y,z,J.page,P.steps.length].join();if(k!==o.key||o.of!==look){o.key=k;o.of=look;o.cv.width=cv.width;o.cv.height=cv.height;const b=o.cv.getContext('2d'),s=cv.width/w;b.scale(s,s);
     if((d.sheet&&!open)||runny&&!d.sheet){D.panBack(b,d,X,Y,z);D.food(b,d,X,Y+(d.sheet?0:.6*z),z,open,0,true,true);D.pan(b,d,X,Y,z)}else{D.plate(b,X,Y,z,open?(J.score>=72?'happy':J.score>=45?'sad':'dizzy'):'wow');D.food(b,d,X,foot(Y,z,d),d.sheet?z*1.62:z,open,0,true)}}
   if(quiet)return;c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(o.cv,0,0);c.restore()}
+// where the dish goes in its box, and how big. runny food stays in its pan, and cookies stay on their sheet until they are cut
+function lay(b,d){const runny=(d.form==='pool'&&!D.isGoo(d))||!!d.volcano||(d.form==='solid'&&d.raw>.6&&!d.frost),open=ph==='res'&&cut&&cutT>=CHOP,onPan=d.sheet&&!open||runny&&!d.sheet,room=ph==='deco'?{...d,deco:{t:[{shape:'candle'}]}}:d,X=Math.round(b.left+b.width/2),z=Math.min(b.width/(onPan&&d.sheet?37:30),b.height/(Math.max(onPan?d.sheet?10:12.6:7,(d.sheet&&open?1.62*D.tall(d,true):D.tall(room)))+(onPan?5.2:8.4)));return{X,Y:Math.round(b.top+b.height-z*(onPan?4:6.8)),z,d,runny,open,onPan}}
 const foot=(Y,z,d)=>Y-(D.isGoo(d)||d.sheet?.9*z:d.form==='butter'||d.form==='powder'?1.3*z:0),ease=t=>{t=cl(t);return t*t*(3-2*t)};
 const KNIFE=A.prop('knife'),SCOOP=A.prop('scoop');
 function served(w,h,X,Y,z,d,runny,dt){
@@ -368,16 +380,18 @@ room(w,h,'mix',b.top+b.height*.93-z*4);if(hold){mixFor(dt);if(beat%4===0)SND.mot
     const X=q.left+q.width/2,sheet=P.o.pan==='sheet',z=Math.min(q.width/(sheet?39:32),q.height/(sheet?19:20)),Y=q.top+q.height*.8-z*(sheet?3:1);
     c.save();c.beginPath();c.roundRect(q.left,q.top,q.width,q.height,18);c.clip();N.glow(c,q,o,tick,true);N.rack(c,q,Y+z*(sheet?3.4:1.6));
     const e=d||{form:'pool',sheet,h:0};D.panBack(c,e,X,Y,z);if(d)D.food(c,d,X,Y+(d.sheet?0:.6*z),z,false,tick,false,true);D.pan(c,e,X,Y,z);if(ph==='bake'&&d.smoke)D.smoke(c,X,Y-z*6,z,tick,9);c.restore();N.glow(c,q,o,tick,false);
-    if(ph==='bake'){$('clock').textContent=`${Math.round(d.t)} of ${P.o.min} minutes`;const n=note(d);if(n&&$('pipt').textContent!==n)say(n);if(at>=1)reveal()}
-  }else if(ph!=='res'){const b=ph==='gather'?rect('tray'):{top:h*.72};room(w,h,'gather',b.top-(ph==='gather'?18:0));
-  }else if(ph==='res'){
-    const b=rect('dish'),d=look,runny=(d.form==='pool'&&!D.isGoo(d))||d.volcano||(d.form==='solid'&&d.raw>.6&&!d.frost),open=cut&&cutT>=CHOP,onPan=d.sheet&&!open||runny&&!d.sheet,X=Math.round(b.left+b.width/2),z=Math.min(b.width/(onPan&&d.sheet?37:30),b.height/(Math.max(onPan?d.sheet?10:12.6:7,(d.sheet&&open?1.62*D.tall(d,true):D.tall(d)))+(onPan?5.2:8.4))),Y=Math.round(b.top+b.height-z*(onPan?4:6.8));room(w,h,'res',Y-z*(onPan?6:3));
+    if(ph==='bake'){$('clock').textContent=`${Math.round(d.t)} of ${P.o.min} minutes`;const n=note(d);if(n&&$('pipt').textContent!==n)say(n);if(at>=1)bench()}
+  }else if(ph!=='res'&&ph!=='deco'){const b=ph==='gather'?rect('tray'):{top:h*.72};room(w,h,'gather',b.top-(ph==='gather'?18:0));
+  }else if(ph==='res'||ph==='deco'){
+    const{X,Y,z,d,runny,open,onPan}=lay(rect(ph==='res'?'dish':'cake'),look);room(w,h,ph,Y-z*(onPan?6:3));
+    if(ph==='deco')return deco.draw(c,cv,w,h,dt,(b,f)=>{const y=runny&&!d.sheet||d.sheet?Y+(d.sheet?0:.6*z):foot(Y,z,d);if(b){if(d.sheet||runny){D.panBack(b,f,X,Y,z);D.food(b,f,X,y,z,false,0,true,true);D.pan(b,f,X,Y,z)}else{D.plate(b,X,Y,z,'happy');D.food(b,f,X,y,z,false,0,true)}}return{X,Y:y,z}});
     served(w,h,X,Y,z,d,runny,dt);
     if(gOn&&gAt>gTo&&$('gp')&&$('gp').clientWidth){gAt=Math.max(gTo,gAt-dt*.45);plate()}
   }
 }
 let last=0,beat=0;function loop(t){beat++;const dt=Math.min(.05,(t-last)/1000);last=t;requestAnimationFrame(loop);if(ph!=='bake'||paused)SND.sizzle(0);if(beat%8===0)input.menu(!$('opt').hidden?$('opt'):document.querySelector('.pop:not([hidden])')||(open?$('shelf'):document.querySelector('main')));if(paused)return draw(0);pace(dt);draw(dt)}
-window.KITCHEN={cook(p){P=JSON.parse(JSON.stringify(p));RX=null;tray={};rebuild();panel();cook()},reveal,cut(){$('cut').click();finish();gAt=gTo;plate()},finish,at(v){at=v},state:()=>({ph,tray,page:J&&J.page,score:J&&J.score,totals,steps:P.steps})};
+const deco=window.DECORATE({plan:()=>P,say,calm,save,fit:fitCanvas,changed(){redo();$('dv').textContent=P.deco&&P.deco.s.length+P.deco.t.length?'Serve it':'Serve it plain';save()}});
+window.KITCHEN={cook(p){P=JSON.parse(JSON.stringify(p));RX=null;tray={};rebuild();panel();cook()},bench,reveal:serve,deco,cut(){$('cut').click();finish();gAt=gTo;plate()},finish,at(v){at=v},state:()=>({ph,tray,page:J&&J.page,score:J&&J.score,totals,steps:P.steps})};
 const got=store.load();
 openDoor('pantry');
 if(got.data){const d=got.data,list=v=>Array.isArray(v)?v:[];book=list(d.book).filter(k=>W[k]);seen=list(d.seen).filter(k=>TK.STAGES[k]);made=list(d.made);kept=list(d.kept).filter(k=>k&&k.look&&k.plan).slice(0,12);tapMix=!!d.tapMix;lately=list(d.lately).filter(k=>Object.prototype.hasOwnProperty.call(F,k)).slice(0,10);dared=list(d.dared).filter(k=>TK.dares.some(q=>q.id===k));dare=TK.dares.some(q=>q.id===d.dare)?d.dare:'';if(d.album&&typeof d.album==='object')for(const k in d.album)if(Object.prototype.hasOwnProperty.call(W,k)&&d.album[k]&&d.album[k].look&&TK.safePlan(d.album[k].plan))album[k]=d.album[k];if(d.tray&&typeof d.tray==='object')for(const q in d.tray)if(Object.prototype.hasOwnProperty.call(F,q)&&d.tray[q]>0)tray[q]=Math.min(8,Math.floor(d.tray[q]));P=TK.safePlan(d.plan)||P;kept.forEach(q=>{if(W[q.page]&&!album[q.page])album[q.page]={look:q.look,plan:q.plan}})}

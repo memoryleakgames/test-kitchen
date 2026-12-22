@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Test Kitchen</title>
-<meta name="claude:search" content="A playable early version of a baking experiment game drawn as glossy stickers with realistic slices, with a screen for each step: gather, mix, cook and taste. Settings, picture dares and a sticker album of your own dishes are in there too. You put any mix of forty ingredients, sensible or terrible, into a stand mixer, mix slow or fast, pick a pan, a heat or the freezer, and a time, then cut open the result. A food science engine works out heat, rising, setting, browning and freezing. Three tasters react, and the scientist remakes the dish to find what mattered most.">
+<meta name="claude:search" content="A playable early version of a baking experiment game drawn as glossy stickers with realistic slices, with a screen for each step: gather, mix, cook, decorate and taste. Settings, picture dares and a sticker album of your own dishes are in there too. You put any mix of forty ingredients, sensible or terrible, into a stand mixer, mix slow or fast, pick a pan, a heat or the freezer, and a time, spread on frosting or drizzle and drop on toppings, then cut open the result. A food science engine works out heat, rising, setting, browning and freezing. Three tasters react, and the scientist remakes the dish to find what mattered most.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Put anything in the bowl, bake it, then cut it open and find out what happened. An early test version.">
 <meta name="robots" content="noindex">
@@ -15,7 +15,8 @@
 <div id="mid"></div><div id="barbox"><div id="bar" role="img" hidden></div></div>
 <div id="hold"><button id="ms" class="hold">Hold: slow</button><button id="mf" class="hold">Hold: fast</button></div>
 <div id="range"><div id="set"><button id="pa"></button><button id="he"></button><button id="ti"></button></div><h2 id="clock"></h2><div id="win"></div></div>
-<div id="acts"><button id="rb" class="g">Recipes</button><button id="db" class="g">Dares</button><button id="bo" class="g">Album</button><button id="pan" class="m c">Pantry</button><button id="bb" class="m">Bowl</button><button id="tomix" class="g red">Mix it</button><button id="tocook" class="m red">Cook it</button><button id="go" class="c red">Bake it</button><button id="sk" class="b">Skip to the end</button></div>
+<div id="cake"></div><div id="coat"><button id="dc"></button><div id="icing" role="group" aria-label="Frosting or drizzle"></div><div id="flav" role="group" aria-label="Flavor"></div></div><div id="tops" role="group" aria-label="Toppings"></div>
+<div id="acts"><button id="rb" class="g">Recipes</button><button id="db" class="g">Dares</button><button id="bo" class="g">Album</button><button id="pan" class="m c">Pantry</button><button id="bb" class="m">Bowl</button><button id="tomix" class="g red">Mix it</button><button id="tocook" class="m red">Cook it</button><button id="go" class="c red">Bake it</button><button id="dy" class="d">Do it for me</button><button id="du" class="d">Undo</button><button id="dw" class="d">Wipe it off</button><button id="dv" class="d red">Serve it</button><button id="sk" class="b">Skip to the end</button></div>
 </div>
 <div id="inb" class="pop" role="dialog" aria-label="In the bowl" hidden><h2>In the bowl</h2><p id="inw"></p><div id="in"></div><div class="row"><button id="un">Unmix it</button><button id="em">Empty it</button></div><button id="ix" class="red">Back to mixing</button></div>
 
@@ -44,6 +45,8 @@
 <script src="js/rules/results.js"></script>
 <script src="js/rules/freezer.js"></script>
 <script src="js/engine/coach.js"></script>
+<script src="js/engine/deco.js"></script>
+<script src="js/content/deco.js"></script>
 <script src="js/content/recipes.js"></script>
 <script src="js/engine/saves.js"></script>
 <script src="js/ui/input.js"></script>
@@ -53,5 +56,6 @@
 <script src="js/ui/art.js"></script>
 <script src="js/ui/mixer.js"></script>
 <script src="js/ui/scenes.js"></script>
+<script src="js/ui/decorate.js"></script>
 <script src="js/ui/kitchen.js"></script>
 </body></html>

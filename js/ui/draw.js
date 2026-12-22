@@ -79,6 +79,20 @@ const PIECE = {
     c.fillStyle = css(col); c.beginPath(); c.moveTo(-q * 1.1, 0); c.bezierCurveTo(-q, -q * .8, q * .2, -q * .9, q * .85, -q * .45); c.bezierCurveTo(q * 1.35, 0, q * .7, q * .75, 0, q * .62); c.bezierCurveTo(-q * .6, q * .72, -q * 1.1, q * .5, -q * 1.1, 0); c.closePath(); c.fill(); c.stroke();
     c.strokeStyle = css(dark(col, .3), .8); c.lineWidth *= .8; c.beginPath(); c.moveTo(-q * .65, q * .05); c.quadraticCurveTo(0, -q * .5, q * .7, -q * .1); c.moveTo(-q * .4, q * .32); c.quadraticCurveTo(q * .1, q * .05, q * .55, q * .24); c.stroke();
   },
+  cherry(c, q, P, col) {
+    c.save(); c.lineWidth *= 2.2; c.beginPath(); c.moveTo(0, -q * .5); c.quadraticCurveTo(q * .1, -q * 1.5, q * .9, -q * 1.9); c.stroke(); c.strokeStyle = '#6fae4a'; c.lineWidth *= .42; c.stroke(); c.restore();
+    const g = c.createRadialGradient(-q * .3, -q * .35, 0, 0, 0, q * 1.05); g.addColorStop(0, css(pale(col, .4))); g.addColorStop(.45, css(col)); g.addColorStop(1, css(dark(col, .35))); c.fillStyle = g; c.beginPath(); c.moveTo(0, -q * .62); c.bezierCurveTo(q * .5, -q * 1.05, q * 1.1, -q * .5, q * .95, q * .15); c.bezierCurveTo(q * .8, q * .85, -q * .8, q * .85, -q * .95, q * .15); c.bezierCurveTo(-q * 1.1, -q * .5, -q * .5, -q * 1.05, 0, -q * .62); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.ellipse(-q * .45, -q * .3, q * .13, q * .24, .5, 0, TAU); c.fill();
+  },
+  candle(c, q, P, col, j) { // stands on its foot, so y 0 is the bottom
+    const w = q * .42, h = q * 3.4, p = new Path2D, k = [[255, 143, 189], [96, 184, 250], [255, 206, 70], [128, 214, 120]][j % 4]; p.roundRect(-w, -h, w * 2, h, w * .5); c.fillStyle = '#fff'; c.fill(p); c.save(); c.clip(p); c.strokeStyle = css(k); c.lineWidth = q * .34; for (let y = -h - q; y < q; y += q * .72) { c.beginPath(); c.moveTo(-w * 1.5, y + q * .5); c.lineTo(w * 1.5, y); c.stroke(); } c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(-w * .7, -h, w * .45, h); c.restore(); c.stroke(p);
+    c.beginPath(); c.moveTo(0, -h); c.lineTo(q * .04, -h - q * .35); c.stroke();
+    for (const [r, f] of [[1, '#ff9a2e'], [.55, '#fff3a0']]) { const y = -h - q * .28; c.beginPath(); c.moveTo(0, y - q * 1.25 * r); c.bezierCurveTo(q * .55 * r, y - q * .55 * r, q * .42 * r, y + q * .08 * r, 0, y + q * .08 * r); c.bezierCurveTo(-q * .42 * r, y + q * .08 * r, -q * .5 * r, y - q * .5 * r, 0, y - q * 1.25 * r); c.closePath(); if (r === 1) c.stroke(); c.fillStyle = f; c.fill(); }
+  },
+  dollop(c, q, P, col) { // a piped star of frosting. It slumps when it is warm
+    const m = P.melt, L = [[1.25 + m * .5, .55, 0], [.92 + m * .3, .5, .52 * (1 - m * .7)], [.55, .42, .98 * (1 - m * .75)]]; for (const [a, b, y] of L) { const g = c.createLinearGradient(-q, 0, q, 0); g.addColorStop(0, css(pale(col, .5))); g.addColorStop(.5, css(col)); g.addColorStop(1, css(dark(col, .16))); c.fillStyle = g; c.beginPath(); c.ellipse(0, -y * q, a * q, b * q, 0, 0, TAU); c.fill(); c.stroke(); c.save(); c.globalAlpha = .45 * (1 - m); c.strokeStyle = css(dark(col, .3)); c.lineWidth *= .7; for (const k of [-.55, -.1, .4]) { c.beginPath(); c.moveTo((k - .12) * a * q, (b * .7 - y) * q); c.quadraticCurveTo(k * a * q, -y * q, (k + .25) * a * q, (-b * .7 - y) * q); c.stroke(); } c.restore(); }
+    if (m < .6) { c.fillStyle = css(pale(col, .4)); c.beginPath(); c.moveTo(-q * .34, -q * 1.15); c.quadraticCurveTo(-q * .1, -q * 1.35, q * .06, -q * 1.85 * (1 - m * .3)); c.quadraticCurveTo(q * .22, -q * 1.4, q * .34, -q * 1.15); c.closePath(); c.fill(); c.stroke(); }
+  },
   drop(c, q, P, col) {
     c.scale(1 + P.melt * .35, 1 - P.melt * .2); c.fillStyle = css(col); c.beginPath(); c.moveTo(-q * .85, q * .4); c.bezierCurveTo(-q * .7, -q * .2, -q * .2, -q * .3, q * .05, -q * 1); c.bezierCurveTo(q * .25, -q * .35, q * .8, -q * .2, q * .85, q * .4); c.quadraticCurveTo(0, q * .85, -q * .85, q * .4); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = 'rgba(255,235,215,.55)'; c.beginPath(); c.ellipse(-q * .3, 0, q * .12, q * .24, .5, 0, TAU); c.fill();
@@ -186,15 +200,73 @@ function disc(c, d, x0, Y, hw, z, seed, bare) {
 }
 const bi = s => s % 4;
 
+// ---- decorations (TK.dress): strokes of frosting and drizzle, then toppings. x is in units from the middle, y from 0 (the plate) to 1 (the top)
+const SIX = [[-9.4, 4.7], [0, 4.9], [9.4, 4.7], [-10.4, 0], [0, -.2], [10.4, 0]]; // where the cookies lie on the sheet
+const high = d => tall0(d, false), sized = d => d.sheet ? .66 : 1, WIDE = { frosting: 2.9, drizzle: .7 };
+const BIG = { bits: .72, candle: 1.15, cherry: .95, dollop: 1.05, drop: .72, bear: .85, pillow: 1.02, berry: .82, tree: 1.35, fish: 1.55 };
+// where a decoration can land: hi and lo are the top and bottom of the food at x, on is false for the bare plate next to it
+function reach(d, x) {
+  if (d.sheet) return Math.abs(x) < 14.6 ? { hi: 4.9 + 5 * TILT * 2 + .6, lo: -2, on: true } : null;
+  const runny = d.form === 'pool' && !isGoo(d), H = high(d), a = Math.abs(x);
+  if (d.form === 'solid' || runny) { const hw = runny ? 10 : 9.6; if (a < hw - .2) { if (!d._b) Object.defineProperty(d, '_b', { value: behind(d, 0, 0, hw, 1, runny, runny) }); const L = d._b; let i = 1; while (i < L.length - 1 && L[i][0] < x) i++; const p = L[i - 1], q = L[i], t = q[0] > p[0] ? cl((x - p[0]) / (q[0] - p[0])) : 0; return { hi: -(p[1] + (q[1] - p[1]) * t) - .25, lo: runny ? VZ * edge(d, x / hw, true) : 0, on: true }; } if (runny) return null; }
+  else if (a < 8.6) return { hi: H * (d.form === 'swirl' ? 1 - a / 10 : Math.sqrt(1 - a * a / 90)) - .3, lo: 0, on: true };
+  return a < 12.4 ? { hi: 3.6 * Math.sqrt(1 - a * a / 160), lo: -3 * Math.sqrt(1 - a * a / 160), on: false } : null;
+}
+const front = d => d.form === 'solid' && !d.sheet ? VZ * edge(d, 0, false) / high(d) : .5;
+function along(p, H) { // even little steps along a stroke, so drips and the cut look the same however fast it was drawn
+  const L = [[p[0], p[1] * H]]; for (let i = 2; i < p.length; i += 2) { const a = L[L.length - 1], x = p[i], y = p[i + 1] * H, n = Math.floor(Math.hypot(x - a[0], y - a[1]) / .45); for (let j = 1; j <= n; j++) L.push([a[0] + (x - a[0]) * j / n, a[1] + (y - a[1]) * j / n]); } return L; }
+// sag: how a point moves once the frosting is soft
+function strokePath(p, H, X, Y, z, sag) { const q = new Path2D, at = i => [X + p[i] * z, Y - sag(p[i], p[i + 1] * H) * z]; q.moveTo(...at(0)); if (p.length < 4) { const a = at(0); q.lineTo(a[0] + .01, a[1]); return q; } for (let i = 2; i < p.length - 2; i += 2) { const a = at(i), b = at(i + 2); q.quadraticCurveTo(...a, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } q.lineTo(...at(p.length - 2)); return q; }
+// grown: how far along each stroke's melting is, for the few seconds when it happens in front of you
+function dress(c, d, X, Y, z, grown) {
+  const D = d.deco, H = high(d), sc = sized(d), F = front(d) * H, sunk = d.form === 'pool' && !isGoo(d) && !d.frost; if (!D) return; c.save(); c.lineCap = c.lineJoin = 'round';
+  const S = D.s.map((s, i) => { const g = grown ? grown(i) : 1, m = s.m * g, f = s.k === 'frosting', w = WIDE[s.k] * sc * (1 + (f ? -.3 : .45) * m), low = d.sheet ? -9 : -.7, sag = (x, y) => y < low ? y : Math.max(low, y - m * sc * (f ? (d.sheet ? .5 : 2.6) + (d.sheet ? .3 : 1.5) * Math.sin(x * 1.15 + d.seed) : .3)), R = rng(i * 97 + 13), drips = [];
+    if (!sunk) along(s.p, H).forEach(([x, y], j) => { if (j % (f ? 5 : 3) || R() > (f ? .55 * m : .3 + .4 * m)) return; const side = y < F + .3 && !d.sheet, len = f ? m > .12 ? m * H * (.2 + R() * .7) : 0 : (side ? .5 + R() * 1.1 : 0) * sc + m * H * R() * .5, bottom = d.sheet ? y - 1.6 * m : -1.2 * m - .1, to = Math.max(bottom, sag(x, y) - len); if (len > .3 && y > 0 && sag(x, y) > to) drips.push([x + (R() - .5) * w * .5, sag(x, y), to, w * (f ? .28 + R() * .2 : .75), to <= bottom + .01 && m > .3 && !d.sheet]); });
+    const path = strokePath(s.p, H, X, Y, z, sag), dp = drips.map(q => { const p = new Path2D; p.moveTo(X + q[0] * z, Y - q[1] * z); p.lineTo(X + q[0] * z, Y - q[2] * z); return [p, q]; });
+    return { s, f, m, w, sag, path, dp, col: pop(s.color) }; });
+  if (sunk) c.globalAlpha = .5;
+  for (const f of [true, false]) { const L = S.filter(q => q.f === f), o = outline(z) * (f ? 1 : .8);
+    c.strokeStyle = INK; for (const q of L) { c.lineWidth = q.w * z + o * 2; c.stroke(q.path); for (const [p, k] of q.dp) { c.lineWidth = k[3] * z + o * 2; c.stroke(p); if (k[4]) { c.fillStyle = INK; c.beginPath(); c.ellipse(X + k[0] * z, Y - k[2] * z, k[3] * (k[3] > .5 ? 2.3 : 1.5) * z + o, k[3] * .75 * z + o, 0, 0, TAU); c.fill(); } } }
+    for (const q of L) { const a = f ? 1 : 1 - .45 * q.m, lay = (w, col, dx = 0, dy = 0) => { c.save(); c.translate(dx * z, dy * z); c.strokeStyle = c.fillStyle = col; c.lineWidth = w * z; c.stroke(q.path); for (const [p, k] of q.dp) { c.lineWidth = k[3] * z * w / q.w; c.stroke(p); if (k[4]) { c.beginPath(); c.ellipse(X + k[0] * z, Y - k[2] * z, k[3] * (k[3] > .5 ? 2.3 : 1.5) * z, k[3] * .75 * z, 0, 0, TAU); c.fill(); } } c.restore(); };
+      const low = mix(dark(q.col, .17), [196, 172, 236], q.col[0] + q.col[1] + q.col[2] > 690 ? .3 : 0); c.globalAlpha = sunk ? .5 : a; lay(q.w, css(low)); lay(q.w * .82, css(q.col), -q.w * .04, -q.w * .07); if (!f) { c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = q.w * .2 * z; c.save(); c.translate(-q.w * .1 * z, -q.w * .22 * z); c.stroke(q.path); c.restore(); } c.globalAlpha = sunk ? .5 : 1; }
+    if (f) for (const q of L) { // the marks of the spatula: long swoops, softer as it melts
+      const P = along(q.s.p, H), w = q.w; c.save(); c.globalAlpha = sunk ? .4 : 1; for (let i = 1; i < P.length; i += 6) { const e = P[Math.min(P.length - 1, i + 4)], h = P[Math.min(P.length - 1, i + 2)], at = (v, up) => [X + v[0] * z, Y - (q.sag(...v) + up * w) * z], k = i % 4 ? .06 : 0;
+        for (const [up, col, lw] of [[-.27 + k, css(dark(q.col, .3), .3 * (1 - .8 * q.m)), .11], [.2 - k, `rgba(255,255,255,${.62 - .15 * q.m})`, q.m > .3 ? .13 : .08]]) { c.strokeStyle = col; c.lineWidth = lw * w * z; c.beginPath(); c.moveTo(...at(P[i], up)); c.quadraticCurveTo(...at(h, up + .16), ...at(e, up - .03)); c.stroke(); } } c.restore(); }
+    if (f && L.length && d.form === 'solid' && !d.sheet) { // the front is in the shade of the top, which turns a flat shape into a cake
+      const e = new Path2D, lip = i => { const u = i / 20 - 1, y = VZ * edge(d, u, false); return [X + u * 11.6 * z, Y - (y + .35 + .12 * Math.sin(i * 1.7)) * z]; }; e.moveTo(...lip(0)); for (let i = 1; i <= 40; i++) e.lineTo(...lip(i)); e.lineTo(X + 14 * z, Y + 3 * z); e.lineTo(X - 14 * z, Y + 3 * z); e.closePath(); c.save(); c.clip(e); for (const q of L) { c.strokeStyle = c.fillStyle = css(dark(q.col, .5), .2 * (1 - .5 * q.m)); c.lineWidth = q.w * z; c.stroke(q.path); } c.restore(); } }
+  c.globalAlpha = sunk ? .8 : 1;
+  D.t.map((t, i) => [t, i]).sort((a, b) => b[0].r - a[0].r || b[0].y - a[0].y).forEach(([t, i]) => { const q = BIG[t.shape] * (d.sheet ? .72 : 1) * z, stand = t.shape === 'candle' ? .25 : 0; piece(c, { shape: t.shape, color: t.color, melt: t.m, brown: 0, heat: 70, n: 1 }, i, X + t.x * z, Y - (t.y * H - stand - (t.shape === 'candle' || t.r || !D.s.some(s => s.k === 'frosting') ? 0 : t.sag || 0)) * z, q, ['candle', 'dollop', 'cherry'].includes(t.shape) ? 0 : ((i * 37) % 13 / 13 - .5) * 1.1, z); });
+  c.restore();
+}
+// the frosting you see edge on, along the top of a cut slice and down its two ends
+function layer(c, d, x0, Y, hw, z, T, shift = [0, 0]) {
+  if (!d.deco) return; const H = high(d), sc = sized(d), N = 60, F = [], th = new Float32Array(N + 1), col = [], ends = [null, null];
+  for (const s of (shift.length > 1 && d.sheet ? mine(d, shift) : d).deco.s) { const f = s.k === 'frosting', w = WIDE[s.k] * sc * (1 + .3 * s.m), k = (f ? 1.15 : .42) * sc * (1 - .6 * s.m); for (const [a, b] of along(s.p, H)) { const x = a - shift[0], y = b - shift[1];
+    for (let i = 0; i <= N; i++) { const u = 2 * i / N - 1, dx = Math.abs(u * hw - x), top = T(u); if (dx > w / 2 || y < top - w * .5 || y > top + (f ? 2.9 * sc : .5)) continue; const v = k * Math.sqrt(1 - Math.pow(dx / (w / 2), 2)); if (v > th[i]) { th[i] = v; col[i] = s.color; } }
+    if (f && !d.sheet && y < T(.9)) for (const e of [0, 1]) if (Math.abs(x - (e ? hw : -hw)) < 1.7) { const q = ends[e] = ends[e] || { lo: y, col: s.color, m: s.m }; q.lo = Math.min(q.lo, y); } } }
+  const paint = (p, k) => { c.fillStyle = css(pop(k)); ink(c, z, p, 1.6); c.fill(p); };
+  ends.forEach((q, e) => { if (!q) return; const s = e ? 1 : -1, x = x0 + s * hw * z, w = .8 * (1 - .5 * q.m), lo = Math.max(0, q.lo - 1.2), p = new Path2D; p.roundRect(Math.min(x, x + s * w * z) - (e ? .15 * z : 0), Y - (T(.95) + .3) * z, (w + .15) * z, (T(.95) + .3 - lo) * z, w * .45 * z); paint(p, q.col); });
+  for (let i = 0; i <= N; i++) if (th[i] > .05) { const a = i; while (i < N && th[i + 1] > .05 && String(col[i + 1]) === String(col[a])) i++; const p = new Path2D, at = (j, h) => { const u = 2 * j / N - 1; return [x0 + u * hw * z, Y - (T(u) + h) * z]; }; p.moveTo(...at(a, -.1)); for (let j = a; j <= i; j++) p.lineTo(...at(j, th[j])); for (let j = i; j >= a; j--) p.lineTo(...at(j, -.1)); p.closePath(); paint(p, col[a]); c.save(); c.clip(p); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = z * .16; c.beginPath(); for (let j = a; j <= i; j++) c[j > a ? 'lineTo' : 'moveTo'](...at(j, th[j] * .7)); c.stroke(); c.restore(); }
+}
+const nearest = (x, y) => { let b = 0, m = 1e9; SIX.forEach((q, i) => { const e = Math.hypot(x - q[0], (y - q[1] - 1.5) * 2); if (e < m) { m = e; b = i; } }); return b; };
+// the same dish with only what is on one cookie, so its neighbor's frosting doesn't come along
+function mine(d, cookie) { const H = high(d), k = SIX.indexOf(cookie), s = []; for (const q of d.deco.s) { let p = []; const put = () => { if (p.length) s.push({ ...q, p }); p = []; }; for (const [x, y] of along(q.p, H)) nearest(x, y) === k ? p.push(x, y / H) : put(); put(); } return { ...d, deco: { s, t: d.deco.t.filter(t => nearest(t.x, t.y * H) === k) } }; }
+// a cut cookie shows two of the six, so use the two with the most on them
+function busiest(d) { const n = SIX.map((q, i) => [0, i]), H = high(d), hit = (x, y, k) => { n[nearest(x, y)][0] += k; }; d.deco.s.forEach(s => along(s.p, H).forEach(p => hit(...p, 1))); d.deco.t.forEach(t => hit(t.x, t.y * H, 4)); return n.sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 2).map(q => SIX[q[1]]); }
+
 // bare: in a pan, so no white edge of its own. cut on a cookie sheet means one whole cookie behind and one sliced in front
-function food(c, d, X, Y, z, cut, t, still, bare) {
+function food(c, d, X, Y, z, cut, t, still, bare) { plain(c, d, X, Y, z, cut, t, still, bare); if (d.deco && (!cut || d.form !== 'solid')) dress(c, d, X, Y, z); }
+function plain(c, d, X, Y, z, cut, t, still, bare) {
   if (still && isGoo(d)) return goo(c, d, X, Y, z); if (HEAPS[d.form]) return HEAPS[d.form](c, d, X, Y, z);
   const flat = d.form === 'pool', on = bare && !d.sheet, hw = d.sheet ? Math.min(5.1, 2.35 * d.spread) : on ? 10.2 : 9.6, small = z < 9;
   if (d.sheet && !cut) { for (const [x, y, s] of [[-9.4, -4.7, 3], [0, -4.9, 14], [9.4, -4.7, 25], [-10.4, 0, 36], [0, .2, 47], [10.4, 0, 58]]) disc(c, d, X + x * z, Y + y * z, hw, z, s + d.seed, bare); return; }
-  if (d.sheet) disc(c, d, X - hw * .42 * z, Y - (hw * TILT + 1.7) * z, hw, z, 14 + d.seed, bare);
+  const two = d.sheet && d.deco && cut ? busiest(d) : null, over = (q, x, y, r) => { const p = new Path2D; p.ellipse(x, y - 1.6 * z, r * 1.25 * z, r * .95 * z + 1.6 * z, 0, 0, TAU); c.save(); c.clip(p); dress(c, mine(d, q), x - q[0] * z, y + q[1] * z, z); c.restore(); };
+  if (d.sheet) { disc(c, d, X - hw * .42 * z, Y - (hw * TILT + 1.7) * z, hw, z, 14 + d.seed, bare); if (two) over(two[1], X - hw * .42 * z, Y - (hw * TILT + 1.7) * z, hw); }
   const x0 = d.sheet ? X + hw * .16 * z : X, T = u => VZ * edge(d, u, flat), path = new Path2D, N = 48, r = Math.min(.5 * z, T(.95) * z * .5); if (d.sheet) Y += .9 * z;
   path.moveTo(x0 - hw * z + r, Y); path.quadraticCurveTo(x0 - hw * z, Y, x0 - hw * z, Y - r); for (let i = 0; i <= N; i++) { const u = -1 + 2 * i / N; path.lineTo(x0 + u * (hw + FIT(T(u), on)) * z, Math.min(Y - r * (1 - Math.abs(u) > .001 ? 0 : 1), Y - T(u) * z)); } path.lineTo(x0 + hw * z, Y - r); path.quadraticCurveTo(x0 + hw * z, Y, x0 + hw * z - r, Y); path.closePath();
   const R = rng(77 + d.seed), [lid, paintLid] = topSide(c, d, x0, Y, hw, z, T, rng(31 + d.seed), flat, on); if (!bare) backing(c, z, [lid, path], .4); paintLid(); ink(c, z, lid);
+  if (cut && d.deco && !flat) { // only what sits on top, behind the cut
+    if (two) over(two[0], x0, Y, hw); else { const p = new Path2D; p.moveTo(x0 - 20 * z, Y - T(-1) * z); for (let i = 0; i <= 40; i++) { const u = i / 20 - 1; p.lineTo(x0 + u * hw * z, Y - T(u) * z); } p.lineTo(x0 + 20 * z, Y - T(1) * z); p.lineTo(x0 + 20 * z, Y - 40 * z); p.lineTo(x0 - 20 * z, Y - 40 * z); p.closePath(); c.save(); c.clip(p); dress(c, d, x0, Y, z); c.restore(); } }
   c.save(); c.clip(path);
   if (flat) {
     const top = pop(d.top), g = c.createLinearGradient(0, Y - T(0) * z, 0, Y); g.addColorStop(0, css(pale(top, .12))); g.addColorStop(1, css(dark(top, .16))); c.fillStyle = g; c.fill(path);
@@ -204,7 +276,7 @@ function food(c, d, X, Y, z, cut, t, still, bare) {
   if (cut || flat) for (const P of d.pieces) { const n = Math.min(d.sheet ? 6 : P.shape === 'fish' ? 7 : 15, Math.ceil(P.n * (d.sheet ? 2 : P.shape === 'fish' ? 2.5 : 4)));
     for (let j = 0; j < n; j++) { const u = ((j + .5) / n * 2 - 1) * .86 + (R() - .5) * .1, tall = T(u) * z, y = Y - (.2 + R() * .56) * tall; piece(c, P, j, x0 + u * hw * z, y, Math.min(tall * .36, z * (P.shape === 'fish' ? 1.15 : P.shape === 'drop' ? .6 : .74)), P.shape === 'bear' ? (R() - .5) * .9 : (R() - .5) * 1.1, z); } }
   if (d.frost) frost(c, d, x0, Y, hw, z, T, path, R);
-  c.restore(); ink(c, z, path); if (flat) shine(c, z, x0 - hw * z * .8, Y - T(0) * z * .72, hw * z * .28);
+  c.restore(); ink(c, z, path); if (cut && !flat) layer(c, d, x0, Y, hw, z, T, two ? two[0] : undefined); if (flat) shine(c, z, x0 - hw * z * .8, Y - T(0) * z * .72, hw * z * .28);
   if (cut && !flat && !bare) { const col = pop(d.inside); for (let i = 0; i < 7; i++) { const x = x0 + (R() * 1.7 - .85) * hw * z, y = Y + (.5 + R() * .8) * z; c.fillStyle = css(R() < .4 ? pop(d.top) : col); c.beginPath(); c.ellipse(x, y, z * (.12 + R() * .2), z * (.1 + R() * .12), R(), 0, TAU); c.fill(); ink(c, z, null, .35); } } // crumbs
 }
 /* Where a knife goes in. v is how far back on the top the cut is (0 is the front edge). Returns the line of the cut across
@@ -293,5 +365,6 @@ function smoke(c, X, Y, z, t, n) { // sticker puffs: three round lumps with one 
     for (const [u, v, k] of [[-.8, .15, .75], [.1, -.35, 1], [.95, .2, .7]]) { P.moveTo(x + u * r + r * k, y + v * r); P.arc(x + u * r, y + v * r, r * k, 0, TAU); }
     c.globalAlpha = Math.min(1, p * 8, (1 - p) * 2.2); c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = Math.max(2, z * .5); c.stroke(P); c.fillStyle = '#b9acd0'; c.fill(P); c.fillStyle = '#d8cfe8'; c.beginPath(); c.arc(x - r * .25, y - r * .6, r * .42, 0, TAU); c.fill();
   } c.restore(); }
-root.DRAW = { INK, fish: PIECE.fish, food, slab, pan, panBack, plate, face, smoke, backing, ink, shine, css, pop, pale, dark, rng, isGoo, tall: (d, cut) => isGoo(d) ? 8.6 : d.form === 'swirl' ? 11 : d.form === 'butter' ? 7.6 : d.form === 'powder' ? 5.2 * Math.min(1.5, d.h) + 1 : (d.sheet ? cut ? 6 : 7.5 : DEEP) + VZ * Math.max(...[0, .3, .6].map(u => edge(d, u, d.form === 'pool')), edge(d, .3, d.form === 'pool', .9)) };
+const tall0 = (d, cut) => isGoo(d) ? 8.6 : d.form === 'swirl' ? 11 : d.form === 'butter' ? 7.6 : d.form === 'powder' ? 5.2 * Math.min(1.5, d.h) + 1 : (d.sheet ? cut ? 6 : 7.5 : DEEP) + VZ * Math.max(...[0, .3, .6].map(u => edge(d, u, d.form === 'pool')), edge(d, .3, d.form === 'pool', .9));
+root.DRAW = { INK, fish: PIECE.fish, food, slab, pan, panBack, plate, face, smoke, backing, ink, shine, css, pop, pale, dark, rng, isGoo, tall: (d, cut) => tall0(d, cut) + (!d.deco ? 0 : d.deco.t.some(t => t.shape === 'candle') ? 4.4 : .9), high, front, reach, dress, piece, SIX, BIG };
 })(typeof window !== 'undefined' ? window : globalThis);

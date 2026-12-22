@@ -15,6 +15,8 @@
       if (s.do === "add") return Object.prototype.hasOwnProperty.call(TK.foods, s.what) && s.n > 0 && s.n <= 8;
       return s.do === "mix" && (s.speed === "slow" || s.speed === "fast") && (s.until ? !!STAGES[s.until] : s.ticks > 0 && s.ticks <= 4000);
     });
-    return { steps: steps, o: { pan: p.o.pan === "sheet" ? "sheet" : "cake", heat: TK.heat(p.o.heat) ? p.o.heat : "medium", min: TK.times.indexOf(p.o.min) >= 0 ? p.o.min : 30 } };
+    var deco = p.deco && TK.safeDeco(p.deco), out = { steps: steps, o: { pan: p.o.pan === "sheet" ? "sheet" : "cake", heat: TK.heat(p.o.heat) ? p.o.heat : "medium", min: TK.times.indexOf(p.o.min) >= 0 ? p.o.min : 30 } };
+    if (deco && deco.s.length + deco.t.length) out.deco = deco;
+    return out;
   };
 })(typeof window !== "undefined" ? window : globalThis);

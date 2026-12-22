@@ -36,3 +36,9 @@
 - `js/ui/input.js` is the studio's v3 helper plus one local fix in `moveFocus` (marked). Offer it to the master copy before copying a newer one over it.
 - Live for testing at https://memoryleakgames.com/test-kitchen/ since Dec 22, 2026. Not on the home page or in the sitemap, and `noindex`, until release.
 - Oldest device to support: iPad Air 2 on iOS 15.8 (Safari 15). No canvas `roundRect` there (`js/ui/old.js` fills it in) and no `@container`. In Safari an svg with a percentage height can cover its label, so let it flex instead. Check 1024x672 and 768x928 too.
+
+## Decorating (Dec 22, 2026)
+- A fifth step between Cook and Taste. `js/ui/decorate.js` collects strokes and toppings into `plan.deco`; `js/engine/deco.js` says what the heat does to them, using the ordinary rules (a second bowl, `top`, then the counter). `D.dress` in `draw.js` draws them, and `D.food` calls it whenever a look has `deco`.
+- The dish's score never changes with decorations. The remarks live in `js/content/deco.js` (`TK.decoTalk`, first match wins). A new topping or icing is one line there.
+- Decorations must also work without drawing: "Do it for me" is how a keyboard or a controller does it.
+- `done` compares steps and settings only, so decorating never throws away the cooked dish.

@@ -43,7 +43,7 @@ if (on("names")) {
   var pages = Object.keys(TK.words).filter(function (k) { return TK.pageOf(k) === k; });
   pages.forEach(function (k) { ok(TK.petra[k] && TK.petra[k].split(" ").length <= 13, k + " has a short line for Petra"); ok(TK.hints[k], k + " has an album hint"); });
   Object.keys(TK.variants).forEach(function (k) { ok(TK.words[k], "variants for a real page: " + k); Object.keys(TK.variants[k]).forEach(function (f) { ok(TK.foods[f], "variant of " + k + " uses a real ingredient: " + f); }); });
-  TK.dares.forEach(function (d) { var j = TK.judge(TK.make(d.ex)); ok(d.win(j.M, j, TK.totals(d.ex.steps)), "the example wins its own dare: " + d.id + " came out as " + j.page + " " + j.score); });
+  TK.dares.forEach(function (d) { var s = TK.make(d.ex), j = TK.judge(s); ok(d.win(j.M, j, TK.totals(d.ex.steps), TK.decoFacts(d.ex, TK.describe(s, j))), "the example wins its own dare: " + d.id + " came out as " + j.page + " " + j.score); });
   done(n + " examples for " + TK.results.length + " names, " + TK.faults.length + " faults");
 }
 if (on("random")) {
@@ -62,6 +62,16 @@ if (on("random")) {
   }
   ok(worst < 1e-9, "nothing appears or vanishes (worst " + worst.toExponential(1) + ")"); ok(!why, why + " low scores with no reason");
   done(N + " random recipes: " + Object.keys(seen).sort(function (a, b) { return seen[b] - seen[a]; }).map(function (x) { return x + " " + seen[x]; }).join(", "));
+}
+if (on("deco")) {
+  var DP = plan(C.CAKE, "cake", "medium", 30), melts = [0, 30, 60, 90].map(function (t) { return TK.coatOn(DP, "frosting", t).melt; }), full0 = JSON.stringify(TK.judge(TK.make(DP)).score);
+  ok(melts[0] > 0.9 && melts[3] < 0.1 && melts[0] > melts[1] && melts[1] > melts[2] && melts[2] > melts[3], "frosting melts less the longer the cake cools: " + melts.join());
+  ok(TK.coatOn(DP, "drizzle", 60).melt < TK.coats.drizzle.bad && TK.coatOn(DP, "frosting", 60).melt > TK.coats.frosting.bad, "drizzle copes with a warm cake and frosting doesn't");
+  DP.deco = { at: 0, s: [{ k: "frosting", c: "choc", t: 0, p: [0, 0.5, 1, 0.5] }, { k: "glue", c: "choc", t: 0, p: [0, 0] }, { k: "drizzle", c: "constructor", t: 0, p: [0, 0] }, { k: "drizzle", c: "lemon", t: 7, p: [0, "x"] }], t: [{ i: "candle", x: 1, y: 0.6, t: 1e9 }, { i: "anvil", x: 0, y: 0, t: 0 }] };
+  ok(JSON.stringify(TK.judge(TK.make(DP)).score) === full0, "decorating never changes the score");
+  var SD = TK.safePlan(DP).deco; ok(SD.s.length === 1 && SD.t.length === 1 && SD.t[0].t === 90 && TK.dress(TK.safePlan(DP)).s[0].m > 0.9, "a damaged save keeps only what it knows");
+  TK.decoTalk.forEach(function (t) { ok(t.petra.split(" ").length <= 13 && t.rupert && t.grandma && t.title("An Actual Cake"), "words for " + t.id); });
+  done(TK.decoTalk.length + " ways to decorate, " + Object.keys(TK.toppings).length + " toppings");
 }
 if (on("engine")) {
   var cake = plan(C.CAKE, "cake", "medium", 30), steps0 = cake.steps.concat(TK.finish(cake.o)), A = TK.cook(steps0).food;

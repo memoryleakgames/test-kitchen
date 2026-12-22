@@ -58,6 +58,13 @@
   function plan(r, pan, heat, min, mix) { return { steps: Object.keys(r).map(function (k) { return { do: "add", what: k, n: r[k] }; }).concat(mix || W), o: { pan: pan, heat: heat, min: min } }; }
   var CAKE = { flour: 2, sugar: 2, butter: 2, egg: 2, milk: 2, powder: 2 };
   function cake(x) { return Object.assign({}, CAKE, x); }
+  // a plain cake with a full coat of frosting that went on after so many minutes of cooling
+  function dressed(at) {
+    var p = plan(CAKE, "cake", "medium", 30); p.deco = { at: at, s: [], t: [] };
+    [0.92, 0.72, 0.52, 0.33, 0.15].forEach(function (y) { p.deco.s.push({ k: "frosting", c: "berry", t: at, p: [-8.6, y, -4.3, y + 0.02, 0, y, 4.3, y + 0.02, 8.6, y] }); });
+    if (at) [-6, -3, 0, 3, 6].forEach(function (x) { p.deco.t.push({ i: "candle", c: "berry", t: at, x: x, y: 0.72, r: 0 }); });
+    return p;
+  }
   TK.dares = [
     { id: "over", name: "Make it overflow", ask: "Make it climb out of the pan. I have put a towel down.", win: function (M) { return M.volcano; }, ex: plan(cake({ powder: 8, soda: 3 }), "cake", "medium", 30) },
     { id: "wobble", name: "Make something that wobbles", ask: "Make something that wobbles. I will poke it with a ruler.", win: function (M, J) { return J.page === "custard" || J.page === "pudding" || J.page === "goo"; }, ex: plan({ egg: 3, milk: 3, sugar: 1 }, "cake", "low", 45) },
@@ -70,6 +77,8 @@
     { id: "fish", name: "Hide a fish in a good dessert", ask: "Hide a sardine in a dessert that people still like. The clue is a very big batch.", win: function (M, J, r) { return r.sardine > 0 && r.flour > 0 && J.score >= 65; }, ex: plan({ flour: 8, sugar: 8, butter: 8, egg: 8, milk: 8, powder: 4, chips: 3, sardine: 1 }, "sheet", "medium", 10) },
     { id: "puddle", name: "Bake a puddle", ask: "Put something in the oven and get a puddle back.", win: function (M, J) { return J.page === "soup" || J.page === "grease"; }, ex: plan({ cola: 5, gummy: 1 }, "cake", "medium", 20) },
     { id: "glass", name: "Make candy you can see through", ask: "Make see-through candy. It only takes one ingredient and some nerve.", win: function (M, J) { return J.page === "candy"; }, ex: plan({ sugar: 3 }, "cake", "medium", 30) },
-    { id: "one", name: "One giant cookie", ask: "Make every cookie join up into one big cookie.", win: function (M, J) { return M.sheet && M.heated && M.wetFlour && M.spread > 2; }, ex: plan({ flour: 1, sugar: 3, butter: 4, egg: 1, soda: 1 }, "sheet", "medium", 10) }
+    { id: "one", name: "One giant cookie", ask: "Make every cookie join up into one big cookie.", win: function (M, J) { return M.sheet && M.heated && M.wetFlour && M.spread > 2; }, ex: plan({ flour: 1, sugar: 3, butter: 4, egg: 1, soda: 1 }, "sheet", "medium", 10) },
+    { id: "party", name: "Make a birthday cake", ask: "Make a birthday cake. Frosting, a candle, and please let it cool first.", win: function (M, J, r, f) { return !!f && f.frosting > 0 && !f.melted && f.has.candle > 0 && J.score >= 72 && M.wetFlour; }, ex: dressed(90) },
+    { id: "slide", name: "Start a frosting landslide", ask: "Start a frosting landslide. The clue is that you should not wait.", win: function (M, J, r, f) { return !!f && f.melted && f.melt > 0.6 && !f.sunk; }, ex: dressed(0) }
   ];
 })(typeof window !== "undefined" ? window : globalThis);
