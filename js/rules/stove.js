@@ -21,7 +21,7 @@
     env: function () { return { above: 212, below: 212, air: 0.12, pan: 0.12, wet: 1 }; } });
   TK.tool({ id: "fryer", name: "Hot oil", rest: 2, pans: ["stick", "ball"], times: [0, 1, 2, 3, 5, 8, 12], heats: [["o-cool", "Cool", 275], ["o-hot", "Hot", 365], ["o-very", "Too hot", 440]],
     env: function (st) { return { above: st.heat, below: st.heat, air: 1, pan: 1 }; } });
-  TK.tools.oven.pans = ["cake", "sheet", "thin"];
+  TK.tools.oven.pans = ["cake", "muffin", "sheet", "thin"]; TK.tools.freezer.pans = ["cake", "muffin", "sheet"];
   function thick(h, name, x) { return Object.assign({ name: name, height: function () { return h; } }, x); }
   TK.pans.thin = thick(0.35, "Pressed flat", { flips: 1, under: 0.3 });
   TK.pans.thick = thick(1.5, "Patted thick", { flips: 1 });
@@ -166,6 +166,10 @@
   TK.faults.forEach(function (f) { if (["bland", "spicy", "fakeout"].indexOf(f.id) >= 0) f.not = (f.not || []).concat(OURS); if (f.id === "sour") f.not = ["salsa", "injera", "tacos", "pozole"]; if (f.id === "sweet") f.not = f.not.concat("flan"); });
 
   // ================= how they look. form is a drawing in ui/dishes.js
+  TK.looks.push(function (M, d) { // muffins: the same crumb as a cake, in paper cups
+    if (M.shape !== "muffin" || !/^(solid|pool|powder)$/.test(d.form)) return;
+    d.loose = d.form !== "solid" ? 1 : 0; d.form = "muffins"; d.rise = d.loose ? 0.8 : d.lift || 1; d.brown = M.brownTop;
+  });
   TK.looks.push(function (M, d) {
     var pan = M.shape, n = d.dish, salsa = n === "salsa" || !M.heated && !M.dusty && M.crush > 0.2 && M.vegy > 0.5;
     var form = salsa ? "mortar" : M.pot ? "bowl" : M.dusty ? "" : M.disc ? "round" : M.loose ? (n === "tacos" ? "tacos" : "tossed") : M.husk ? "tamal" : M.stick ? "sticks" : pan === "ball" ? "balls" : n === "flan" ? "flan" : "";

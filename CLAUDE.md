@@ -42,3 +42,15 @@
 - The dish's score never changes with decorations. The remarks live in `js/content/deco.js` (`TK.decoTalk`, first match wins). A new topping or icing is one line there.
 - Decorations must also work without drawing: "Do it for me" is how a keyboard or a controller does it.
 - `done` compares steps and settings only, so decorating never throws away the cooked dish.
+
+## Pans that fit the batter (Dec 22, 2026)
+- `TK.panFor` (`rules/baking.js`) picks a small pan, a 9 by 13, or several of those, by weight. Never let batter get so deep that no heat and time can bake it: `check.js batches` proves that every batch size has an answer.
+- `TK.muffins` counts cups the same way. Muffin names come from `TK.muffined`.
+
+## Food packs (Dec 22, 2026)
+- `rules/stove.js` has the griddle, pot, steamer and hot oil, resting, toasting and the stone mortar. Each tool lists its own `pans`, `times` and `heats`; use `TK.toolOf`, `TK.timesFor` and `TK.pansFor`, never a fixed list.
+- A measure name (`M.x`) may be used once across all rule files.
+- `content/packfoods.js` has the ingredients and shelves, `content/packs.js` the words, recipes, dares and garnishes (toppings with `set: "savory"`). `check.js packs` breaks each recipe one way at a time and expects the matching fault.
+- Food shapes are in `TK.looks` (what it is) and `FORMS` in `ui/dishes.js` (how it is drawn, opened and garnished). `ui/stove.js` draws the cookers.
+- A dish keeps its own name, with a plain-English line under it. Real tools do the work. Jokes are about the food, never the culture. Before a pack is released, someone who grew up with the food checks it.
+- `tests-ui/guided.cjs` follows recipes with real taps. Run it after changing a step, a button or a rule.

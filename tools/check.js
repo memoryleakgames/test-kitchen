@@ -1,5 +1,5 @@
 /* node tools/check.js          everything (about 10 seconds). Must exit 0.
- * node tools/check.js cases    only the parts named: cases names packs random engine coach saves
+ * node tools/check.js cases    only the parts named: cases batches names packs random engine coach saves
  * node tools/check.js golden   after a rules change on purpose: raise TK.RULES_VERSION, then store the new results
  */
 var fs = require("fs"), path = require("path"), TK = require("./load.js"), C = require("./cases.js");
@@ -56,6 +56,15 @@ if (on("packs")) { // each pack recipe with one thing wrong must go wrong for th
   });
   TK.recipes.forEach(function (q) { var o = TK.safePlan({ steps: TK.recipeSteps(q).filter(function (x) { return !/pan|cook|flip/.test(x.do); }), o: q.o }); ok(o && o.o.pan === q.o.pan && o.o.heat === q.o.heat && o.o.min === q.o.min, "the kitchen can set up " + q.name); });
   done(C.slips.length + " ways to slip up on a pack recipe");
+}
+if (on("batches") || on("cases")) { // any size of batch has a heat and a time that bakes it through.
+  var sizes = 0; ["cake", "banana", "berry"].forEach(function (id) {
+    var q = TK.recipes.filter(function (r) { return r.id === id; })[0], st = TK.recipeSteps(q).filter(function (s) { return s.do === "add" || s.do === "mix"; });
+    [1, 1.4, 1.5, 2, 3, 5].forEach(function (k) {
+      var best = 0; TK.heats.forEach(function (h) { if (h.tool === "oven" && best < 85) TK.times.forEach(function (m) { if (m > 15 && best < 85) best = Math.max(best, TK.judge(TK.make({ steps: st.map(function (s) { return s.do === "add" ? { do: "add", what: s.what, n: Math.round(s.n * k) || 1 } : s; }), o: { pan: "cake", heat: h.id, min: m } })).score); }); });
+      sizes++; ok(best >= 85, id + " times " + k + " can be baked (best " + Math.round(best) + ")");
+    }); });
+  done(sizes + " batch sizes, all bakeable");
 }
 if (on("random")) {
   var K = Object.keys(TK.foods), N = 4000, seen = {}, worst = 0, why = 0;

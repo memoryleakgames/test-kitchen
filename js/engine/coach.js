@@ -4,7 +4,7 @@
 (function (root) {
   var TK = root.TK;
   TK.heats = []; // filled from the tools that have settings, see TK.collectHeats
-  TK.times = [0, 5, 10, 20, 30, 45, 90];
+  TK.times = [0, 5, 10, 15, 20, 30, 45, 60, 90];
   // a tool may have its own times and its own pans. The oven and the freezer use these
   TK.toolOf = function (heat) { return TK.tools[TK.heat(heat).tool]; };
   TK.timesFor = function (heat) { return TK.toolOf(heat).times || TK.times; };

@@ -52,6 +52,8 @@
     var t = TASTES.filter(function (t) { return r[t[0]] && r[t[0]] * TK.foods[t[0]].g >= t[1] * g; })[0]; if (!t) return "";
     return t[0] === "banana" && page === "cake" ? "Real Banana Bread" : T[0] + t[2] + T[1];
   };
+  // the same food by another name when it came out of a muffin pan
+  TK.muffined = function (page, r) { return page === "cake" || page === "bread" ? (TK.flavored(page, r).replace(/^(An Actual|Real|Respectable) | (Cake|Bread)$/g, "") + " Muffins").replace(/^ /, "Plain ") : page === "brick" ? "Hockey Pucks" : ""; };
   TK.variant = function (page, r) { if (TK.flavored(page, r)) return TK.flavored(page, r); var V = TK.variants[page]; if (!V) return ""; var k = TK.mainThing(r); return V[k] || ""; };
 
   var W = [{ do: "mix", speed: "slow", until: "m3" }];

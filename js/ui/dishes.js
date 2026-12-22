@@ -155,6 +155,38 @@ function sticks(c, d, X, Y, z, cut, t, bare) {
 }
 FORMS.sticks = { draw: sticks, foot: .9, open: 'hand', tall: (d, cut) => cut ? 7.4 : 9.6, area: () => ({ hw: 8.6, y: 3.6, b: 4 }) };
 
+// ================= muffins: three on the plate, six in the pan
+const MUF = [[-6.8, 2.3, 1.06], [6.8, 2.3, 1.06], [0, -1, 1.18]], CUP = 3.4;
+const domeOf = d => Math.max(-.5, Math.min(4.4, (d.rise - 1) * 2.3 * (1 - .75 * d.fall) + .5 - d.fall * 1.6));
+function muffin(c, d, x, y, z, i, open, bare) { // y is the bottom of the paper cup
+  const col = pop(d.top), ins = pop(mix(d.inside, d.top, .9 * cl((d.brown - 4) / 5))), R = rng(d.seed + i * 31 + 5), H = domeOf(d), w = 3.55, b = 2.5, up = CUP, paper = i % 3 === 1 ? '#ffb3cf' : i % 3 ? '#a9dcf5' : '#ffe08a', over = 3.95 + Math.max(0, H) * .07;
+  const at = (u, v) => [x + u * z, y - v * z], cup = make(p => { p.moveTo(...at(-w, up)); p.lineTo(...at(-b, .25)); p.quadraticCurveTo(...at(0, -.45), ...at(b, .25)); p.lineTo(...at(w, up)); p.quadraticCurveTo(...at(0, up - .9), ...at(-w, up)); p.closePath(); });
+  const top = make(p => { p.moveTo(...at(-w, up - .15)); p.bezierCurveTo(...at(-over - .5, up + .5), ...at(-over * .92, up + H * .75 + .5), ...at(-over * .45, up + H * .97 + .45)); p.bezierCurveTo(...at(-1, up + H * 1.08 + .55), ...at(1.2, up + H * 1.04 + .55), ...at(over * .5, up + H * .93 + .4)); p.bezierCurveTo(...at(over * .94, up + H * .7 + .45), ...at(over + .5, up + .5), ...at(w, up - .15)); p.quadraticCurveTo(...at(0, up - 1.05), ...at(-w, up - .15)); p.closePath(); });
+  if (!bare) backing(c, z, [cup, top], .4);
+  if (!open) {
+    fill(c, cup, wide(c, x - w * z, x + w * z, pale(HEX(paper), .35), HEX(paper), dark(HEX(paper), .16))); within(c, cup, () => { for (let k = -5; k <= 5; k++) line(c, z * .16, 'rgba(74,35,88,.22)', at(k * .5, 0), at(k * .72, up)); }); ink(c, z, cup, .9);
+    const g = c.createRadialGradient(x - 1.2 * z, y - (up + H * .8) * z, 0, x, y - up * z, 5 * z); g.addColorStop(0, css(pale(col, .4))); g.addColorStop(.55, css(col)); g.addColorStop(1, css(dark(col, .24))); fill(c, top, g);
+  } else { // half of it is gone, and the crumb shows from the top of the dome down to the paper
+    fill(c, cup, vert(c, y - up * z, y, pale(ins, .1), dark(ins, .06))); fill(c, top, vert(c, y - (up + H) * z, y - up * z, pale(ins, .2), ins)); const all = make(p => { p.addPath(cup); p.addPath(top); });
+    within(c, all, () => { if (!d.loose) pores(c, 120, () => at((R() * 2 - 1) * 3.4, R() * (up + H + .4)), z, ins, R, .1 + .34 * (d.bubbles || .3)); if (d.raw > .3 && !d.loose) { const q = pop(d.wetColor); dot(c, ...at(0, up * .75), 2.3 * z, 1.7 * z, css(dark(q, .22))); dot(c, ...at(0, up * .75 + .15), 2.05 * z, 1.45 * z, css(pale(q, .25))); } });
+  }
+  within(c, top, () => {
+    if (!open) { for (let k = 0; k < 30; k++) { const [px, py] = at((R() * 2 - 1) * 3.6, up + (R() * 1.1 - .1) * (H + .4)); dot(c, px, py, z * (.08 + R() * .2), z * (.06 + R() * .12), css(R() < .55 ? dark(col, .35) : pale(col, .5), .5)); } if (d.brown > .5 && H > 1) line(c, z * .2, css(dark(col, .4), .6), at(-1.4, up + H * .75), at(-.3, up + H * .62), at(.4, up + H * .8), at(1.5, up + H * .66)); }
+    let k = 0; for (const P of d.pieces) for (let j = 0; j < Math.min(3, Math.ceil(P.n / 2)); j++, k++) { const [px, py] = at(Math.sin(k * 2.4 + i) * 2.4, up + (.25 + (k * .37 + i * .2) % .6) * (H + .3)); put(c, P, j, px, py, z, .78, k); }
+    if (!open) line(c, z * .34, 'rgba(255,255,255,.75)', at(-2.7, up + H * .45 + .3), at(-2.4, up + H * .8 + .3), at(-1.5, up + H * .92 + .2));
+  });
+  if (open) { let k = 0; within(c, cup, () => { for (const P of d.pieces) for (let j = 0; j < Math.min(3, Math.ceil(P.n / 2)); j++, k++) put(c, P, j, x + Math.sin(k * 1.9) * 2 * z, y - (.7 + (k * .8) % 2.4) * z, z, .78, k); }); c.save(); c.lineJoin = 'round'; c.strokeStyle = css(col); c.lineWidth = z * .5; within(c, top, () => c.stroke(top)); c.restore(); line(c, z * .34, paper, at(-w + .1, up), at(-b + .1, .3)); line(c, z * .34, paper, at(w - .1, up), at(b - .1, .3)); ink(c, z, cup, .9); }
+  ink(c, z, top);
+}
+const HEX = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function muffins(c, d, X, Y, z, cut, t, bare) {
+  if (!bare) return MUF.forEach(([x, y, s], i) => muffin(c, d, X + x * z, Y - y * z, z * s, i, cut && i === 2));
+  for (const [x, y] of [[-8.9, 3], [0, 3], [8.9, 3], [-9.5, -1.6], [0, -1.6], [9.5, -1.6]]) { // sunk into the pan, so only the tops show
+    const s = y > 1 ? .8 : .88, px = X + x * z, py = Y - y * z, i = Math.round(x + 20), hole = oval(px, py, 3.95 * s * z, 1.75 * s * z); fill(c, hole, '#7f70ad'); ink(c, z, hole, .7);
+    const paper = oval(px, py, 3.6 * s * z, 1.5 * s * z); fill(c, paper, ['#ffe08a', '#ffb3cf', '#a9dcf5'][i % 3]); c.save(); c.beginPath(); c.rect(px - 6 * z, py - 9 * z, 12 * z, 9 * z); c.ellipse(px, py, 3.7 * s * z, 1.6 * s * z, 0, 0, TAU); c.clip(); muffin(c, d, px, py + (CUP - .55) * s * z, z * s * .93, i, false, true); c.restore(); }
+}
+FORMS.muffins = { draw: muffins, foot: 1, open: 'hand', tall: d => 9.4 + Math.max(0, domeOf(d)), area: d => ({ hw: 10, y: 5.2 + Math.max(0, domeOf(d)) * .7, b: 2 }), spots: d => MUF.map(([x, y, s]) => [x, y + (CUP + domeOf(d) * .62 + .3) * s]) };
+
 // ================= round fried blobs
 function balls(c, d, X, Y, z, cut, t, bare) {
   const col = pop(d.top), ins = pop(d.inside), R = rng(d.seed + 6); const ball = (x, y, open) => { const r = 3.5, p = make(q => { for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, b = (i + 1) / 14 * TAU, k = i => 1 + .05 * Math.sin((i % 14) * 2.3 + x), A = [x + Math.cos(a) * r * k(i) * z, y + Math.sin(a) * r * .92 * k(i) * z], B = [x + Math.cos(b) * r * k(i + 1) * z, y + Math.sin(b) * r * .92 * k(i + 1) * z], m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]; i ? q.quadraticCurveTo(...A, ...m) : q.moveTo(...m); } const A = [x + r * z, y]; q.quadraticCurveTo(...A, x + (r * .985) * z, y + .7 * z); q.closePath(); }); if (!bare) backing(c, z, [p], .32); const g = c.createRadialGradient(x - r * .35 * z, y - r * .4 * z, 0, x, y, r * 1.15 * z); g.addColorStop(0, css(pale(open ? ins : col, .5))); g.addColorStop(.5, css(open ? ins : col)); g.addColorStop(1, css(open ? ins : dark(col, .35))); fill(c, p, g); within(c, p, () => { if (open) { pores(c, 90, () => [x + (R() * 2 - 1) * 3.2 * z, y + (R() * 2 - 1) * 3 * z], z, ins, R, .18 + .4 * d.bubbles); if (d.raw > .3) { dot(c, x, y + .2 * z, 2 * z, 1.7 * z, css(dark(pop(d.wetColor), .22))); dot(c, x, y + .2 * z, 1.8 * z, 1.5 * z, css(pale(pop(d.wetColor), .3))); } c.strokeStyle = css(col); c.lineWidth = z * (1 + d.crust * 3); c.stroke(p); } else { for (let i = 0; i < 26; i++) dot(c, x + (R() * 2 - 1) * 3.2 * z, y + (R() * 2 - 1) * 3 * z, z * (.1 + R() * .3), z * (.08 + R() * .2), css(R() < .6 ? dark(col, .4) : pale(col, .5), .5)); line(c, z * .4, 'rgba(255,255,255,.7)', [x - 2.3 * z, y - .9 * z], [x - 2 * z, y - 2 * z, x - .9 * z, y - 2.4 * z]); } }); ink(c, z, p); };

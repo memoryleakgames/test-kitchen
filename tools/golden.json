@@ -1,5 +1,5 @@
 {
- "rules": 3,
+ "rules": 4,
  "results": {
   "classic cake": [
    "cake",
@@ -200,6 +200,10 @@
   "recipe Blueberry Yogurt Cake": [
    "cake",
    99
+  ],
+  "recipe Blueberry Muffins": [
+   "cake",
+   100
   ],
   "recipe Corn Tortillas": [
    "tortilla",

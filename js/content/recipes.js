@@ -13,7 +13,8 @@
     { id: "banana", name: "Banana Bread", makes: "cake", s: [{ a: { butter: 2, sugar: 2 } }, { m: "m3", v: "fast" }, { a: { egg: 2, banana: 3 } }, { m: "m3", v: "fast" }, { a: { flour: 3, soda: 1, salt: 1 } }, { m: "m3", v: "slow" }], o: { pan: "cake", heat: "medium", min: 45 } },
     { id: "peanut", name: "Peanut Butter Cookies", makes: "cookie", s: [{ a: { peanut: 4, sugar: 2, egg: 1 } }, { m: "m3", v: "slow" }], o: { pan: "sheet", heat: "medium", min: 10 } },
     { id: "oat", name: "Oatmeal Cookies", makes: "cookie", s: [{ a: { butter: 2, brown: 2 } }, { m: "m3", v: "fast" }, { a: { egg: 1, vanilla: 1 } }, { m: "m3", v: "fast" }, { a: { flour: 1, oats: 3, cinnamon: 1, soda: 1 } }, { m: "m3", v: "slow" }], o: { pan: "sheet", heat: "medium", min: 10 } },
-    { id: "berry", name: "Blueberry Yogurt Cake", makes: "cake", s: [{ a: { oil: 2, sugar: 2, egg: 2, yogurt: 2 } }, { m: "m3", v: "fast" }, { a: { flour: 2, powder: 2, blue: 2 } }, { m: "m3", v: "slow" }], o: { pan: "cake", heat: "medium", min: 45 } }
+    { id: "berry", name: "Blueberry Yogurt Cake", makes: "cake", s: [{ a: { oil: 2, sugar: 2, egg: 2, yogurt: 2 } }, { m: "m3", v: "fast" }, { a: { flour: 2, powder: 2, blue: 2 } }, { m: "m3", v: "slow" }], o: { pan: "cake", heat: "medium", min: 45 } },
+    { id: "muffins", name: "Blueberry Muffins", makes: "cake", s: [{ a: { oil: 1, sugar: 1, egg: 1, milk: 2 } }, { m: "m3", v: "fast" }, { a: { flour: 2, powder: 2, blue: 2 } }, { m: "m3", v: "slow" }], o: { pan: "muffin", heat: "hot", min: 20 } }
   ];
   // t: toast the bowl in a dry pan for this many minutes. w: let it wait on the counter for this many
   TK.recipeSteps = function (q) {
