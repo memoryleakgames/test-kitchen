@@ -13,9 +13,12 @@
     var STAGES = TK.STAGES, steps = p.steps.filter(function (s) {
       if (!s) return false;
       if (s.do === "add") return Object.prototype.hasOwnProperty.call(TK.foods, s.what) && s.n > 0 && s.n <= 8;
-      return s.do === "mix" && (s.speed === "slow" || s.speed === "fast") && (s.until ? !!STAGES[s.until] : s.ticks > 0 && s.ticks <= 4000);
+      if (s.do === "rest") return s.min > 0 && s.min <= 4320;
+      if (s.do === "toast") return s.min > 0 && s.min <= 60;
+      return s.do === "mix" && ["slow", "fast", "crush", "mash"].indexOf(s.speed) >= 0 && (s.until ? !!STAGES[s.until] : s.ticks > 0 && s.ticks <= 4000);
     });
-    var deco = p.deco && TK.safeDeco(p.deco), out = { steps: steps, o: { pan: p.o.pan === "sheet" ? "sheet" : "cake", heat: TK.heat(p.o.heat) ? p.o.heat : "medium", min: TK.times.indexOf(p.o.min) >= 0 ? p.o.min : 30 } };
+    var deco = p.deco && TK.safeDeco(p.deco), heat = TK.heat(p.o.heat) ? p.o.heat : "medium", pans = TK.pansFor(heat), times = TK.timesFor(heat);
+    var out = { steps: steps, o: { pan: pans.indexOf(p.o.pan) >= 0 ? p.o.pan : pans[0], heat: heat, min: times.indexOf(p.o.min) >= 0 ? p.o.min : times[times.length >> 1] } };
     if (deco && deco.s.length + deco.t.length) out.deco = deco;
     return out;
   };

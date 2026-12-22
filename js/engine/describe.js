@@ -38,8 +38,8 @@
     if (form === "butter") color = [255, 221, 105];
     else if (M.fat > 0.55 && form === "pool") color = mix([255, 226, 110], [190, 120, 30], M.brown / 2);
     else if (M.sugar > 0.62 && form === "pool" && !M.goo) color = mix(mix([255, 255, 255], [232, 146, 30], cl((M.core - 240) / 90)), [40, 16, 10], cl((M.core - 360) / 60));
-    return {
-      form: form, sheet: !!M.sheet, h: M.h, lift: M.lift, fall: M.fall, spread: M.spread, seed: 1 + Math.round(m.g),
+    var out = {
+      dish: judged ? judged.name : "", form: form, sheet: !!M.sheet, h: M.h, lift: M.lift, fall: M.fall, spread: M.spread, seed: 1 + Math.round(m.g),
       top: form === "solid" || form === "powder" ? toast(color, M.brownTop) : toast(color, form === "pool" && M.sugar > 0.62 ? 0 : M.brown), bottom: toast(color, M.brownBottom), inside: toast(color, mid.brown), wetColor: mix(base, [205, 140, 50], 0.4),
       crust: cl(M.brown) * 0.12 + cl((M.brown - 2) / 3) * 0.35, bubbles: M.dense ? 0.12 : cl(M.gas / 2.2 + 0.12), raw: M.heated || form !== "swirl" ? 1 - M.set : 0,
       slices: zs.map(function (z) { return { d: z.d || 1, set: TK.setOf(z, p), brown: z.brown }; }),
@@ -47,7 +47,10 @@
       simmer: cl((M.coreNow - 150) / 60), boiledOff: M.lost, smoke: M.brown > 3 ? 1 : 0, over: M.volcano ? cl((cl((M.coreNow - 90) / 95) - 0.6) / 0.4) : 0, volcano: !!M.volcano, frost: M.ice || 0, blobs: M.goo && form === "pool" && !M.ice ? 1 : 0,
       pieces: pieces(p.items, M.core, M.brown), hot: M.coreNow
     };
+    TK.looks.forEach(function (f) { f(M, out); });
+    return out;
   };
+  TK.looks = []; // a food pack adds its own shapes here: f(measures, look) may change the look
   // the bowl, while mixing
   TK.describeBowl = function (p) {
     var m = p.m, x = p.mix, foam = m.foamCap && m.starch < 60 ? x.foam * cl(m.foamy * 1.6) : 0, whip = m.creamy > 0.5 ? Math.min(1, x.whip) : 0, gas = p.zones[0].s[TK.IX.gas];

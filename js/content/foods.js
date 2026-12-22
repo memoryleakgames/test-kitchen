@@ -57,11 +57,15 @@
   };
   // the places to look, in the order of their doors
   TK.places = [["pantry", "Pantry"], ["fridge", "Fridge"], ["spice", "Spice rack"], ["snack", "Snack drawer"]];
-  Object.keys(TK.foods).forEach(function (id) {
-    var F = TK.foods[id], sum = 0;
-    F.taste = F.taste || {};
-    for (var k in F.has) sum += F.has[k];
-    if (sum > F.g + 1e-9) throw new Error(id + " is made of more than it weighs");
-    F.has.rest = F.g - sum;
-  });
+  // puts foods on the shelf. A food pack calls this too, with its own list (see packfoods.js)
+  TK.stock = function (list) {
+    Object.keys(list).forEach(function (id) {
+      var F = TK.foods[id] = list[id], sum = 0;
+      F.taste = F.taste || {};
+      for (var k in F.has) sum += F.has[k];
+      if (sum > F.g + 1e-9) throw new Error(id + " is made of more than it weighs");
+      F.has.rest = F.g - sum;
+    });
+  };
+  TK.stock(TK.foods);
 })(typeof window !== "undefined" ? window : globalThis);

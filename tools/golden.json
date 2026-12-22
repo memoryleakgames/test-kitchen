@@ -200,6 +200,58 @@
   "recipe Blueberry Yogurt Cake": [
    "cake",
    99
+  ],
+  "recipe Corn Tortillas": [
+   "tortilla",
+   100
+  ],
+  "recipe Roti": [
+   "roti",
+   96
+  ],
+  "recipe Man'oushe": [
+   "manoushe",
+   100
+  ],
+  "recipe Arepas": [
+   "arepas",
+   96
+  ],
+  "recipe Injera": [
+   "injera",
+   100
+  ],
+  "recipe Scallion Pancake": [
+   "scallioncake",
+   100
+  ],
+  "recipe Tacos": [
+   "tacos",
+   100
+  ],
+  "recipe Pozole Rojo": [
+   "pozole",
+   100
+  ],
+  "recipe Tamales": [
+   "tamal",
+   100
+  ],
+  "recipe Salsa de Molcajete": [
+   "salsa",
+   100
+  ],
+  "recipe Arroz Rojo": [
+   "ricepot",
+   100
+  ],
+  "recipe Flan": [
+   "flan",
+   100
+  ],
+  "recipe Churros": [
+   "churro",
+   100
   ]
  }
 }

@@ -15,9 +15,12 @@
     { id: "oat", name: "Oatmeal Cookies", makes: "cookie", s: [{ a: { butter: 2, brown: 2 } }, { m: "m3", v: "fast" }, { a: { egg: 1, vanilla: 1 } }, { m: "m3", v: "fast" }, { a: { flour: 1, oats: 3, cinnamon: 1, soda: 1 } }, { m: "m3", v: "slow" }], o: { pan: "sheet", heat: "medium", min: 10 } },
     { id: "berry", name: "Blueberry Yogurt Cake", makes: "cake", s: [{ a: { oil: 2, sugar: 2, egg: 2, yogurt: 2 } }, { m: "m3", v: "fast" }, { a: { flour: 2, powder: 2, blue: 2 } }, { m: "m3", v: "slow" }], o: { pan: "cake", heat: "medium", min: 45 } }
   ];
+  // t: toast the bowl in a dry pan for this many minutes. w: let it wait on the counter for this many
   TK.recipeSteps = function (q) {
     var out = [];
     q.s.forEach(function (st) {
+      if (st.t) out.push({ do: "toast", min: st.t });
+      if (st.w) out.push({ do: "rest", min: st.w });
       if (st.m) out.push({ do: "mix", speed: st.v, until: st.m });
       for (var k in st.a || {}) out.push({ do: "add", what: k, n: st.a[k] });
     });

@@ -52,6 +52,20 @@ var MIXES = [
   ["kneaded bread", [["flour", 3], ["milk", 2], ["powder", 3], ["butter", 1], ["slow", 20]], CO, "bread", null, 65],
   ["raw no-bake batter", all.concat([["fast", 3]]), NO, "raw"]
 ];
+// one thing wrong with a pack recipe: which recipe, a change to its steps, a change to the cooking, what it should show, lowest score
+function same() {}
+function amount(i, k, n) { return function (s) { s[i].a[k] = n; }; }
+function drop(i) { return function (s) { s.splice(i, 1); }; }
+exports.slips = [
+  ["tortilla", amount(0, "water", 2), {}, "cracked"], ["tortilla", amount(0, "water", 7), {}, "sticky"], ["tortilla", same, { heat: "g-low" }, "blond"], ["tortilla", same, { min: 20 }, "charcoal"],
+  ["tortilla", function (s) { s[0].a = { flour: 3, water: 2 }; }, {}, "roti"], ["roti", drop(2), {}, "springy"], ["roti", same, { pan: "thick", min: 8 }, "flatbread"],
+  ["manoushe", drop(2), {}, "unrisen"], ["manoushe", same, { min: 20 }, "charcoal"], ["arepas", same, { min: 5 }, "rawhot"], ["arepas", function (s) { s[0].a = { masa: 2, water: 3, salt: 1 }; }, {}, "flatbread"],
+  ["injera", drop(2), {}, "noeyes"], ["injera", function (s) { s[2].w = 720; }, {}, "noeyes"], ["scallioncake", drop(2), {}, "springy"],
+  ["tacos", same, { min: 1 }, "rawmeat"], ["tacos", same, { heat: "g-low", min: 12 }, "steamedmeat"], ["tacos", amount(0, "tortilla", 1), {}, "tacos", 85], ["pozole", same, { min: 45 }, "chewycorn"], ["pozole", same, { min: 180 }, "pozole", 90],
+  ["tamales", drop(3), {}, "heavy"], ["tamales", same, { min: 10 }, "rawhot|raw|gooey"], ["salsa", drop(3), {}, "chunky"], ["salsa", function (s) { s[3].m = "k3"; }, {}, "watery"], ["salsa", function (s) { s[1].t = 15; }, {}, "scorched"], ["salsa", drop(1), {}, "salsa", 90],
+  ["rice", amount(2, "broth", 2), {}, "crunchyrice"], ["rice", amount(2, "broth", 8), {}, "mushy"], ["rice", drop(1), {}, "clumpy"], ["rice", same, { min: 90 }, "mushy"],
+  ["flan", same, { min: 90 }, "holes"], ["flan", drop(1), {}, "custard|flan"], ["flan", function (s) { s[1].t = 14; }, {}, "scorched"], ["churros", same, { heat: "o-cool" }, "oily"], ["churros", same, { min: 12 }, "charcoal"], ["churros", function (s) { s.push({ w: 0 }); }, { min: 2 }, "doughy"]
+];
 exports.HEAT = HEAT; exports.adds = adds; exports.bake = bake; exports.WELL = WELL; exports.CAKE = C; exports.COOKIE = K; exports.plus = plus; exports.hand = hand;
 exports.list = function (TK) {
   return BAKES.map(function (b) { return { name: b[0], steps: adds(b[1]).concat(WELL, bake(b[2])), kind: b[3], lo: b[4], hi: b[5] }; })

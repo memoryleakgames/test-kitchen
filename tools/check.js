@@ -1,5 +1,5 @@
 /* node tools/check.js          everything (about 10 seconds). Must exit 0.
- * node tools/check.js cases    only the parts named: cases names random engine coach saves
+ * node tools/check.js cases    only the parts named: cases names packs random engine coach saves
  * node tools/check.js golden   after a rules change on purpose: raise TK.RULES_VERSION, then store the new results
  */
 var fs = require("fs"), path = require("path"), TK = require("./load.js"), C = require("./cases.js");
@@ -10,6 +10,7 @@ function on(k) { return !args.length || args.indexOf(k) >= 0; }
 function ok(yes, what) { if (!yes) { bad++; console.log("BAD  " + what); } else if (verbose) console.log("ok   " + what); return yes; }
 function done(what) { console.log("     " + what); }
 var seed = 7; function rnd() { return (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function pick(l) { return l[(rnd() * l.length) | 0]; }
 function plan(r, pan, heat, min, mix) { return { steps: C.adds(r).concat(mix || C.WELL), o: { pan: pan, heat: heat, min: min } }; }
 function flat(food) { var o = []; food.forEach(function (p) { p.zones.forEach(function (z) { for (var k in TK.zoneState) o.push(z[k]); z.s.forEach(function (v) { o.push(v); }); }); }); return o; }
 function apart(a, b) { a = flat(a); b = flat(b); return Math.max.apply(null, a.map(function (v, i) { return Math.abs(v - b[i]); })); }
@@ -46,12 +47,22 @@ if (on("names")) {
   TK.dares.forEach(function (d) { var s = TK.make(d.ex), j = TK.judge(s); ok(d.win(j.M, j, TK.totals(d.ex.steps), TK.decoFacts(d.ex, TK.describe(s, j))), "the example wins its own dare: " + d.id + " came out as " + j.page + " " + j.score); });
   done(n + " examples for " + TK.results.length + " names, " + TK.faults.length + " faults");
 }
+if (on("packs")) { // each pack recipe with one thing wrong must go wrong for that reason
+  C.slips.forEach(function (c) {
+    var q = TK.recipes.filter(function (r) { return r.id === c[0]; })[0], o = Object.assign({}, q.o, c[2]), s = JSON.parse(JSON.stringify(q.s));
+    s = c[1](s) || s; var j = TK.judge(TK.cook(TK.recipeSteps({ s: s, o: o })));
+    ok(new RegExp("^(" + c[3] + ")$").test(j.name) || j.faults.some(function (f) { return f.cost > 8 && f.id === c[3]; }), c[0] + " with a slip should show " + c[3] + ": " + j.name + " " + j.score + " (" + j.faults.map(function (f) { return f.id + " " + Math.round(f.cost); }).join(", ") + ")");
+    if (c[4]) ok(j.score >= c[4], c[0] + " is still fine: " + j.score);
+  });
+  TK.recipes.forEach(function (q) { var o = TK.safePlan({ steps: TK.recipeSteps(q).filter(function (x) { return !/pan|cook|flip/.test(x.do); }), o: q.o }); ok(o && o.o.pan === q.o.pan && o.o.heat === q.o.heat && o.o.min === q.o.min, "the kitchen can set up " + q.name); });
+  done(C.slips.length + " ways to slip up on a pack recipe");
+}
 if (on("random")) {
   var K = Object.keys(TK.foods), N = 4000, seen = {}, worst = 0, why = 0;
   for (var i = 0; i < N; i++) {
     var steps = [], k = 1 + ((rnd() * 7) | 0), sum = 0;
-    for (var q = 0; q < k; q++) { var f = K[(rnd() * K.length) | 0], c = 1 + ((rnd() * 4) | 0); steps.push({ do: "add", what: f, n: c }); sum += TK.foods[f].g * c; if (rnd() < 0.4) steps.push({ do: "mix", speed: rnd() < 0.5 ? "slow" : "fast", ticks: 1 + ((rnd() * 200) | 0) }); }
-    var P = { steps: steps, o: { pan: rnd() < 0.5 ? "cake" : "sheet", heat: TK.heats[(rnd() * TK.heats.length) | 0].id, min: TK.times[(rnd() * TK.times.length) | 0] } };
+    for (var q = 0; q < k; q++) { var f = K[(rnd() * K.length) | 0], c = 1 + ((rnd() * 4) | 0); steps.push({ do: "add", what: f, n: c }); sum += TK.foods[f].g * c; if (rnd() < 0.4) steps.push({ do: "mix", speed: pick(["slow", "fast", "crush", "mash"]), ticks: 1 + ((rnd() * 200) | 0) }); if (rnd() < 0.1) steps.push({ do: "rest", min: pick([30, 120, 720, 2880]) }); if (rnd() < 0.1) steps.push({ do: "toast", min: 1 + ((rnd() * 8) | 0) }); }
+    var hot = pick(TK.heats).id, P = { steps: steps, o: { pan: pick(TK.pansFor(hot)), heat: hot, min: pick(TK.timesFor(hot)) } };
     var s = TK.make(P), j2 = TK.judge(s), fl = flat(s.food), label = JSON.stringify(P);
     if (fl.some(function (v) { return !isFinite(v) || v < -1e-9; }) || !isFinite(j2.score)) ok(false, "broken numbers: " + label);
     worst = Math.max(worst, Math.abs(TK.mass(s.food) - sum) / sum);

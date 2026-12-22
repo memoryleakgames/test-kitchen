@@ -57,7 +57,7 @@
   TK.zoneState = ZERO; // a new rule file may add its own number here
   function newZone() { var z = { s: new Float64Array(NS), d: 0, g0: 0 }; for (var k in ZERO) z[k] = ZERO[k]; return z; }
   function newPart(id) {
-    return { id: id, items: {}, m: TK.measure({}), mix: { even: 0, gluten: 0, foam: 0, whip: 0, cream: 0, lost: 0 }, zones: [newZone()], pan: null, h: 0, h0: 0, spread: 1, area: 1 };
+    return { id: id, items: {}, m: TK.measure({}), mix: { even: 0, gluten: 0, foam: 0, whip: 0, cream: 0, lost: 0, crush: 0, air: 0, rest: 0, ferm: 0 }, toast: {}, zones: [newZone()], pan: null, h: 0, h0: 0, spread: 1, area: 1, puff: 0, soak: 0, stew: 0 };
   }
   // what a pile of ingredients adds up to, before anything happens to it
   TK.measure = function (items) {
@@ -75,6 +75,7 @@
     return m;
   };
   TK.derive = function () {}; // the baking rules fill this in
+  TK.toasts = function () { return true; }; // and the stove rules this: can it brown in a hot pan, in this company?
 
   function add(p, id, n) {
     var F = TK.foods[id], z = p.zones[0], g0 = p.m.g;
@@ -126,7 +127,7 @@
   }
   function tick(parts, env, dt, rules) {
     var i, j, k, p, z;
-    if (!env.stir) heat(parts, env, dt);
+    if (!env.stir && !env.rest) { heat(parts, env, dt); if (env.churn) parts.forEach(level); }
     for (i = 0; i < parts.length; i++) {
       p = parts[i];
       for (j = 0; j < rules.part.length; j++) rules.part[j].run(p.mix, p, env, dt, ask);
@@ -140,6 +141,10 @@
       }
       if (i) for (j = 0; j < rules.touch.length; j++) rules.touch[j].run(parts[i - 1], p, env, dt);
     }
+  }
+  function level(p) { // a boiling liquid mixes itself, so it is the same temperature all the way through
+    var t = 0, g = 0; p.zones.forEach(function (z) { t += z.T * z.g0; g += z.g0; });
+    p.zones.forEach(function (z) { z.T = t / g; });
   }
   function sorted(list) { var r = { part: [], zone: [], touch: [] }; list.forEach(function (q) { r[q.on].push(q); }); return r; }
 
@@ -156,7 +161,7 @@
   S.note = function (what, info) { this.diary.push({ t: this.minutes, what: what, info: info }); };
   S.mixTick = function (speed) {
     var p = this.bowl(), was = TK.stage ? TK.stage(p) : null;
-    tick([p], { stir: speed === "fast" ? 2 : 1, sec: TK.MIX_TICK, tool: "mixer" }, TK.MIX_TICK * SEC, this.rules);
+    tick([p], { stir: speed === "fast" || speed === "mash" ? 2 : 1, mortar: speed === "mash" || speed === "crush" ? 1 : 0, sec: TK.MIX_TICK, tool: "mixer" }, TK.MIX_TICK * SEC, this.rules);
     var now = TK.stage ? TK.stage(p) : null;
     if (now !== was) this.note("stage", now);
   };
@@ -172,6 +177,14 @@
         if (st.until) { for (i = 0; i < 600 && !TK.reached(p, st.until); i++) this.mixTick(st.speed); }
         else for (i = 0; i < st.ticks; i++) this.mixTick(st.speed);
         break;
+      case "rest": // the bowl waits on the counter
+        if (!p.m.g || !(st.min > 0)) break;
+        n = Math.ceil(st.min / 10); for (i = 0; i < n; i++) tick([p], { rest: 1, tool: "counter" }, st.min / n, this.rules);
+        this.note("rest", st.min); break;
+      case "toast": // everything in the bowl goes into a hot dry pan for a while, then back. What is added later isn't toasted
+        for (i in p.items) if (TK.toasts(p.m, i)) p.toast[i] = (p.toast[i] || 0) + (st.min || 1);
+        this.note("toast", st.min); break;
+      case "flip": this.food.forEach(function (q) { q.zones.reverse(); q.zones.forEach(function (z) { z.face = z.under = 0; }); }); this.note("flip"); break;
       case "pan": if (p.m.g) { pour(p, st.pan, false); this.food.push(p); delete this.bowls[this.at]; this.note("pan", st.pan); } break;
       case "top": if (p.m.g) { p.top = true; pour(p, "top", true); this.food.unshift(p); delete this.bowls[this.at]; this.note("top", p.id); } break;
       case "cook": {

@@ -35,11 +35,11 @@
   name("crumbly", 46.5, 34, { heated: [1, N], plain: [1, N], wheaty: [N, 0.3], starch: [0.12, N] }, [[{ cornstarch: 8, crisps: 4, milk: 1, butter: 1 }, "cake", 350, 30]]);
   name("brick", 46, 42, { heated: [1, N], plain: [1, N], dense: [1, N] }, [[{ flour: 3, milk: 1.5 }, "cake", 350, 30]]);
   name("bread", 45, 0, { heated: [1, N], plain: [1, N] });
-  name("pancake", 44, 0, { heated: [1, N], sheet: [1, N] }, [[{ flour: 2, egg: 1, milk: 3, powder: 2, sugar: 1 }, "sheet", 350, 10]]);
+  name("pancake", 44, 0, { heated: [1, N], flatPan: [1, N] }, [[{ flour: 2, egg: 1, milk: 3, powder: 2, sugar: 1 }, "sheet", 350, 10]]);
   name("cake", 40, 0, { heated: [1, N] }, [[CAKE, "cake", 350, 30]]);
   TK.gauge(function (M) {
     M.wheaty = M.m.wheaty; M.oaty = M.m.starch ? M.m.oaty / M.m.starch : 0; M.thick = M.m.thick / (M.m.water + 0.001);
-    M.sweetStuff = M.sugar + M.gel;
+    M.sweetStuff = M.sugar + M.gel; M.flatPan = M.sheet || /^(thin|thick|pour|coil)$/.test(M.part.pan) ? 1 : 0;
     M.plain = M.sugar < 0.09 || M.str > 1.05 ? 1 : 0;
     M.dense = M.lift * (1 - 0.55 * M.fall) < 1.42 || (M.str > 1.05 && M.gas < 0.5) ? 1 : 0;
   });

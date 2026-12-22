@@ -44,7 +44,7 @@
   // the same thing in numbers, for the tasters and the dares
   TK.decoFacts = function (plan, look) {
     var d = plan.deco; if (!d || !(d.s.length + d.t.length)) return null;
-    var f = { frosting: 0, drizzle: 0, melt: 0, run: 0, n: d.t.length, rolled: 0, has: {}, T: 0, sunk: look.form === "pool" && !look.blobs && !look.frost ? 1 : 0 };
+    var f = { dish: look.dish || "", frosting: 0, drizzle: 0, melt: 0, run: 0, n: d.t.length, rolled: 0, has: {}, T: 0, sunk: look.form === "pool" && !look.blobs && !look.frost ? 1 : 0 };
     d.s.forEach(function (q) { var h = TK.coatOn(plan, q.k, q.t); f[q.k] += q.p.length / 2; if (q.k === "frosting") f.melt = Math.max(f.melt, h.melt); else f.run = Math.max(f.run, h.melt); if (h.T > f.T) f.T = h.T; });
     d.t.forEach(function (q) { f.has[q.i] = (f.has[q.i] || 0) + 1; if (q.r) f.rolled++; });
     f.melted = f.frosting > 0 && f.melt > TK.coats.frosting.bad; f.ran = f.drizzle > 0 && f.run > TK.coats.drizzle.bad;

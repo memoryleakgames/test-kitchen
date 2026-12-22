@@ -69,7 +69,7 @@
     ask.move("water", "gone", r); ask.nudge("T", -r * perG);
   });
   zone("surfaceDries", "Hot air dries the outside well before it boils. Rate TUNED", function (z, p, env, dt, ask) {
-    if (!z.face || z.T < 110) return;
+    if (!z.face || z.T < 110 || env.wet) return;
     var r = Math.min(z.s[W] - 0.02 * z.g0, z.g0 * 0.05 * dt * cl((z.T - 110) / 100)); if (r <= 0) return;
     ask.move("water", "gone", r); ask.nudge("T", (-r * TK.HEAT.LATENT) / TK.HEAT.C / z.g0);
   });

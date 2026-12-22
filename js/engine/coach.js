@@ -5,6 +5,10 @@
   var TK = root.TK;
   TK.heats = []; // filled from the tools that have settings, see TK.collectHeats
   TK.times = [0, 5, 10, 20, 30, 45, 90];
+  // a tool may have its own times and its own pans. The oven and the freezer use these
+  TK.toolOf = function (heat) { return TK.tools[TK.heat(heat).tool]; };
+  TK.timesFor = function (heat) { return TK.toolOf(heat).times || TK.times; };
+  TK.pansFor = function (heat) { return TK.toolOf(heat).pans || ["cake", "sheet"]; };
   TK.collectHeats = function () {
     TK.heats = [];
     for (var id in TK.tools) (TK.tools[id].heats || []).forEach(function (h) { TK.heats.push({ id: h[0], name: h[1], heat: h[2], tool: id }); });
@@ -12,6 +16,7 @@
   TK.heat = function (id) { return TK.heats.filter(function (h) { return h.id === id; })[0]; };
   TK.finish = function (o) { // from the bowl to the plate
     var h = TK.heat(o.heat), rest = TK.tools[h.tool].rest;
+    if (o.min && TK.tools[h.tool].flips && TK.pans[o.pan].flips) return [{ do: "pan", pan: o.pan }, { do: "cook", tool: h.tool, heat: h.heat, min: o.min / 2 }, { do: "flip" }, { do: "cook", tool: h.tool, heat: h.heat, min: o.min / 2 }, { do: "cook", tool: "counter", min: rest }];
     return [{ do: "pan", pan: o.pan }].concat(o.min ? [{ do: "cook", tool: h.tool, heat: h.heat, min: o.min }].concat(rest === 0 ? [] : [{ do: "cook", tool: "counter", min: rest || 10 }]) : []);
   };
   TK.make = function (plan, onTick) { var s = new TK.Session(); plan.steps.concat(TK.finish(plan.o)).forEach(function (st) { s.run(st, onTick); }); return s; };
@@ -51,13 +56,13 @@
   // every single thing you could have done differently. keep: ingredients that have to stay in.
   // Only foods marked fix are worth adding, which keeps this quick however long the list gets.
   function edits(plan, keep, all) {
-    var K = [].concat(keep || []), out = [], r = TK.totals(plan.steps), k, i = TK.times.indexOf(plan.o.min), h = TK.heat(plan.o.heat);
+    var K = [].concat(keep || []), out = [], r = TK.totals(plan.steps), k, times = TK.timesFor(plan.o.heat), pans = TK.pansFor(plan.o.heat), i = times.indexOf(plan.o.min), h = TK.heat(plan.o.heat);
     function o(x) { return Object.assign({}, plan.o, x); }
     function push(kind, steps, oo, info) { out.push(Object.assign({ kind: kind, plan: { steps: steps, o: oo } }, info)); }
-    if (i > 0) push("time", plan.steps, o({ min: TK.times[i - 1] }), { dir: -1 });
-    if (i < TK.times.length - 1) push("time", plan.steps, o({ min: TK.times[i + 1] }), { dir: 1 });
+    if (i > 0) push("time", plan.steps, o({ min: times[i - 1] }), { dir: -1 });
+    if (i < times.length - 1) push("time", plan.steps, o({ min: times[i + 1] }), { dir: 1 });
     if (plan.o.min) TK.heats.forEach(function (q) { if (q.id !== h.id && q.tool === h.tool) push("heat", plan.steps, o({ heat: q.id }), { dir: q.heat > h.heat ? 1 : -1 }); });
-    push("pan", plan.steps, o({ pan: plan.o.pan === "sheet" ? "cake" : "sheet" }), {});
+    (pans.length > 2 ? pans : [plan.o.pan === "sheet" ? "cake" : "sheet"]).forEach(function (q) { if (q !== plan.o.pan && pans.indexOf(q) >= 0) push("pan", plan.steps, o({ pan: q }), {}); });
     for (k in r) if (r[k] > (K.indexOf(k) >= 0 ? 1 : 0)) push("less", change(plan.steps, k, -1), plan.o, { what: k, n: 1 });
     for (k in r) { var most = r[k] - (K.indexOf(k) >= 0 ? 1 : 0); if (most > 1) push("less", change(plan.steps, k, -most), plan.o, { what: k, n: most, all: most === r[k] }); if (r[k] > 3) push("less", change(plan.steps, k, -(r[k] >> 1)), plan.o, { what: k, n: r[k] >> 1 }); } // one instruction, so one change
     for (k in TK.foods) if (TK.foods[k].fix && (r[k] || 0) < 8 && (all || !r[k] || r[k] < 8)) push("more", change(plan.steps, k, 1), plan.o, { what: k, n: 1 });
@@ -91,7 +96,7 @@
     if (start.score < OK) begin();
     function begin() { var f = look(fixed, 1); base = f.rank; seen = {}; seen[key(plan)] = 1; level = 0; if (f.score > best.score) best = f; beam = [f]; expand();
       // a cooler oven needs more time, so those two are also tried together
-      if (HEATY.indexOf(start.page) >= 0 && plan.o.min) TK.heats.forEach(function (h) { if (h.tool === TK.heat(plan.o.heat).tool) TK.times.forEach(function (m) { var q = { steps: plan.steps, o: Object.assign({}, plan.o, { heat: h.id, min: m }) }, id = key(q); if (m && !seen[id]) { seen[id] = 1; todo.push([q, 1, "heat"]); } }); }); }
+      if (HEATY.indexOf(start.page) >= 0 && plan.o.min) TK.heats.forEach(function (h) { if (h.tool === TK.heat(plan.o.heat).tool) TK.timesFor(plan.o.heat).forEach(function (m) { var q = { steps: plan.steps, o: Object.assign({}, plan.o, { heat: h.id, min: m }) }, id = key(q); if (m && !seen[id]) { seen[id] = 1; todo.push([q, 1, "heat"]); } }); }); }
     function key(p) { var r = TK.totals(p.steps); return Object.keys(r).sort().map(function (k) { return k + r[k]; }).join() + p.o.pan + p.o.heat + p.o.min; }
     function expand() {
       level++; todo = []; next = [];
