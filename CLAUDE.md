@@ -35,3 +35,4 @@
 - Good dishes are named after their main flavor: `TASTES` in `book.js`, first match wins.
 - `js/ui/input.js` is the studio's v3 helper plus one local fix in `moveFocus` (marked). Offer it to the master copy before copying a newer one over it.
 - Live for testing at https://memoryleakgames.com/test-kitchen/ since Dec 22, 2026. Not on the home page or in the sitemap, and `noindex`, until release.
+- Oldest device to support: iPad Air 2 on iOS 15.8 (Safari 15). No canvas `roundRect` there (`js/ui/old.js` fills it in) and no `@container`. In Safari an svg with a percentage height can cover its label, so let it flex instead. Check 1024x672 and 768x928 too.
