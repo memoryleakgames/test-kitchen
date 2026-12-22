@@ -369,6 +369,8 @@
         if (along <= 4) return;
         // Prefer buttons that line up with this one (overlap across the move), then the nearest.
         var over = dx ? gap(r.top, r.bottom, q.top, q.bottom) : gap(r.left, r.right, q.left, q.right);
+        // Test Kitchen only, not in the master copy yet: a wide button above or below is not "to the side".
+        if (over && !(dx ? gap(r.left, r.right, q.left, q.right) : gap(r.top, r.bottom, q.top, q.bottom))) return;
         var off = dx ? Math.abs(ey - cy) : Math.abs(ex - cx);
         var score = along + over * 3 + off * 0.2;
         if (score < bestScore) { bestScore = score; best = el; }

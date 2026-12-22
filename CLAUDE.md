@@ -33,3 +33,5 @@
 - **Shelves.** Every food has `at` in `foods.js`: pantry, fridge, spice or snack, the way it is kept at home once it is open (ketchup in the fridge, bananas out of it, tins in the pantry). The doors on the shelf come from `TK.places`; a food pack can add its own. "Used lately" shows once three foods have been used. A recipe opens the right door by itself.
 - **Adding a food:** numbers and `at` in `foods.js` (USDA source, or say it is an estimate), an icon in `art.js`, a `TK.pip` line, and if it stays whole, a `chunk` color and a `shape` with a drawing in `PIECE` (`draw.js`). Mark it `fix: 1` only if "Make it edible" should reach for it; that list stays short so the search stays quick. `wheat` is what makes gluten, not `starch`.
 - Good dishes are named after their main flavor: `TASTES` in `book.js`, first match wins.
+- `js/ui/input.js` is the studio's v3 helper plus one local fix in `moveFocus` (marked). Offer it to the master copy before copying a newer one over it.
+- Live for testing at https://memoryleakgames.com/test-kitchen/ since Dec 22, 2026. Not on the home page or in the sitemap, and `noindex`, until release.
