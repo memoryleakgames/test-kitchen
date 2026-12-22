@@ -7,7 +7,7 @@
   TK.tool({ id: "freezer", name: "Freezer", rest: 0, heats: [["freezer", "Freezer", 0]], env: function () { return { above: 0, below: 0, air: 0.07, pan: 0.07 }; } });
   // Sugar and salt keep water liquid below 32°F. Pure water is hard at 32, ice cream around 10 to 20. TUNED
   TK.rule({ id: "freezes", on: "zone", src: "Dissolved sugar and salt lower the freezing point", run: function (z, p, env, dt, ask) {
-    var w = z.s[IX.water]; if (z.T > 34 || w < 0.05 * z.g0) { if (z.ice && z.T > 34) ask.nudge("ice", -z.ice * cl(0.2 * dt)); return; }
+    var w = z.s[IX.water] + z.s[IX.juice]; if (z.T > 34 || w < 0.05 * z.g0) { if (z.ice && z.T > 34) ask.nudge("ice", -z.ice * cl(0.2 * dt)); return; }
     var syrup = (z.s[IX.sugar] + 6 * z.s[IX.salt]) / w, t = cl((32 - 10 * syrup - z.T) / 6);
     if (t > z.ice) ask.nudge("ice", (t - z.ice) * cl(0.15 * dt));
   } });

@@ -27,10 +27,10 @@
   };
 
   // ================= in the bowl. env.stir: 1 slow, 2 fast. env.sec: seconds of mixing in this tick
-  function mixing(id, src, run) { TK.rule({ id: id, on: "part", src: src, run: function (x, p, env, dt, ask) { if (env.stir) run(x, p.m, env.stir === 2, env.sec, ask); } }); }
+  function mixing(id, src, run) { TK.rule({ id: id, on: "part", src: src, run: function (x, p, env, dt, ask) { if (env.stir) run(x, p.m, env.stir === 2, env.sec, ask, p); } }); }
   mixing("blend", "TUNED", function (x, m, fast, s, ask) { ask.nudge("even", (1 - x.even) * s * (fast ? 0.75 : 0.3)); });
-  mixing("gluten", "Stirring wet flour links its proteins; fat gets in the way. Rate TUNED", function (x, m, fast, s, ask) {
-    if (m.wheat > 10) ask.nudge("gluten", Math.min(2 - x.gluten, s * (fast ? 0.17 : 0.05) * m.wheaty * cl(m.water / (m.starch * 0.45)) * (1 - 0.5 * cl(m.fat / m.starch))));
+  mixing("gluten", "Stirring wet flour links its proteins; fat and cold get in the way. Rate TUNED", function (x, m, fast, s, ask, p) {
+    if (m.wheat > 10) ask.nudge("gluten", Math.min(2 - x.gluten, s * (fast ? 0.17 : 0.05) * m.wheaty * cl(m.water / (m.starch * 0.45)) * (1 - 0.5 * cl(m.fat / m.starch)) * cl((p.zones[0].T - 10) / 50, 0.35, 1)));
   });
   mixing("eggFoam", "Iowa State, Egg White Foams: beating unfolds egg proteins around air; sugar and acid slow overbeating", function (x, m, fast, s, ask) {
     if (m.starch < 5 && m.foamy > 0.25 && x.foam < m.foamCap) {

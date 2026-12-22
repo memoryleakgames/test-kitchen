@@ -39,7 +39,7 @@ Object.assign(PIECE, {
 });
 
 // ---- helpers for food
-const small = P => /specks|grain|ring|leaf/.test(P.shape), SIZE = { specks: .62, ring: .62, grain: .62, kernel: .82, dice: .8, leaf: .66, fish: 1.1, bear: .6, crisp: .8 }, size = P => SIZE[P.shape] || .62;
+const small = P => /specks|grain|ring|leaf/.test(P.shape), SIZE = { specks: .62, ring: .62, grain: .62, kernel: .82, dice: .8, leaf: .66, fish: 1.1, bear: .6, crisp: .8, shred: .6, straw: .9, apple: .82, tidbit: .74, raisin: .56, pecan: .8, pretzel: 1, bacon: 1, kern: .5, cube: 1.1 }, size = P => SIZE[P.shape] || .62;
 const put = (c, P, j, x, y, z, k = 1, a = 0) => D.piece(c, P, j, x, y, z * size(P) * k, a, z);
 function pores(c, n, spot, z, base, R, big) { for (let i = 0; i < n; i++) { const [x, y] = spot(), a = z * (.05 + R() * R() * big); dot(c, x, y, a * 1.25, a * .85, css(mix(base, [105, 50, 15], .22 + R() * .16)), R() - .5); if (a > z * .12) { c.strokeStyle = css(pale(base, .75), .8); c.lineWidth = Math.max(.7, a * .22); c.beginPath(); c.ellipse(x, y, a * 1.25, a * .85, 0, .4, 2.7); c.stroke(); } } }
 const steam = (c, x, y, z, t, n = 3) => { for (let i = 0; i < n; i++) { const X = x + (i - (n - 1) / 2) * 1.8 * z, k = (t * .5 + i * .37) % 1; c.globalAlpha = .75 * (1 - k); line(c, z * .34, '#fff', [X, y - k * 3 * z], [X - z * .8, y - (k * 3 + 1) * z, X, y - (k * 3 + 1.8) * z], [X + z * .8, y - (k * 3 + 2.6) * z, X, y - (k * 3 + 3.4) * z]); } c.globalAlpha = 1; };
@@ -215,6 +215,6 @@ function flan(c, d, X, Y, z, cut, t, bare) {
   if (cut) { within(c, side, () => { const spot = () => [X + (R() * 2 - 1) * 8 * z, Y - (.2 + R() * 4.6) * z]; pores(c, 14 + 150 * d.holes, spot, z, cu, R, .06 + .5 * d.holes); for (const P of d.pieces) for (let j = 0; j < Math.min(9, P.n * 2); j++) put(c, P, j, ...spot(), z, .9, R() * 2); if (d.raw > .4) dot(c, X, Y - 2.4 * z, 5.4 * z, 1.6 * z, css(dark(cu, .1), .9)); }); drips(); line(c, z * .3, 'rgba(255,255,255,.7)', [X - 7.6 * z, Y - 1 * z], [X - 7.4 * z, Y - 3 * z]); } else { drips(); line(c, z * .4, 'rgba(255,255,255,.65)', [X - 7.6 * z, Y - .8 * z], [X - 7.4 * z, Y - 2.8 * z]); }
   ink(c, z, side); const g = c.createRadialGradient(X - 2 * z, y1 - z, 0, X, y1, b * z); g.addColorStop(0, '#eaa040'); g.addColorStop(.55, '#b9601a'); g.addColorStop(1, '#853a10'); fill(c, top, g); within(c, top, () => line(c, z * .45, 'rgba(255,246,214,.9)', [X - 5.6 * z, y1 - .3 * z], [X - 4.6 * z, y1 - 1.6 * z, X - 1.6 * z, y1 - 1.9 * z])); ink(c, z, top);
 }
-FORMS.flan = { floor: () => -.2, draw: flan, foot: .9, open: 'knife', tall: () => 8, area: () => ({ hw: 6.6, y: 5.4, b: 1.9 }) };
-D.steam = steam;
+FORMS.flan = { baking: 'solid', floor: () => -.2, draw: flan, foot: .9, open: 'knife', tall: () => 8, area: () => ({ hw: 6.6, y: 5.4, b: 1.9 }) };
+D.steam = steam; D.kit = { make, oval, vert, wide, fill, dot, line, within, put, pores };
 })(window);

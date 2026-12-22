@@ -45,7 +45,7 @@
   // the ingredient that runs the show: the heaviest, with strange ones counting for more
   TK.mainThing = function (r, only) { return Object.keys(r).filter(function (k) { return !only || only[k]; }).sort(function (a, b) { function w(k) { var F = TK.foods[k]; return r[k] * F.g * (F.odd ? 1 + F.odd : 1) * (F.g < 30 ? 3 : 1); } return w(b) - w(a); })[0]; };
   /* A good dish is named after what it tastes of. [ingredient, how much of the weight it needs, the word]. The first one there is enough of wins, so the milder flavors come last. */
-  var TASTES = [["banana", 0.12, "Banana"], ["pumpkin", 0.14, "Pumpkin"], ["peanut", 0.1, "Peanut Butter"], ["blue", 0.09, "Blueberry"], ["oats", 0.14, "Oatmeal"], ["cocoa", 0.02, "Chocolate"], ["chips", 0.1, "Chocolate Chip"], ["juice", 0.18, "Orange"], ["honey", 0.05, "Honey"], ["cola", 0.18, "Soda Pop"], ["sprinkles", 0.02, "Sprinkle"], ["dye", 0.0002, "Blue"], ["cinnamon", 0.0022, "Cinnamon"]];
+  var TASTES = TK.tastes = [["banana", 0.12, "Banana"], ["pumpkin", 0.14, "Pumpkin"], ["peanut", 0.1, "Peanut Butter"], ["blue", 0.09, "Blueberry"], ["oats", 0.14, "Oatmeal"], ["cocoa", 0.02, "Chocolate"], ["chips", 0.1, "Chocolate Chip"], ["juice", 0.18, "Orange"], ["honey", 0.05, "Honey"], ["cola", 0.18, "Soda Pop"], ["sprinkles", 0.02, "Sprinkle"], ["dye", 0.0002, "Blue"], ["cinnamon", 0.0022, "Cinnamon"]];
   TK.flavored = function (page, r) {
     var T = { cake: ["An Actual ", " Cake"], cookie: ["Real ", " Cookies"], bread: ["Respectable ", " Bread"], pancake: ["The Big ", " Pancake"] }[page], g = 0, k; if (!T) return "";
     for (k in r) g += r[k] * TK.foods[k].g;

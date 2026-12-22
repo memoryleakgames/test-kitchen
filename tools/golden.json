@@ -256,6 +256,38 @@
   "recipe Churros": [
    "churro",
    100
+  ],
+  "recipe Popcorn": [
+   "popcorn",
+   95
+  ],
+  "recipe Cornbread": [
+   "cornbread",
+   98
+  ],
+  "recipe Flaky Biscuits": [
+   "flaky",
+   92
+  ],
+  "recipe Strawberry Jam": [
+   "jam",
+   100
+  ],
+  "recipe Pineapple Wobbler": [
+   "jello",
+   100
+  ],
+  "recipe Cheesecake": [
+   "cheesecake",
+   100
+  ],
+  "recipe Almond Cookies": [
+   "almondcookie",
+   98
+  ],
+  "recipe Apple Pecan Cake": [
+   "cake",
+   100
   ]
  }
 }

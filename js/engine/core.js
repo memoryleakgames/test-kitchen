@@ -14,7 +14,7 @@
   var TK = (root.TK = root.TK || {});
   TK.RULES_VERSION = 4; // raise when a change to the rules changes any food
 
-  var STUFF = ["water", "fat", "sugar", "starch", "protein", "egg", "gel", "salt", "acid", "soda", "powder", "gas", "alkali", "rest", "gone"];
+  var STUFF = ["water", "fat", "sugar", "starch", "protein", "egg", "gel", "salt", "acid", "soda", "powder", "gas", "alkali", "rest", "gone", "juice", "frozen"]; // juice: water locked inside whole fruit or a kernel. frozen: ice
   var IX = {}; STUFF.forEach(function (k, i) { IX[k] = i; });
   var NS = STUFF.length;
   TK.STUFF = STUFF;
@@ -56,8 +56,9 @@
   var ZERO = { T: 70, top: 70, eggSet: 0, starchSet: 0, set: 0, brown: 0, rise: 0, fall: 0, melt: 0, face: 0, under: 0 };
   TK.zoneState = ZERO; // a new rule file may add its own number here
   function newZone() { var z = { s: new Float64Array(NS), d: 0, g0: 0 }; for (var k in ZERO) z[k] = ZERO[k]; return z; }
+  TK.mixState = { even: 0, gluten: 0, foam: 0, whip: 0, cream: 0, lost: 0, crush: 0, air: 0, rest: 0, ferm: 0 }; // the same, for the whole bowl
   function newPart(id) {
-    return { id: id, items: {}, m: TK.measure({}), mix: { even: 0, gluten: 0, foam: 0, whip: 0, cream: 0, lost: 0, crush: 0, air: 0, rest: 0, ferm: 0 }, toast: {}, zones: [newZone()], pan: null, h: 0, h0: 0, spread: 1, area: 1, puff: 0, soak: 0, stew: 0 };
+    return { id: id, items: {}, m: TK.measure({}), mix: Object.assign({}, TK.mixState), toast: {}, zones: [newZone()], pan: null, h: 0, h0: 0, spread: 1, area: 1, puff: 0, soak: 0, stew: 0 };
   }
   // what a pile of ingredients adds up to, before anything happens to it
   TK.measure = function (items) {
@@ -71,6 +72,7 @@
       for (q in F.taste) m[q] += F.taste[q] * n;
       m.g += F.g * n;
     }
+    m.water += m.frozen; // ice counts as water: it will be, soon enough
     TK.derive(m);
     return m;
   };
@@ -111,7 +113,7 @@
     parts.forEach(function (p) {
       p.h = TK.height(p);
       p.zones.forEach(function (z) { zs.push(z); mc.push(C * z.d * p.h * p.density);
-        R[zs.length - 1] = (z.d * p.h) / 2 / (K * (0.15 + 0.85 * cl(z.s[0] / z.g0 / 0.15))); }); // half a slice's resistance: a dried crust insulates
+        R[zs.length - 1] = (z.d * p.h) / 2 / (K * (0.15 + 0.85 * cl((z.s[0] + z.s[IX.juice]) / z.g0 / 0.15))); }); // half a slice's resistance: a dried crust insulates
     });
     n = zs.length;
     var g = env.air, under = env.pan === undefined ? g : env.pan;
