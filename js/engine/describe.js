@@ -51,11 +51,13 @@
     return out;
   };
   TK.looks = []; // a food pack adds its own shapes here: f(measures, look) may change the look
+  // corn flours made for dough soak up far more water than wheat before they go runny
+  TK.thirsty = function (items) { return (items.masa || 0) + (items.arepa || 0) > (items.flour || 0) + (items.whole || 0); };
   // the bowl, while mixing
   TK.describeBowl = function (p) {
     var m = p.m, x = p.mix, foam = m.foamCap && m.starch < 60 ? x.foam * cl(m.foamy * 1.6) : 0, whip = m.creamy > 0.5 ? Math.min(1, x.whip) : 0, gas = p.zones[0].s[TK.IX.gas];
     var specks = []; for (var k in p.items) specks.push({ n: p.items[k], color: TK.foods[k].color, wet: !!TK.foods[k].wet, chunk: TK.foods[k].chunk || null, long: k === "sardine" });
-    return { g: m.g, crush: x.crush, even: x.even, stiff: m.starch > 20 ? cl((1.1 - m.water / m.dry) / 0.2) : 0, bits: pieces(p.items, 70, 0, p.toast), dry: m.water + m.fat < 0.3 * m.g ? 1 : 0, full: cl((m.g * (1 + 1.5 * Math.min(1, foam) + 0.8 * whip)) / 1500), color: mix(TK.colorOf(p.items), [255, 253, 244], cl(Math.max(foam, whip)) * 0.75), even: x.even, airy: cl(Math.max(foam, whip)), broken: (x.foam > 1.2 && foam > 0.3) || (whip && x.whip > 1.3) ? 1 : 0,
+    return { g: m.g, crush: x.crush, even: x.even, stiff: m.starch > 20 ? cl(((TK.thirsty(p.items) ? 2.2 : 1.35) - m.water / m.dry) / 0.2) : 0, bits: pieces(p.items, 70, 0, p.toast), dry: m.water + m.fat < 0.3 * m.g ? 1 : 0, full: cl((m.g * (1 + 1.5 * Math.min(1, foam) + 0.8 * whip)) / 1500), color: mix(TK.colorOf(p.items), [255, 253, 244], cl(Math.max(foam, whip)) * 0.75), even: x.even, airy: cl(Math.max(foam, whip)), broken: (x.foam > 1.2 && foam > 0.3) || (whip && x.whip > 1.3) ? 1 : 0,
       peak: whip ? cl((x.whip - 0.35) / 0.55) : cl((x.foam - 0.25) / 0.6), stretchy: m.stretch && x.gluten > 0.75 ? 1 : 0, fizz: gas, dusty: m.starch > 20 && x.even < 0.5 ? 1 : 0, splashy: m.water > 40 && x.even < 0.95 ? 1 : 0, specks: specks };
   };
 })(typeof window !== "undefined" ? window : globalThis);

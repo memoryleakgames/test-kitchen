@@ -147,7 +147,7 @@ function tamal(c, d, X, Y, z, cut, t, bare) {
   c.fillStyle = vert(c, Y - 5 * z, Y + 1.5 * z, pale(col, .4), col, dark(col, .2)); c.fill(log); within(c, log, () => { for (let i = 0; i < 6; i++) line(c, z * .13, css(dark(col, .28), .6), [X - 7 * z, Y - (H - .1 - i * .95) * z], [X - 1 * z, Y - (H + .4 - i * 1) * z, X + 5 * z, Y - (H + .2 - i * 1.05) * z]); }); line(c, z * .32, 'rgba(255,255,255,.7)', [X - 5.4 * z, Y - H * .95 * z], [X - 3 * z, Y - (H + .4) * z, X + 1 * z, Y - (H + .4) * z]); ink(c, z, log);
   fill(c, end, vert(c, Y - 5 * z, Y + z, pale(ins, .5), ins)); within(c, end, () => { pores(c, 30 + 90 * d.air, () => [X + (4.6 + (R() * 2 - 1) * 2) * z, Y - (H - .5) / 2 * z + (R() * 2 - 1) * (H + 2.3) / 2 * z], z, ins, R, .1 + .2 * d.air); if (d.raw > .35) dot(c, X + 4.6 * z, Y - 1.6 * z, 1.3 * z, 1.8 * z, css(dark(pop(d.wetColor), .2))); }); ink(c, z, end); let k = 0; for (const P of d.pieces) for (let j = 0; j < Math.min(5, P.n); j++, k++) put(c, P, j, X + (-5.5 + k % 6 * 1.7) * z, Y - (1 + k % 3 * 1.2) * z, z, .9, k);
 }
-FORMS.tamal = { draw: tamal, foot: .8, open: 'hand', tall: (d, cut) => cut ? 8.8 : 7.6, area: () => ({ hw: 7, y: 3.4, b: 1.9 }) };
+FORMS.tamal = { draw: tamal, foot: 2, open: 'hand', tall: (d, cut) => cut ? 8.8 : 7.6, area: () => ({ hw: 7, y: 3.4, b: 1.9 }) };
 
 // ================= churros, or anything else piped into hot oil
 function sticks(c, d, X, Y, z, cut, t, bare) {
@@ -185,11 +185,11 @@ function muffin(c, d, x, y, z, i, open, bare) { // y is the bottom of the paper 
 const HEX = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function muffins(c, d, X, Y, z, cut, t, bare) {
   if (!bare) return MUF.forEach(([x, y, s], i) => muffin(c, d, X + x * z, Y - y * z, z * s, i, cut && i === 2));
-  for (const [x, y] of [[-8.9, 3], [0, 3], [8.9, 3], [-9.5, -1.6], [0, -1.6], [9.5, -1.6]]) { // sunk into the pan, so only the tops show
-    const s = y > 1 ? .8 : .88, px = X + x * z, py = Y - y * z, i = Math.round(x + 20), hole = oval(px, py, 3.95 * s * z, 1.75 * s * z); fill(c, hole, '#7f70ad'); ink(c, z, hole, .7);
+  let n = 0; for (const [x, y] of [[-8.9, 3], [0, 3], [8.9, 3], [-9.5, -1.6], [0, -1.6], [9.5, -1.6]]) { // sunk into the pan, so only the tops show
+    const s = y > 1 ? .8 : .88, px = X + x * z, py = Y - y * z, i = n++, hole = oval(px, py, 3.95 * s * z, 1.75 * s * z); fill(c, hole, '#7f70ad'); ink(c, z, hole, .7);
     const paper = oval(px, py, 3.6 * s * z, 1.5 * s * z); fill(c, paper, ['#ffe08a', '#ffb3cf', '#a9dcf5'][i % 3]); c.save(); c.beginPath(); c.rect(px - 6 * z, py - 9 * z, 12 * z, 9 * z); c.ellipse(px, py, 3.7 * s * z, 1.6 * s * z, 0, 0, TAU); c.clip(); muffin(c, d, px, py + (CUP - .55) * s * z, z * s * .93, i, false, true); c.restore(); }
 }
-FORMS.muffins = { draw: muffins, foot: 1, open: 'hand', tall: d => 9.4 + Math.max(0, domeOf(d)), area: d => ({ hw: 10, y: 5.2 + Math.max(0, domeOf(d)) * .7, b: 2 }), spots: d => MUF.map(([x, y, s]) => [x, y + (CUP + domeOf(d) * .62 + .3) * s]) };
+FORMS.muffins = { draw: muffins, foot: 1, open: 'hand', tall: d => 9.4 + Math.max(0, domeOf(d)), area: d => ({ hw: 10, y: 5.2 + Math.max(0, domeOf(d)) * .7, b: 2 }), floor: (d, x) => MUF[Math.abs(x) > 3.6 ? x < 0 ? 0 : 1 : 2][1], spots: d => MUF.map(([x, y, s]) => [x, y + (CUP + domeOf(d) * .62 + .3) * s]) };
 
 // ================= round fried blobs
 function balls(c, d, X, Y, z, cut, t, bare) {
@@ -215,6 +215,6 @@ function flan(c, d, X, Y, z, cut, t, bare) {
   if (cut) { within(c, side, () => { const spot = () => [X + (R() * 2 - 1) * 8 * z, Y - (.2 + R() * 4.6) * z]; pores(c, 14 + 150 * d.holes, spot, z, cu, R, .06 + .5 * d.holes); for (const P of d.pieces) for (let j = 0; j < Math.min(9, P.n * 2); j++) put(c, P, j, ...spot(), z, .9, R() * 2); if (d.raw > .4) dot(c, X, Y - 2.4 * z, 5.4 * z, 1.6 * z, css(dark(cu, .1), .9)); }); drips(); line(c, z * .3, 'rgba(255,255,255,.7)', [X - 7.6 * z, Y - 1 * z], [X - 7.4 * z, Y - 3 * z]); } else { drips(); line(c, z * .4, 'rgba(255,255,255,.65)', [X - 7.6 * z, Y - .8 * z], [X - 7.4 * z, Y - 2.8 * z]); }
   ink(c, z, side); const g = c.createRadialGradient(X - 2 * z, y1 - z, 0, X, y1, b * z); g.addColorStop(0, '#eaa040'); g.addColorStop(.55, '#b9601a'); g.addColorStop(1, '#853a10'); fill(c, top, g); within(c, top, () => line(c, z * .45, 'rgba(255,246,214,.9)', [X - 5.6 * z, y1 - .3 * z], [X - 4.6 * z, y1 - 1.6 * z, X - 1.6 * z, y1 - 1.9 * z])); ink(c, z, top);
 }
-FORMS.flan = { draw: flan, foot: .9, open: 'knife', tall: () => 8, area: () => ({ hw: 6.6, y: 5.4, b: 1.9 }) };
+FORMS.flan = { floor: () => -.2, draw: flan, foot: .9, open: 'knife', tall: () => 8, area: () => ({ hw: 6.6, y: 5.4, b: 1.9 }) };
 D.steam = steam;
 })(window);

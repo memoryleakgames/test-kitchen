@@ -349,7 +349,8 @@ button:disabled, .red:disabled, .hold:disabled { background: #efeaf8; border-col
   #res .t .b { display: block; flex: 1; min-height: 0; margin-bottom: 14px; }
   #res:not(.open) .t .b { visibility: hidden; }
   #res.open .t.sel .b { min-height: 0; }
-  #was { position: absolute; z-index: 1; flex-direction: column; align-items: stretch; width: 178px; font-size: 16px; justify-self: start; align-self: start; grid-row: 5; padding: 8px; } #was canvas { width: 100%; height: 92px; } #was .did { border: 0; padding: 0; justify-content: center; } #was .got { align-items: center; text-align: center; }
+  #was { position: absolute; z-index: 1; flex-direction: column; align-items: stretch; width: 178px; margin-left: 14px; font-size: 16px; justify-self: start; align-self: start; grid-row: 5; padding: 8px; } #was canvas { width: 100%; height: 92px; } #was .did { border: 0; padding: 0; justify-content: center; } #was .got { align-items: center; text-align: center; }
+  #rlo ol { grid-template-columns: repeat(6, minmax(0, 1fr)); } #rlo canvas { width: 128px; height: 73px; }
   #res { position: relative; }
   #res { height: var(--vh); min-height: 640px; }
 }
@@ -443,7 +444,7 @@ button:disabled, .red:disabled, .hold:disabled { background: #efeaf8; border-col
   #say { align-self: center; padding: 7px 10px; }
   #why { font-size: 15px; line-height: 1.2; }
   h1, h2 { font-size: 20px; }
-  .t svg { width: 40px; height: 46px; margin: 0; }
+  .t svg { width: 33px; height: 38px; margin: 0; } #res { gap: 4px 6px; }
   #pg { grid-template-columns: 200px 1fr; padding: 10px; } #pg canvas, #pg .huh { height: 130px; grid-row: 1 / 5; }
   #fix p, #fix li { font-size: 15px; } #fix { gap: 6px; padding: 10px 14px; }
 }

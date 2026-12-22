@@ -130,7 +130,7 @@ function strayed(){const q=TK.recipes[RX.r],w=sofar(q.s.length),L=[];for(const k
 // The kitchen has four doors, and every food is behind the one where it is kept at home (`at` in foods.js). "Used lately" is a fifth, once there is something in it.
 const DOORS=TK.places.concat([['last','Used lately']]);
 $('doors').innerHTML=DOORS.map(d=>`<button id="d-${d[0]}" data-d="${d[0]}">${A.door(d[0],'aria-hidden="true"')}<span>${d[1]}</span><small></small></button>`).join('');
-$('ing').innerHTML=Object.keys(F).map(k=>`<div class="i" id="i-${k}"><button data-a="${k}">${A.icon(k,'aria-hidden="true"')}<span>${F[k].name.replace('hm','h&shy;m')}</span><em>${F[k].scoop}</em><small></small></button></div>`).join('')+'<div class="i" id="gap" aria-hidden="true"></div>';
+$('ing').innerHTML=Object.keys(F).map(k=>`<div class="i" id="i-${k}"><button data-a="${k}">${A.icon(k,'aria-hidden="true" preserveAspectRatio="xMidYMax"')}<span>${F[k].name.replace('hm','h&shy;m')}</span><em>${F[k].scoop}</em><small></small></button></div>`).join('')+'<div class="i" id="gap" aria-hidden="true"></div>';
 const behind=(d,k)=>d==='last'?lately.includes(k):F[k].at===d;
 function openDoor(d){door=d;$('shelf').dataset.door=d;for(const k in F){const b=$('i-'+k);b.hidden=!behind(d,k);b.style.order=d==='last'?lately.indexOf(k):''}for(const q of DOORS)$('d-'+q[0]).setAttribute('aria-pressed',q[0]===d);$('ing').scrollTo(0,0);board()}
 // carry the last shelf on to the wall where the food runs out
@@ -419,7 +419,7 @@ room(w,h,'mix',b.top+b.height*.93-z*4);if(hold){mixFor(dt);if(hand&&!mortar)spla
     let d=batter();if(ph==='bake'){at=Math.min(1,at+dt/(calm()?1.5:7));d=frames[Math.floor(at*(frames.length-1))]||look;if(beat%4===0)SND.sizzle(cold()?1:cl((d.hot-90)/110)*(d.form==='pool'?1:.7),cold())}
     if(hob){const z=N.hob(c,q,o,tick,d,ph==='bake'?at:0,calm());if(ph==='bake'&&d.smoke)D.smoke(c,q.left+q.width/2,q.top+q.height*.5,z,tick,9)}else{const X=q.left+q.width/2,sheet=P.o.pan==='sheet'||P.o.pan==='muffin',z=Math.min(q.width/(sheet?39:32),q.height/(sheet?19:20)),Y=q.top+q.height*.8-z*(sheet?3:1);
     c.save();c.beginPath();c.roundRect(q.left,q.top,q.width,q.height,18);c.clip();N.glow(c,q,o,tick,true);N.rack(c,q,Y+z*(sheet?3.4:1.6));
-    const e=d||{form:'pool',sheet,h:0},own=d&&D.FORMS[d.form]&&d.form!=='flan',e2=own?{...e,sheet:true}:e;D.panBack(c,e2,X,Y-(own&&!sheet?z*1.6:0),z);if(d)D.food(c,d.form==='flan'?{...d,form:'solid'}:d,X,Y+(d.sheet||own?0:.6*z)-(own?z*2:0),z,false,tick,false,true);D.pan(c,e2,X,Y-(own&&!sheet?z*1.6:0),z);if(ph==='bake'&&d.smoke)D.smoke(c,X,Y-z*6,z,tick,9);c.restore();N.glow(c,q,o,tick,false)}
+    const e=d||{form:'pool',sheet,h:0},own=d&&D.FORMS[d.form]&&d.form!=='flan',e2=own?{...e,sheet:true}:e;const bare=own&&d.form==='mortar';if(!bare)D.panBack(c,e2,X,Y-(own&&!sheet?z*1.6:0),z);if(d)D.food(c,d.form==='flan'?{...d,form:'solid'}:d,X,Y+(d.sheet||own?0:.6*z)-(bare?-.6*z:own?z*2:0),z,false,tick,false,true);if(!bare)D.pan(c,e2,X,Y-(own&&!sheet?z*1.6:0),z);if(ph==='bake'&&d.smoke)D.smoke(c,X,Y-z*6,z,tick,9);c.restore();N.glow(c,q,o,tick,false)}
     if(ph==='bake'){$('clock').textContent=`${Math.round(d.t)} of ${P.o.min} minutes`;const n=note(d);if(n&&$('pipt').textContent!==n)say(n);if(at>=1)bench()}
   }else if(ph!=='res'&&ph!=='deco'){const b=ph==='gather'?rect('tray'):{top:h*.72};room(w,h,'gather',b.top-(ph==='gather'?18:0));
   }else if(ph==='res'||ph==='deco'){

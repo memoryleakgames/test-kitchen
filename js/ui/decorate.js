@@ -31,7 +31,7 @@ window.DECORATE = K => {
   }
   function panel() {
     const d = deco(), T = Math.round(heat()), ice = T < 60; for (const b of document.querySelectorAll('#icing button, #tops [data-t]')) b.setAttribute('aria-pressed', b.dataset.t === tool); for (const b of $('flav').children) b.setAttribute('aria-pressed', b.dataset.c === icing);
-    $('dc').innerHTML = `<i class="th"><u style="height:${Math.max(6, Math.min(100, (T - 20) / 1.6))}%;background:${T > 115 ? '#e5383b' : T > 95 ? '#ff9a2e' : '#4aa8ee'}"></u></i><span><b>${T}°F, ${ice ? 'frozen' : T > 115 ? 'hot' : T > 95 ? 'warm' : 'cool'}</b><small>${ice || T < 76 || d.at >= TK.coolest ? T > 95 ? 'Cool as it gets' : 'Ready to frost' : 'Let it cool 30 min'}</small></span>`; $('dc').disabled = ice || T < 76 || d.at >= TK.coolest;
+    $('dc').innerHTML = `<i class="th"><u style="height:${Math.max(6, Math.min(100, (T - 20) / 1.6))}%;background:${T > 115 ? '#e5383b' : T > 95 ? '#ff9a2e' : '#4aa8ee'}"></u></i><span><b>${T}°F, ${ice ? 'frozen' : T > 115 ? 'hot' : T > 95 ? 'warm' : 'cool'}</b><small>${ice || T < 76 || d.at >= TK.coolest ? T > 95 ? 'Cool as it gets' : shelf === 'sweet' ? 'Ready to frost' : 'Ready to top' : 'Let it cool 30 min'}</small></span>`; $('dc').disabled = ice || T < 76 || d.at >= TK.coolest;
     $('dy').textContent = coat() ? (tool === 'frosting' ? 'Frost it for me' : 'Drizzle it for me') : 'Add some for me'; $('du').disabled = !hist.length; $('dw').disabled = !busy();
   }
   $('icing').onclick = $('tops').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tool = b.dataset.t; panel(); };
