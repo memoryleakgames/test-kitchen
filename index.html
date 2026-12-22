@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Test Kitchen</title>
+<meta name="claude:search" content="A playable early version of a baking experiment game drawn as glossy stickers with realistic slices, with a screen for each step: gather, mix, cook and taste. Settings, picture dares and a sticker album of your own dishes are in there too. You put any mix of forty ingredients, sensible or terrible, into a stand mixer, mix slow or fast, pick a pan, a heat or the freezer, and a time, then cut open the result. A food science engine works out heat, rising, setting, browning and freezing. Three tasters react, and the scientist remakes the dish to find what mattered most.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Put anything in the bowl, bake it, then cut it open and find out what happened. An early test version.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffb3d1">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Test Kitchen">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png"><link rel="icon" href="icons/icon-192.png"><link rel="stylesheet" href="css/game.css"></head>
+<body data-ph="gather"><canvas id="cv" role="img" aria-label="The kitchen"></canvas><main>
+<div id="work">
+<header id="head"><nav id="steps" aria-label="Steps"></nav><button id="mb" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.2 1h3.6l.6 3 1.9.8L18.900 3l2.600 2.600-1.800 2.600.8 1.900 3 .6v3.600l-3 .6-.8 1.900 1.800 2.600-2.600 2.600-2.600-1.800-1.900.8-.6 3h-3.600l-.6-3-1.900-.8-2.600 1.800L2.500 19.400l1.800-2.600-.8-1.900-3-.6v-3.600l3-.6.8-1.900L2.500 5.600 5.100 3l2.600 1.800 1.900-.8zM12 8.200a4.300 4.300 0 1 0 0 8.600 4.300 4.300 0 0 0 0-8.600z"/></svg><span>Settings</span></button><div id="rx" hidden></div><div id="pip"><p id="pipt" aria-live="polite"></p><button id="pb" hidden>Put it back</button></div></header>
+<div id="shelf" role="group" aria-label="The ingredients"><div id="shead"><h2>Ingredients</h2><button id="sx" class="red" aria-label="Close the ingredients">Close</button></div><div id="doors" role="group" aria-label="Where to look"></div><div id="ing"></div></div>
+<div id="tray" role="group" aria-label="On the counter"></div>
+<div id="mid"></div><div id="barbox"><div id="bar" role="img" hidden></div></div>
+<div id="hold"><button id="ms" class="hold">Hold: slow</button><button id="mf" class="hold">Hold: fast</button></div>
+<div id="range"><div id="set"><button id="pa"></button><button id="he"></button><button id="ti"></button></div><h2 id="clock"></h2><div id="win"></div></div>
+<div id="acts"><button id="rb" class="g">Recipes</button><button id="db" class="g">Dares</button><button id="bo" class="g">Album</button><button id="pan" class="m c">Pantry</button><button id="bb" class="m">Bowl</button><button id="tomix" class="g red">Mix it</button><button id="tocook" class="m red">Cook it</button><button id="go" class="c red">Bake it</button><button id="sk" class="b">Skip to the end</button></div>
+</div>
+<div id="inb" class="pop" role="dialog" aria-label="In the bowl" hidden><h2>In the bowl</h2><p id="inw"></p><div id="in"></div><div class="row"><button id="un">Unmix it</button><button id="em">Empty it</button></div><button id="ix" class="red">Back to mixing</button></div>
+
+<section id="res" hidden><div id="back2"></div><div class="card" id="say"><h1 id="ti2" tabindex="-1"></h1><p id="why"></p><button id="np" hidden>New sticker! See it</button><p id="rv" hidden></p></div><div id="tas"></div><div id="was" hidden></div><div id="dish"></div><div id="nx0"><button id="cut" class="red">Cut it open</button>
+<div class="row" id="nx"><button id="ed" class="red">Make it edible</button><button id="ch">Change one thing</button><button id="ne">Start over</button></div></div><div id="fix" class="pop" role="dialog" aria-label="A fix" hidden></div><div id="nb" class="pop" role="dialog" aria-label="The scientist's notebook" hidden><h2>Dr. Petra's notebook</h2><div id="nbx"></div><button id="nbc" class="red">Close the notebook</button></div></section>
+
+<section id="rl" class="page" hidden><div class="hd"><h2>Pick a recipe</h2></div><p>Follow it exactly, or wander off whenever you like.</p><ol></ol><div class="row"><button id="su">Surprise me: fill the bowl with who knows what</button><button id="rc">Never mind</button></div></section>
+
+<section id="rk" class="page" hidden><div class="hd"><h2>Recipe card</h2></div><div id="rkc"></div><div class="row"><button id="rkb">All recipes</button><button id="rkg" class="red">Cook this</button></div></section>
+
+<section id="bk" class="page" hidden><div class="hd"><h2 id="bh"></h2></div><p>Every dish you make becomes a sticker. The blank ones come with a one-word hint.</p><div id="al"></div><h2>Kept dishes</h2><p id="sn"></p><div id="sf"></div><button id="bc" class="red">Close the album</button><div id="pg" class="pop" role="dialog" aria-label="A sticker" hidden></div></section>
+
+<section id="da" class="page" hidden><div class="hd"><h2>Pick a dare</h2></div><p>Something odd to aim for. No clock, no points. You can win one by accident, too.</p><ol id="dal"></ol><div class="row"><button id="dan">Drop the dare</button><button id="dac">Never mind</button></div></section>
+
+<section id="opt" class="pop" role="dialog" aria-modal="true" aria-label="Settings" hidden><div class="hd"><h2>Settings</h2><button id="opc" class="red">Done</button></div><p>Sound, text size and motion are shared by every MemoryLeak game.</p><div id="opl"></div><button id="tp" aria-pressed="false"></button><button id="fu">Full screen</button><p>This is a pretend kitchen. Ask a grown-up before using a real oven, and never eat raw flour, eggs or batter.</p><p>This is an early draft.</p></section>
+</main>
+<script src="js/engine/core.js"></script>
+<script src="js/content/foods.js"></script>
+<script src="js/content/words.js"></script>
+<script src="js/content/nuance.js"></script>
+<script src="js/content/book.js"></script>
+<script src="js/rules/baking.js"></script>
+<script src="js/engine/judge.js"></script>
+<script src="js/engine/describe.js"></script>
+<script src="js/rules/results.js"></script>
+<script src="js/rules/freezer.js"></script>
+<script src="js/engine/coach.js"></script>
+<script src="js/content/recipes.js"></script>
+<script src="js/engine/saves.js"></script>
+<script src="js/ui/input.js"></script>
+<script src="js/ui/save.js"></script>
+<script src="js/ui/sound.js"></script>
+<script src="js/ui/draw.js"></script>
+<script src="js/ui/art.js"></script>
+<script src="js/ui/mixer.js"></script>
+<script src="js/ui/scenes.js"></script>
+<script src="js/ui/kitchen.js"></script>
+</body></html>

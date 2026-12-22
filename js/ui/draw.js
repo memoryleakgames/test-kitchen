@@ -1,0 +1,297 @@
+/* Draws food from its description (js/engine/describe.js) and nothing else.
+ * Style (Dec 21, 2026): a sticker outside, true to life inside. White die-cut edge, thick plum outline, glossy color,
+ * and a cut face where every pore, streak and raw patch comes from the engine. Faces go on plates and machines, never on food.
+ * The camera sits a little high, so you see the top of things as well as the front.
+ * Units are centimeters, scaled by z to the canvas.
+ */
+(function (root) {
+"use strict";
+const TK = root.TK, cl = TK.cl, mix = TK.mixColor, TAU = 6.2832, INK = '#4a2358';
+const css = (c, a = 1) => `rgba(${c.map(v => Math.round(Math.max(0, Math.min(255, v)))).join()},${a})`;
+const rng = s => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+const VZ = 1.6; // drawn a bit taller than life so rises and falls read clearly
+// stickers like their colors a little louder than life
+const pop = c => { const m = (c[0] + c[1] + c[2]) / 3; return c.map(v => m + (v - m) * 1.22); };
+const dark = (c, k) => mix(c, [74, 26, 28], k), pale = (c, k) => mix(c, [255, 252, 238], k);
+const outline = z => Math.max(1.6, z * .24), halo = z => Math.max(3, z * 1.05);
+
+// height of the food at u (left to right, -1 to 1) and v (0 at the cut, 1 at the back)
+function edge(d, u, flat, v = 0) {
+  const H = d.h * d.lift, e = Math.max(0, 1 - u * u - v * v), wob = Math.sin(u * 7 + d.seed) * .018 * H * (1 - flat);
+  if (flat) return Math.max(.35, d.h * (1 - .75 * d.boiledOff));
+  if (d.sheet) return Math.max(.12, H * Math.pow(e, .32) + wob * e);
+  return Math.max(.2, d.h * (1 + (d.lift - 1) * .55) + ((H - d.h) * .75 * (1 - u * u) - d.fall * H * .62 * Math.exp(-Math.pow(u * 1.55, 2))) * (1 - v * v * .8) + wob);
+}
+const PAN = 5.2; // how tall a pan is. Low enough that you look down into it and see the batter
+const FIT = (h, on) => on ? .13 * Math.min(PAN, Math.max(0, h)) : 0; // a pan is wider at the top
+const DEEP = 3.7, TILT = .36; // how far back a slab goes, and how squashed a cookie looks, from a slightly high camera
+// a white die-cut edge and a soft flat shadow behind any set of shapes
+function backing(c, z, paths, k = 1) {
+  c.save(); c.lineJoin = c.lineCap = 'round'; c.lineWidth = halo(z) * 2 * k;
+  c.save(); c.translate(0, z * .32); c.strokeStyle = c.fillStyle = 'rgba(74,35,88,.22)'; paths.forEach(p => { c.stroke(p); c.fill(p); }); c.restore();
+  c.strokeStyle = c.fillStyle = '#fff'; paths.forEach(p => { c.stroke(p); c.fill(p); }); c.restore();
+}
+function ink(c, z, path, k = 1) { c.strokeStyle = INK; c.lineJoin = c.lineCap = 'round'; c.lineWidth = outline(z) * k; path ? c.stroke(path) : c.stroke(); }
+function shine(c, z, x, y, w, a = 0) { // two glossy dashes
+  c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.roundRect(0, -z * .16, w, z * .32, z * .16); c.roundRect(w + z * .3, -z * .16, z * .5, z * .32, z * .16); c.fill(); c.restore();
+}
+
+// ---- bits you can still recognize
+const BEAR = [[238, 62, 128], [72, 200, 98], [255, 190, 26], [77, 163, 240]];
+const ROD = [[255, 95, 162], [255, 210, 63], [79, 195, 247], [111, 211, 106], [255, 138, 58], [165, 124, 240]];
+const PIECE = {
+  fish(c, q, P, col) { // silver until it has been in the heat too long, then as dark as everything else
+    const k = P ? Math.max(0, Math.min(1, (P.brown - 1.4) / 3)) : 0, h = (a, b) => k ? css(mix(a, b, k)) : css(a), g = c.createLinearGradient(0, -q * .55, 0, q * .55); g.addColorStop(0, h([85, 113, 140], [26, 20, 22])); g.addColorStop(.5, h([169, 191, 208], [48, 38, 38])); g.addColorStop(1, h([239, 246, 249], [82, 68, 64])); c.fillStyle = g;
+    c.beginPath(); c.moveTo(-q * 1.7, 0); c.quadraticCurveTo(-q * .6, -q * .85, q, -q * .14); c.lineTo(q * 1.8, -q * .6); c.lineTo(q * 1.55, 0); c.lineTo(q * 1.8, q * .6); c.lineTo(q, q * .14); c.quadraticCurveTo(-q * .6, q * .85, -q * 1.7, 0); c.closePath(); c.fill(); c.stroke();
+    c.save(); c.lineWidth *= .5; c.globalAlpha = .55; for (const k of [-.55, -.15, .25]) { c.beginPath(); c.arc(k * q - q * .3, 0, q * .32, -.9, .9); c.stroke(); } c.restore();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(-q * 1.08, -q * .1, q * .22, 0, TAU); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(-q * 1.08, -q * .1, q * .11, 0, TAU); c.fill();
+  },
+  stick(c, q, P, col) { // a fat, bumpy cheese puff
+    const g = c.createLinearGradient(0, -q * .8, 0, q * .7); g.addColorStop(0, css(pale(col, .35))); g.addColorStop(.5, css(col)); g.addColorStop(1, css(dark(col, .22))); c.fillStyle = g;
+    c.beginPath(); c.moveTo(-q * 1.3, q * .1); c.bezierCurveTo(-q * 1.5, -q * .5, -q * .95, -q * .85, -q * .6, -q * .62); c.bezierCurveTo(-q * .3, -q * 1, q * .3, -q * .95, q * .5, -q * .6); c.bezierCurveTo(q * .9, -q * .8, q * 1.5, -q * .35, q * 1.3, q * .15); c.bezierCurveTo(q * 1.4, q * .6, q * .8, q * .8, q * .5, q * .5); c.bezierCurveTo(q * .2, q * .7, -q * .3, q * .7, -q * .5, q * .5); c.bezierCurveTo(-q * .9, q * .8, -q * 1.4, q * .6, -q * 1.3, q * .1); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = css(pale(col, .6), .9); for (const [x, y] of [[-.85, -.2], [-.4, -.42], [.15, -.55], [.6, -.25], [.95, -.05], [.1, .05]]) { c.beginPath(); c.arc(x * q, y * q, q * .09, 0, TAU); c.fill(); }
+    c.strokeStyle = css(dark(col, .4), .7); c.lineWidth *= .7; c.beginPath(); c.moveTo(-q * .6, -q * .6); c.quadraticCurveTo(-q * .4, -q * .2, -q * .55, q * .05); c.moveTo(q * .5, -q * .58); c.quadraticCurveTo(q * .38, -q * .2, q * .55, q * .05); c.stroke();
+  },
+  pillow(c, q, P, col) { // marshmallow: a soft drum with a toasted top once it has been hot
+    c.scale(1 + P.melt * .55, 1 - P.melt * .4); const soft = pale(col, .55), g = c.createLinearGradient(0, -q * .8, 0, q * .8); g.addColorStop(0, css(col)); g.addColorStop(.35, css(soft)); g.addColorStop(1, css(mix(soft, [214, 196, 232], .35))); c.fillStyle = g; c.beginPath(); c.roundRect(-q, -q * .8, q * 2, q * 1.65, q * .5); c.fill(); c.stroke();
+    c.fillStyle = css(pale(col, .25)); c.beginPath(); c.ellipse(0, -q * .5, q * .78, q * .22, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.roundRect(-q * .76, -q * .12, q * .2, q * .6, q * .1); c.fill();
+  },
+  bear(c, q, P, col) {
+    c.scale(1 + P.melt * .4, 1 - P.melt * .25); c.fillStyle = css(col); c.beginPath();
+    c.arc(-q * .42, -q * .98, q * .26, 0, TAU); c.moveTo(q * .68, -q * .98); c.arc(q * .42, -q * .98, q * .26, 0, TAU); c.moveTo(q * .52, -q * .55); c.arc(0, -q * .55, q * .52, 0, TAU); c.moveTo(q * .62, q * .4); c.ellipse(0, q * .4, q * .62, q * .72, 0, 0, TAU);
+    c.stroke(); c.fill(); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(-q * .2, -q * .72, q * .16, q * .1, -.5, 0, TAU); c.ellipse(-q * .24, q * .12, q * .12, q * .24, .2, 0, TAU); c.fill();
+  },
+  flake(c, q, P, col) { // a rolled oat, with its crease
+    c.fillStyle = css(col); c.beginPath(); c.ellipse(0, 0, q * .85, q * .55, 0, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = css(dark(col, .35), .8); c.lineWidth *= .7; c.beginPath(); c.moveTo(-q * .55, 0); c.lineTo(q * .55, 0); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(-q * .2, -q * .26, q * .3, q * .1, 0, 0, TAU); c.fill();
+  },
+  berry(c, q, P, col) { // it bursts in the heat and stains whatever is around it
+    const k = Math.max(0, Math.min(1, ((P.heat || 70) - 150) / 60)); if (k) { const g = c.createRadialGradient(0, 0, q * .4, 0, 0, q * 2.1); g.addColorStop(0, css([112, 60, 160], .75 * k)); g.addColorStop(1, css([140, 80, 180], 0)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, q * 2.1, 0, TAU); c.fill(); }
+    c.scale(1 + k * .2, 1 - k * .18); c.fillStyle = css(k ? mix(col, [92, 44, 130], k * .6) : col); c.beginPath(); c.arc(0, 0, q * .8, 0, TAU); c.fill(); c.stroke(); c.fillStyle = css(dark(col, .45)); c.beginPath(); for (let i = 0; i < 10; i++) { const r = q * (i % 2 ? .14 : .34), a = i / 10 * TAU; c.lineTo(q * .12 + Math.cos(a) * r, -q * .1 + Math.sin(a) * r); } c.closePath(); c.fill(); c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(-q * .4, -q * .36, q * .16, q * .1, -.6, 0, TAU); c.fill();
+  },
+  tree(c, q, P, col) { // a floret
+    c.fillStyle = css(mix(col, [214, 236, 150], .65)); c.beginPath(); c.moveTo(-q * .22, -q * .1); c.lineTo(-q * .3, q * .95); c.quadraticCurveTo(0, q * 1.12, q * .3, q * .95); c.lineTo(q * .22, -q * .1); c.closePath(); c.fill(); c.stroke();
+    const L = [[-.62, -.1, .42], [.62, -.1, .42], [0, -.62, .5], [0, -.08, .44]]; for (const [x, y, r] of L) { c.fillStyle = css(col); c.beginPath(); c.arc(x * q, y * q, r * q, 0, TAU); c.fill(); c.stroke(); } c.fillStyle = css(pale(col, .4), .9); for (const [x, y] of [[-.7, -.24], [-.1, -.78], [.16, -.56], [.55, -.26], [-.06, -.2], [.76, .02]]) { c.beginPath(); c.arc(x * q, y * q, q * .09, 0, TAU); c.fill(); }
+  },
+  bits(c, q, P, col, j) { // sprinkles: three little rods, each its own color
+    const w = c.lineWidth * .6; for (let i = 0; i < 3; i++) { const a = i * 2.1 + j, x = Math.cos(a) * q * .75, y = Math.sin(a) * q * .55; c.save(); c.translate(x, y); c.rotate(a * 1.7); c.lineWidth = w; c.fillStyle = css(P.brown > 2 ? TK.toast(ROD[(i + j) % 6], P.brown * .7) : ROD[(i + j) % 6]); c.beginPath(); c.roundRect(-q * .42, -q * .14, q * .84, q * .28, q * .14); c.fill(); c.stroke(); c.restore(); }
+  },
+  crisp(c, q, P, col) { // a potato chip, seen flat
+    c.fillStyle = css(col); c.beginPath(); c.moveTo(-q * 1.1, 0); c.bezierCurveTo(-q, -q * .8, q * .2, -q * .9, q * .85, -q * .45); c.bezierCurveTo(q * 1.35, 0, q * .7, q * .75, 0, q * .62); c.bezierCurveTo(-q * .6, q * .72, -q * 1.1, q * .5, -q * 1.1, 0); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = css(dark(col, .3), .8); c.lineWidth *= .8; c.beginPath(); c.moveTo(-q * .65, q * .05); c.quadraticCurveTo(0, -q * .5, q * .7, -q * .1); c.moveTo(-q * .4, q * .32); c.quadraticCurveTo(q * .1, q * .05, q * .55, q * .24); c.stroke();
+  },
+  drop(c, q, P, col) {
+    c.scale(1 + P.melt * .35, 1 - P.melt * .2); c.fillStyle = css(col); c.beginPath(); c.moveTo(-q * .85, q * .4); c.bezierCurveTo(-q * .7, -q * .2, -q * .2, -q * .3, q * .05, -q * 1); c.bezierCurveTo(q * .25, -q * .35, q * .8, -q * .2, q * .85, q * .4); c.quadraticCurveTo(0, q * .85, -q * .85, q * .4); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,235,215,.55)'; c.beginPath(); c.ellipse(-q * .3, 0, q * .12, q * .24, .5, 0, TAU); c.fill();
+  }
+};
+function piece(c, P, j, x, y, q, a, z) {
+  const col = P.shape === 'bear' ? TK.toast(BEAR[j % 4], P.brown * .8) : pop(P.color);
+  c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = INK; c.lineJoin = 'round'; c.lineWidth = Math.max(1, Math.min(outline(z) * .6, q * .24)); PIECE[P.shape](c, q, P, col, j); c.restore();
+}
+
+// ---- the inside of a slice
+function pore(c, x, y, a, base, k, R, fine) {
+  const an = R() * .8 - .4; c.fillStyle = css(mix(base, [105, 50, 15], k)); c.beginPath(); c.ellipse(x, y, a * 1.25, a * .85, an, 0, TAU); c.fill(); if (!fine) return;
+  c.fillStyle = css(dark(base, k), .5); c.beginPath(); c.ellipse(x, y - a * .22, a * .95, a * .5, an, 0, TAU); c.fill();
+  c.strokeStyle = css(pale(base, .75), .9); c.lineWidth = Math.max(.8, a * .24); c.beginPath(); c.ellipse(x, y, a * 1.25, a * .85, an, .4, 2.7); c.stroke();
+}
+function inside(c, d, x0, Y, hw, z, T, F, R, small) {
+  const base = pop(d.inside), tall = T(0) * z, g = c.createLinearGradient(0, Y - tall * 1.15, 0, Y); g.addColorStop(0, css(pale(base, .22))); g.addColorStop(1, css(dark(base, .07))); c.fillStyle = g; c.fill(F);
+  const spot = (lo, hi) => { const u = R() * 1.94 - .97, v = lo + R() * (hi - lo); return [x0 + u * hw * z, Y - v * T(u) * z]; };
+  const area = Math.min(260, 2 * hw * T(.4)), tight = d.bubbles < .13 && !d.tunnels, wild = d.bubbles, few = small ? .3 : 1;
+  for (let i = area * (tight ? 3 : 7.5) * few; i > 0; i--) { const [x, y] = spot(0, 1); pore(c, x, y, (.035 + R() * .07) * z, base, .16 + R() * .16, R, false); }
+  for (let i = area * (tight ? .12 : 1.25) * few; i > 0; i--) { const [x, y] = spot(.04, .92); pore(c, x, y, (.09 + R() * R() * (.16 + .42 * wild)) * z, base, .26 + R() * .16, R, !small); }
+  if (wild > .45) for (let i = area * .13 * (wild - .3) / .5; i > 0; i--) { const [x, y] = spot(.25, .85); pore(c, x, y, (.3 + R() * .5) * z, base, .42, R, true); }
+  if (d.tunnels) for (let i = 0; i < 13; i++) { // overmixed: long holes that all point up
+    const u = -.86 + i / 12 * 1.72 + R() * .06, q = T(u) * z, x = x0 + u * hw * z, y = Y - q * (.35 + R() * .3), h = q * (.12 + R() * .16), a = (R() - .5) * .35;
+    c.fillStyle = css(mix(base, [105, 50, 15], .5)); c.beginPath(); c.ellipse(x, y, z * .2, h, a, 0, TAU); c.fill(); c.strokeStyle = css(pale(base, .75)); c.lineWidth = z * .08; c.beginPath(); c.ellipse(x, y, z * .2, h, a, -1.2, 1.5); c.stroke(); }
+  if (d.lumps) for (let i = 0; i < d.lumps * 20; i++) { // dry flour that never met the milk
+    const [x, y] = spot(.12, .85), w = z * (.3 + R() * .5); c.fillStyle = '#fffdf4'; c.strokeStyle = css(mix(base, [130, 95, 60], .55)); c.lineWidth = Math.max(1, z * .09); c.beginPath(); c.ellipse(x, y, w, w * .75, R() * 3, 0, TAU); c.fill(); c.stroke(); c.fillStyle = css(mix(base, [170, 140, 100], .4), .7); for (let j = 0; j < 3; j++) { c.beginPath(); c.arc(x + (R() - .5) * w, y + (R() - .5) * w * .7, z * .05, 0, TAU); c.fill(); } }
+}
+function rawPatch(c, d, x0, Y, hw, z, T, R) {
+  let all = 0, at = 0, sum = 0; d.slices.forEach(s => { const w = (1 - s.set) * s.d; all += w; at += w * (sum + s.d / 2); sum += s.d; }); at = all ? at / all / sum : .5; all /= sum; if (all <= .02) return;
+  const q = Math.sqrt(all), cy = Y - T(0) * z * (1 - at) * .9, rx = hw * z * .94 * q, ry = T(0) * z * .56 * q, col = pop(d.wetColor), p = new Path2D, n = 18, k = [];
+  for (let i = 0; i < n; i++) k.push(1 + .05 * Math.sin(i * 2.1 + d.seed) + R() * .06); for (let i = 0; i <= n; i++) { const a = i / n * TAU, b = (i + 1) / n * TAU, r = k[i % n], s = k[(i + 1) % n], P = [x0 + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r], Q = [x0 + Math.cos(b) * rx * s, cy + Math.sin(b) * ry * s]; i ? p.quadraticCurveTo(...P, (P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2) : p.moveTo((P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2); }
+  const g = c.createLinearGradient(0, cy - ry, 0, cy + ry); g.addColorStop(0, css(pale(col, .3))); g.addColorStop(1, css(dark(col, .06))); c.fillStyle = g; c.fill(p); c.strokeStyle = css(dark(col, .35)); c.lineWidth = Math.max(1.2, z * .17); c.stroke(p);
+  if (rx > z) { c.strokeStyle = 'rgba(255,255,255,.88)'; c.lineCap = 'round'; c.lineWidth = Math.min(z * .32, ry * .2); c.beginPath(); c.ellipse(x0 - rx * .1, cy, rx * .7, ry * .62, 0, 3.5, 4.45); c.stroke(); c.beginPath(); c.ellipse(x0 - rx * .1, cy, rx * .7, ry * .62, 0, 4.65, 4.78); c.stroke(); }
+}
+function crust(c, d, x0, Y, hw, z, T, path, R) { // color comes from top and bottom on their own, thickness from how long it browned
+  const g = f => { const q = c.createLinearGradient(0, Y - T(0) * z, 0, Y); q.addColorStop(0, css(f(pop(d.top)))); q.addColorStop(.6, css(f(pop(d.top)))); q.addColorStop(1, css(f(pop(d.bottom)))); return q; }, w = (.42 + d.crust * 3.2) * z * (d.sheet ? .55 : 1); c.lineJoin = 'round';
+  for (const [k, f, a] of [[2.3, v => mix(v, pop(d.inside), .5), .6], [1.45, v => pale(v, .1), 1], [.6, v => dark(v, .22), 1]]) { c.globalAlpha = a; c.strokeStyle = g(f); c.lineWidth = w * k; c.stroke(path); } c.globalAlpha = 1;
+  if (z > 7) for (let i = 0; i < hw * 14; i++) { const u = R() * 1.96 - .98, y = Y - T(u) * z + R() * w * .6; c.fillStyle = R() < .5 ? css(dark(pop(d.top), .4), .5) : css(pale(pop(d.top), .5), .6); c.beginPath(); c.ellipse(x0 + u * hw * z, y, z * (.04 + R() * .09), z * (.03 + R() * .05), 0, 0, TAU); c.fill(); }
+}
+function outside(c, d, x0, Y, hw, z, T, path, R) { // the browned side of an uncut slab
+  const top = pop(d.top), g = c.createLinearGradient(0, Y - T(0) * z, 0, Y); g.addColorStop(0, css(pale(top, .16))); g.addColorStop(.5, css(top)); g.addColorStop(1, css(pop(d.bottom))); c.fillStyle = g; c.fill(path);
+  if (z > 7) for (let i = 0; i < hw * T(0) * 1.6; i++) { const u = R() * 1.9 - .95, y = Y - R() * T(u) * z; c.fillStyle = R() < .5 ? css(dark(top, .35), .3) : css(pale(top, .6), .5); c.beginPath(); c.ellipse(x0 + u * hw * z, y, z * (.05 + R() * .12), z * (.04 + R() * .07), 0, 0, TAU); c.fill(); }
+  if (d.cracks && !d.sheet) { c.strokeStyle = css(dark(top, .5), .6); c.lineWidth = Math.max(1, z * .1); c.lineCap = c.lineJoin = 'round'; for (let i = 0; i < 4; i++) { const u = -.7 + i * .45 + R() * .15; let x = x0 + u * hw * z, y = Y - T(u) * z; c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 4; j++) c.lineTo(x += (R() - .5) * z * 1.4, y += T(0) * z * .13); c.stroke(); } }
+  if (hw * z > 26) shine(c, z * (d.sheet ? .7 : 1), x0 - hw * z * .72, Y - T(-.62) * z * .84, hw * z * .3, -.07);
+}
+function frost(c, d, x0, Y, hw, z, T, path, R) {
+  c.fillStyle = `rgba(206,236,255,${.5 * d.frost})`; c.fill(path); c.lineCap = 'round'; c.lineWidth = Math.max(1, z * .13);
+  for (let i = 0; i < (d.sheet ? 5 : 17); i++) { const u = R() * 1.8 - .9, x = x0 + u * hw * z, y = Y - (.1 + R() * .8) * T(u) * z, q = z * (.25 + R() * .35); c.strokeStyle = `rgba(255,255,255,${.95 * d.frost})`; for (let j = 0; j < 3; j++) { const a = j * 1.047; c.beginPath(); c.moveTo(x - Math.cos(a) * q, y - Math.sin(a) * q); c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); c.stroke(); } }
+}
+
+// ---- goo that slumps on the plate instead of sitting in the pan
+const GOO = [[-270, 40], [-250, -30], [-190, -50], [-160, -130], [-90, -150], [-40, -110], [10, -190], [90, -190], [120, -110], [190, -120], [230, -50], [280, -10], [262, 52], [200, 66], [160, 62], [150, 112], [118, 122], [98, 72], [0, 82], [-90, 70], [-150, 86], [-210, 68]];
+const SPOTS = [[-205, 20], [-120, -84], [20, -140], [165, -60], [222, 24], [60, -112], [-66, 44], [112, 34], [-150, -10], [70, -30], [-18, -78], [-60, -20], [150, 10], [0, 30]];
+const isGoo = d => d.form === 'pool' && !!d.blobs;
+function goo(c, d, X, Y, z) {
+  const s = z / 27, p = new Path2D, n = GOO.length, at = i => [X + GOO[i % n][0] * s, Y + (GOO[i % n][1] - 40) * s], top = pop(d.top);
+  for (let i = 0; i <= n; i++) { const a = at(i), b = at(i + 1), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; i ? p.quadraticCurveTo(...a, ...m) : p.moveTo(...m); }
+  backing(c, z, [p], .4); const g = c.createLinearGradient(0, Y - 220 * s, 0, Y + 60 * s); g.addColorStop(0, css(pale(top, .32))); g.addColorStop(1, css(dark(top, .08))); c.fillStyle = g; c.fill(p); c.save(); c.clip(p);
+  const R = rng(d.seed + 3); c.fillStyle = 'rgba(255,255,255,.28)'; for (let i = 0; i < 26; i++) { c.beginPath(); c.arc(X + (R() * 2 - 1) * 250 * s, Y + (R() * 260 - 200) * s, (3 + R() * 9) * s, 0, TAU); c.fill(); }
+  let j = 0; for (const P of d.pieces) for (let i = 0; i < Math.min(14, P.n * 3) && j < SPOTS.length; i++, j++) piece(c, P, j, X + SPOTS[j][0] * s, Y + (SPOTS[j][1] - 40) * s, z * (P.shape === 'fish' ? 1 : .62), (R() - .5) * .9, z);
+  c.restore(); ink(c, z, p); shine(c, z, X - 130 * s, Y - 158 * s, z * 1.1, -.35); shine(c, z, X + 14 * s, Y - 196 * s, z * 1.2, -.3);
+}
+
+// ---- the top of the food, seen from a little above
+const HEAPS = { powder: heap, swirl, butter };
+// points along the back edge. A slab has squarish back corners, half a cookie is round
+function behind(d, x0, Y, hw, z, flat, on) {
+  const L = [], n = d.sheet ? 2 : on ? 16 : 9, deep = d.sheet ? hw * .52 : on ? 3.1 : DEEP;
+  for (let i = 0; i <= 72; i++) { const u = Math.sin((i / 36 - 1) * TAU / 4), v = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), n)), 1 / n); const h = VZ * edge(d, u, flat, v); L.push([x0 + u * (hw + FIT(h, on)) * z * (1 - (d.sheet ? 0 : .075) * v), Y - (h + deep * v) * z]); }
+  return L;
+}
+function topSide(c, d, x0, Y, hw, z, T, R, flat, on) {
+  const L = behind(d, x0, Y, hw, z, flat, on), p = new Path2D, N = 40, deep = (d.sheet ? hw * .52 : on ? 3.1 : DEEP) * z, y0 = Y - T(0) * z; p.moveTo(...L[0]); L.forEach(q => p.lineTo(...q)); for (let i = N; i >= 0; i--) { const u = 2 * i / N - 1; p.lineTo(x0 + u * (hw + FIT(T(u), on)) * z, Y - T(u) * z); } p.closePath();
+  return [p, () => {
+    const top = pop(d.top), hi = Math.min(...L.map(q => q[1])), g = c.createLinearGradient(0, hi, 0, y0 + deep * .3); g.addColorStop(0, css(dark(top, flat ? .06 : .16))); g.addColorStop(.25, css(pale(top, flat ? .16 : .1))); g.addColorStop(.75, css(pale(top, flat ? .34 : .26))); g.addColorStop(1, css(top)); c.fillStyle = g; c.fill(p); c.save(); c.clip(p);
+    const at = (u, v) => [x0 + u * hw * z * (1 - .075 * v), Y - VZ * edge(d, u, flat, v) * z - deep * v];
+    if (!flat) {
+      for (const s of [-1, 1]) { const q = c.createLinearGradient(x0 + s * hw * z, 0, x0 + s * hw * z * .74, 0); q.addColorStop(0, css(dark(top, .4), .75)); q.addColorStop(1, css(top, 0)); c.fillStyle = q; c.fill(p); } // edges brown first
+      if (d.fall > .06) { const [x, y] = at(0, .45), q = c.createRadialGradient(0, 0, 0, 0, 0, hw * z * .62); q.addColorStop(0, css(dark(top, .45), Math.min(.8, d.fall * 2.4))); q.addColorStop(1, css(dark(top, .45), 0)); c.save(); c.translate(x, y); c.scale(1, .24); c.fillStyle = q; c.fillRect(-hw * z, -hw * z, 2 * hw * z, 2 * hw * z); c.restore(); } // the sunken middle
+      if (z > 6) for (let i = 0; i < hw * 11; i++) { const [x, y] = at(R() * 1.9 - .95, R() * .95); c.fillStyle = R() < .55 ? css(dark(top, .4), .35) : css(pale(top, .7), .55); c.beginPath(); c.ellipse(x, y, z * (.06 + R() * .16), z * (.03 + R() * .07), 0, 0, TAU); c.fill(); }
+      if (d.cracks) for (let i = 0; i < 3; i++) { let u = -.55 + i * .42 + R() * .2, v = .12 + R() * .15; for (const [col, lw, dy] of [[css(dark(top, .55), .85), .3, 0], [css(pale(pop(d.inside), .1), .55), .11, .1]]) { const S = rng(d.seed + i * 7 + 5); let a = u, b = v; c.strokeStyle = col; c.lineWidth = z * lw; c.lineCap = c.lineJoin = 'round'; c.beginPath(); for (let j = 0; j < 6; j++) { const [x, y] = at(a, b); j ? c.lineTo(x, y + dy * z) : c.moveTo(x, y + dy * z); a += (S() - .5) * .13; b += .12; } c.stroke(); } }
+    } else if (d.simmer) { c.strokeStyle = `rgba(255,255,255,${.85 * d.simmer})`; c.lineWidth = z * .1; for (let i = 0; i < 14; i++) { const [x, y] = at(R() * 1.8 - .9, .1 + R() * .8), r = z * (.2 + R() * .4); c.beginPath(); c.ellipse(x, y, r, r * .5, 0, 0, TAU); c.stroke(); } }
+    for (const P of d.pieces) { const n = Math.min(d.sheet ? 4 : 9, Math.ceil(P.n * (P.shape === 'fish' ? .8 : 1.4))); for (let j = 0; j < n; j++) { const [x, y] = at(((j + .5) / n * 2 - 1) * .8 + (R() - .5) * .1, .2 + R() * .6); c.save(); c.translate(x, y); c.scale(1, .62); c.translate(-x, -y); piece(c, P, j + 1, x, y, z * (P.shape === 'fish' ? 1.05 : d.sheet ? .5 : .62), (R() - .5) * 1.2, z); c.restore(); } }
+    if (d.frost) { c.fillStyle = `rgba(214,240,255,${.55 * d.frost})`; c.fill(p); stars(c, z, d.sheet ? 4 : 11, d.frost, () => at(R() * 1.8 - .9, .1 + R() * .8), R, .5); }
+    c.strokeStyle = `rgba(255,255,255,${flat ? .8 : .5})`; c.lineCap = 'round'; c.lineWidth = z * (flat ? .32 : .26); for (const [a, b] of [[-.78, -.38], [-.3, -.24]]) { c.beginPath(); for (let i = 0; i <= 8; i++) { const q = at(a + (b - a) * i / 8, .74); i ? c.lineTo(...q) : c.moveTo(...q); } c.stroke(); }
+    c.restore();
+  }];
+}
+function stars(c, z, n, a, at, R, squash = 1) { c.lineCap = 'round'; c.lineWidth = Math.max(1, z * .12); c.strokeStyle = `rgba(255,255,255,${.95 * a})`; for (let i = 0; i < n; i++) { const [x, y] = at(), q = z * (.25 + R() * .35); for (let j = 0; j < 3; j++) { const k = j * 1.047; c.beginPath(); c.moveTo(x - Math.cos(k) * q, y - Math.sin(k) * q * squash); c.lineTo(x + Math.cos(k) * q, y + Math.sin(k) * q * squash); c.stroke(); } } }
+
+// a whole cookie (or puddle) lying down
+function disc(c, d, x0, Y, hw, z, seed, bare) {
+  const flat = d.form === 'pool', R = rng(seed), p = new Path2D, N = 36, top = u => { let m = 0; for (let v = -1; v <= 1; v += .1) if (u * u + v * v <= 1.001) m = Math.max(m, VZ * edge(d, u, flat, v) + v * hw * TILT); return m; }, Tm = VZ * edge(d, 0, flat);
+  for (let i = 0; i <= N; i++) { const u = Math.cos(Math.PI * (1 - i / N)); i ? p.lineTo(x0 + u * hw * z, Y - top(u) * z) : p.moveTo(x0 - hw * z, Y - .1 * z); } p.ellipse(x0, Y, hw * z, hw * TILT * z, 0, 0, Math.PI); p.closePath();
+  if (!bare) backing(c, z, [p], .4); const col = pop(d.top), cy = Y - Tm * z * .8, g = c.createRadialGradient(-hw * z * .15, -hw * z * .2, 0, 0, 0, hw * z * 1.12); g.addColorStop(0, css(pale(col, .38))); g.addColorStop(.6, css(col)); g.addColorStop(1, css(dark(pop(d.bottom), .16)));
+  c.save(); c.clip(p); c.translate(x0, cy); c.scale(1, .52); c.fillStyle = g; c.fillRect(-hw * z * 1.2, -hw * z * 4, hw * z * 2.4, hw * z * 8); c.restore(); c.save(); c.clip(p);
+  const at = (r, a) => [x0 + Math.cos(a) * r * hw * z, Y - VZ * edge(d, r * .8, flat) * z * .92 - Math.sin(a) * r * hw * TILT * z];
+  if (!flat) { for (let i = 0; i < 26; i++) { const [x, y] = at(Math.sqrt(R()) * .92, R() * TAU); c.fillStyle = R() < .5 ? css(dark(col, .35), .4) : css(pale(col, .7), .6); c.beginPath(); c.ellipse(x, y, z * (.08 + R() * .16), z * (.04 + R() * .08), 0, 0, TAU); c.fill(); }
+    c.strokeStyle = css(dark(col, .4), .55); c.lineCap = 'round'; c.lineWidth = z * .13; for (let i = 0; i < (d.cracks ? 6 : 3); i++) { const a = R() * TAU, r = .45 + R() * .3; c.beginPath(); c.moveTo(...at(r, a)); c.quadraticCurveTo(...at(r + .1, a + .25), ...at(r, a + .5)); c.stroke(); } }
+  let k = 0; for (const P of d.pieces) { const n = Math.min(P.shape === 'fish' ? 2 : 7, Math.ceil(P.n * 1.7)); for (let j = 0; j < n; j++, k++) { const [x, y0] = at(j ? .3 + .34 * R() : .1, k * 2.4 + seed), y = y0 + z * .35; piece(c, P, j + bi(seed), x, y, z * (P.shape === 'fish' ? .85 : .5) * Math.min(1, hw / 3.2), (R() - .5) * 1.4, z); } }
+  if (d.frost) { c.fillStyle = `rgba(214,240,255,${.5 * d.frost})`; c.fill(p); stars(c, z, 4, d.frost, () => at(R() * .8, R() * TAU), R, .6); }
+  c.restore(); ink(c, z, p); c.save(); c.clip(p); c.strokeStyle = 'rgba(255,255,255,.65)'; c.lineCap = 'round'; c.lineWidth = z * .26; c.beginPath(); c.ellipse(x0, Y - Tm * z * .86, hw * z * .72, hw * TILT * z * .66, 0, 3.6, 4.3); c.stroke(); c.restore();
+}
+const bi = s => s % 4;
+
+// bare: in a pan, so no white edge of its own. cut on a cookie sheet means one whole cookie behind and one sliced in front
+function food(c, d, X, Y, z, cut, t, still, bare) {
+  if (still && isGoo(d)) return goo(c, d, X, Y, z); if (HEAPS[d.form]) return HEAPS[d.form](c, d, X, Y, z);
+  const flat = d.form === 'pool', on = bare && !d.sheet, hw = d.sheet ? Math.min(5.1, 2.35 * d.spread) : on ? 10.2 : 9.6, small = z < 9;
+  if (d.sheet && !cut) { for (const [x, y, s] of [[-9.4, -4.7, 3], [0, -4.9, 14], [9.4, -4.7, 25], [-10.4, 0, 36], [0, .2, 47], [10.4, 0, 58]]) disc(c, d, X + x * z, Y + y * z, hw, z, s + d.seed, bare); return; }
+  if (d.sheet) disc(c, d, X - hw * .42 * z, Y - (hw * TILT + 1.7) * z, hw, z, 14 + d.seed, bare);
+  const x0 = d.sheet ? X + hw * .16 * z : X, T = u => VZ * edge(d, u, flat), path = new Path2D, N = 48, r = Math.min(.5 * z, T(.95) * z * .5); if (d.sheet) Y += .9 * z;
+  path.moveTo(x0 - hw * z + r, Y); path.quadraticCurveTo(x0 - hw * z, Y, x0 - hw * z, Y - r); for (let i = 0; i <= N; i++) { const u = -1 + 2 * i / N; path.lineTo(x0 + u * (hw + FIT(T(u), on)) * z, Math.min(Y - r * (1 - Math.abs(u) > .001 ? 0 : 1), Y - T(u) * z)); } path.lineTo(x0 + hw * z, Y - r); path.quadraticCurveTo(x0 + hw * z, Y, x0 + hw * z - r, Y); path.closePath();
+  const R = rng(77 + d.seed), [lid, paintLid] = topSide(c, d, x0, Y, hw, z, T, rng(31 + d.seed), flat, on); if (!bare) backing(c, z, [lid, path], .4); paintLid(); ink(c, z, lid);
+  c.save(); c.clip(path);
+  if (flat) {
+    const top = pop(d.top), g = c.createLinearGradient(0, Y - T(0) * z, 0, Y); g.addColorStop(0, css(pale(top, .12))); g.addColorStop(1, css(dark(top, .16))); c.fillStyle = g; c.fill(path);
+    if (d.simmer) { c.strokeStyle = `rgba(255,255,255,${.8 * d.simmer})`; c.lineWidth = z * .11; for (let i = 0; i < 18; i++) { const u = R() * 1.8 - .9; c.beginPath(); c.arc(x0 + u * hw * z, Y - T(u) * z * (.15 + ((R() + (still ? 0 : t * .5)) % 1) * .8), z * (.12 + R() * .26), 0, TAU); c.stroke(); } }
+  } else if (cut) { inside(c, d, x0, Y, hw, z, T, path, R, small); if (d.form === 'solid' && !d.frost) rawPatch(c, d, x0, Y, hw, z, T, R); crust(c, d, x0, Y, hw, z, T, path, R); }
+  else outside(c, d, x0, Y, hw, z, T, path, R);
+  if (cut || flat) for (const P of d.pieces) { const n = Math.min(d.sheet ? 6 : P.shape === 'fish' ? 7 : 15, Math.ceil(P.n * (d.sheet ? 2 : P.shape === 'fish' ? 2.5 : 4)));
+    for (let j = 0; j < n; j++) { const u = ((j + .5) / n * 2 - 1) * .86 + (R() - .5) * .1, tall = T(u) * z, y = Y - (.2 + R() * .56) * tall; piece(c, P, j, x0 + u * hw * z, y, Math.min(tall * .36, z * (P.shape === 'fish' ? 1.15 : P.shape === 'drop' ? .6 : .74)), P.shape === 'bear' ? (R() - .5) * .9 : (R() - .5) * 1.1, z); } }
+  if (d.frost) frost(c, d, x0, Y, hw, z, T, path, R);
+  c.restore(); ink(c, z, path); if (flat) shine(c, z, x0 - hw * z * .8, Y - T(0) * z * .72, hw * z * .28);
+  if (cut && !flat && !bare) { const col = pop(d.inside); for (let i = 0; i < 7; i++) { const x = x0 + (R() * 1.7 - .85) * hw * z, y = Y + (.5 + R() * .8) * z; c.fillStyle = css(R() < .4 ? pop(d.top) : col); c.beginPath(); c.ellipse(x, y, z * (.12 + R() * .2), z * (.1 + R() * .12), R(), 0, TAU); c.fill(); ink(c, z, null, .35); } } // crumbs
+}
+/* Where a knife goes in. v is how far back on the top the cut is (0 is the front edge). Returns the line of the cut across
+ * the top, and the piece in front of it, which hides the blade and then falls away. */
+function slab(d, X, Y, z, v) {
+  const line = new Path2D, front = new Path2D;
+  if (d.sheet) { const hw = Math.min(5.1, 2.35 * d.spread), y = Y + .2 * z; line.moveTo(X - hw * z, y - .3 * z); line.lineTo(X + hw * z, y - .3 * z); front.ellipse(X, y - .3 * z, hw * z, (hw * TILT + .2) * z, 0, 0, Math.PI); return { line, front, top: y - VZ * edge(d, 0, false) * z, hw }; }
+  let top = Y; for (let i = 0; i <= 40; i++) { const u = i / 20 - 1, x = X + u * 9.6 * z * (1 - .075 * v), y = Y - (VZ * edge(d, u, false, v) + DEEP * v) * z; top = Math.min(top, y); if (i) { line.lineTo(x, y); front.lineTo(x, y); } else { line.moveTo(x, y); front.moveTo(X - 10.3 * z, y); front.lineTo(x, y); } if (i === 40) front.lineTo(X + 10.3 * z, y); }
+  front.lineTo(X + 10.3 * z, Y + .7 * z); front.lineTo(X - 10.3 * z, Y + .7 * z); front.closePath(); return { line, front, top, hw: 9.6 };
+}
+// a pile of something dry
+function heap(c, d, X, Y, z) {
+  const R = rng(d.seed + 4), H = 5.2 * Math.min(1.5, d.h), p = new Path2D, top = pop(d.top), N = 30, y = u => Y - z * (H * Math.pow(Math.max(0, 1 - u * u), 1.5) * (1 + .05 * Math.sin(u * 11 + 1))) - 1.1 * z * Math.sqrt(1 - u * u);
+  for (let i = 0; i <= N; i++) { const u = 2 * i / N - 1; i ? p.lineTo(X + u * 9.8 * z, y(u)) : p.moveTo(X - 9.8 * z, Y); } p.ellipse(X, Y, 9.8 * z, 2 * z, 0, 0, Math.PI); p.closePath(); backing(c, z, [p], .4);
+  const g = c.createRadialGradient(X - 3 * z, Y - H * z, 0, X, Y - 1 * z, 10 * z); g.addColorStop(0, css(pale(top, .75))); g.addColorStop(.5, css(top)); g.addColorStop(1, css(dark(top, .2))); c.fillStyle = g; c.fill(p); c.save(); c.clip(p);
+  for (let i = 0; i < 300; i++) { const u = R() * 1.9 - .95, a = y(u), k = R(); c.fillStyle = R() < .5 ? css(dark(top, .32), .35) : 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(X + u * 9.8 * z, a + k * (Y + 2 * z - a), z * (.05 + R() * .1), 0, TAU); c.fill(); }
+  c.strokeStyle = css(dark(top, .3), .45); c.lineWidth = z * .2; c.lineCap = 'round'; for (const [a, b] of [[1, -.6], [3.6, -.32], [-3.4, -.2], [5.6, -.05]]) { c.beginPath(); c.moveTo(X + a * z, Y + b * H * z); c.quadraticCurveTo(X + (a + .8) * z, Y + (b + .16) * H * z, X + (a + 2.4) * z, Y + (b + .26) * H * z); c.stroke(); }
+  if (d.frost) stars(c, z, 9, d.frost, () => [X + (R() * 12 - 6) * z, Y - R() * H * .5 * z], R);
+  c.restore(); ink(c, z, p); for (let i = 0; i < 12; i++) { c.fillStyle = css(top); c.beginPath(); c.arc(X + (R() < .5 ? -1 : 1) * (9.6 + R() * 1.6) * z, Y + (R() * 1.5) * z, z * (.1 + R() * .14), 0, TAU); c.fill(); }
+}
+// butter, clumped out of the cream, in the buttermilk that ran off
+function butter(c, d, X, Y, z) {
+  const top = pop(d.top), pud = new Path2D, B = [[-3.9, -2.7, 3.5, 2.5], [3.7, -2.8, 3.8, 2.6], [-.2, -4.9, 3.9, 2.7], [-5.6, -.9, 2.7, 1.8], [.2, -1.1, 4.1, 2.3], [5.5, -.8, 2.8, 1.8]].map(([x, y, a, b], i) => { const p = new Path2D, n = 9; for (let j = 0; j <= n; j++) { const q = k => { const t = k / n * TAU, r = 1 + .09 * Math.sin((k % n) * 2.6 + i); return [X + (x + Math.cos(t) * a * r) * z, Y + (y + Math.sin(t) * b * r) * z]; }, m = q(j), w = q(j + 1), e = [(m[0] + w[0]) / 2, (m[1] + w[1]) / 2]; j ? p.quadraticCurveTo(...m, ...e) : p.moveTo(...e); } p.closePath(); return [p, x, y, a, b]; });
+  pud.ellipse(X, Y + .1 * z, 10.4 * z, 2.1 * z, 0, 0, TAU); backing(c, z, [pud, ...B.map(b => b[0])], .4); c.fillStyle = '#fffdf6'; c.fill(pud); ink(c, z, pud, .7);
+  for (const [p, x, y, a, b] of B) { const g = c.createRadialGradient(X + (x - a * .3) * z, Y + (y - b * .5) * z, 0, X + x * z, Y + y * z, a * z * 1.1); g.addColorStop(0, css(pale(top, .72))); g.addColorStop(.5, css(top)); g.addColorStop(1, css(mix(top, [226, 150, 30], .5))); c.fillStyle = g; c.fill(p); ink(c, z, p); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineCap = 'round'; c.lineWidth = z * .32; c.beginPath(); c.ellipse(X + x * z, Y + y * z, a * z * .66, b * z * .6, 0, 3.7, 4.5); c.stroke(); c.strokeStyle = css(mix(top, [200, 120, 20], .5), .6); c.lineWidth = z * .2; c.beginPath(); c.ellipse(X + x * z, Y + y * z, a * z * .55, b * z * .5, 0, .5, 1.5); c.stroke(); }
+  c.fillStyle = 'rgba(255,255,255,.95)'; for (const [x, y] of [[-7.6, .5], [7.8, .4], [2.6, 1.3], [-2.8, 1.4]]) { c.beginPath(); c.ellipse(X + x * z, Y + y * z, .5 * z, .25 * z, 0, 0, TAU); c.fill(); ink(c, z, null, .4); }
+}
+function swirl(c, d, X, Y, z) {
+  const top = pop(d.top), low = mix(top, [196, 172, 236], .42), ring = (x, y, a, b, k) => { const p = new Path2D; p.moveTo(X + (x - a) * z, Y - y * z); p.bezierCurveTo(X + (x - a - .5) * z, Y - (y - b) * z, X + (x - a * .5) * z, Y - (y - b * 1.25) * z, X + x * z, Y - (y - b * 1.2) * z); p.bezierCurveTo(X + (x + a * .6) * z, Y - (y - b * 1.1) * z, X + (x + a + .6) * z, Y - (y - b * .6) * z, X + (x + a) * z, Y - (y + .5) * z); p.bezierCurveTo(X + (x + a * .8) * z, Y - (y + b * 1.2) * z, X + (x - a * .8) * z, Y - (y + b) * z, X + (x - a) * z, Y - y * z); p.closePath(); return p; };
+  const L = [ring(0, 1.2, 8.6, 1.9), ring(.3, 3.4, 6.7, 1.75), ring(-.1, 5.4, 4.8, 1.55)], tip = new Path2D; tip.moveTo(X - 3 * z, Y - 6.6 * z); tip.bezierCurveTo(X - 2.4 * z, Y - 8.4 * z, X - .2 * z, Y - 8.2 * z, X + .9 * z, Y - 10.8 * z); tip.bezierCurveTo(X + 1.9 * z, Y - 10 * z, X + 1.3 * z, Y - 8.8 * z, X + 2.9 * z, Y - 6.9 * z); tip.quadraticCurveTo(X, Y - 5 * z, X - 3 * z, Y - 6.6 * z); tip.closePath(); backing(c, z, [...L, tip], .4);
+  [...L, tip].forEach((p, i) => { const y = Y - [1.2, 3.4, 5.4, 7.8][i] * z, g = c.createLinearGradient(X - 6 * z, y - 2 * z, X + 4 * z, y + 2.4 * z); g.addColorStop(0, css(pale(top, .7))); g.addColorStop(.5, css(top)); g.addColorStop(1, css(low)); c.fillStyle = g; c.fill(p); c.save(); c.clip(p); c.strokeStyle = css(mix(top, [178, 150, 226], .5), .4); c.lineCap = 'round'; c.lineWidth = z * .24; const w = [8.6, 6.7, 4.8, 2.4][i]; for (let j = -2; j < 4; j++) { const x = X + j * w * .32 * z; c.beginPath(); c.moveTo(x - .7 * z, y + 2.2 * z); c.quadraticCurveTo(x + .2 * z, y + .6 * z, x + 1.4 * z, y - 1.2 * z); c.stroke(); } c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = z * .4; c.beginPath(); c.ellipse(X, y, w * .84 * z, 1.05 * z, 0, 3.5, 4.3); c.stroke(); c.restore(); ink(c, z, p); });
+  if (d.pieces.length) { let k = 0; for (const P of d.pieces) for (let j = 0; j < Math.min(5, P.n * 2); j++, k++) piece(c, P, j, X + [-5.4, 4.8, -2.6, 2.8, 0, -6.6, 6.4][k % 7] * z, Y - [1.2, 1.4, 3.5, 3.2, .6, .3, .4][k % 7] * z, z * (P.shape === 'fish' ? 1.1 : .66), j - 1, z); }
+  if (d.frost) { const R = rng(9); stars(c, z, 9, d.frost, () => [X + (R() * 2 - 1) * 6 * z, Y - R() * 4 * z], R); }
+}
+
+// ---- things food sits on
+function panPath(d, X, Y, z) { // the front of a glass pan, or a cookie sheet seen from above
+  const p = new Path2D; if (d.sheet) { p.moveTo(X - 14.6 * z, Y - 8.6 * z); p.lineTo(X + 14.6 * z, Y - 8.6 * z); p.quadraticCurveTo(X + 15.4 * z, Y - 8.6 * z, X + 15.6 * z, Y - 7.8 * z); p.lineTo(X + 17 * z, Y + 1.8 * z); p.quadraticCurveTo(X + 17 * z, Y + 3 * z, X + 15.8 * z, Y + 3 * z); p.lineTo(X - 15.8 * z, Y + 3 * z); p.quadraticCurveTo(X - 17 * z, Y + 3 * z, X - 17 * z, Y + 1.8 * z); p.lineTo(X - 15.6 * z, Y - 7.8 * z); p.quadraticCurveTo(X - 15.4 * z, Y - 8.6 * z, X - 14.6 * z, Y - 8.6 * z); }
+  else { p.moveTo(X - 11.2 * z, Y - PAN * z); p.lineTo(X - 10.5 * z, Y); p.quadraticCurveTo(X - 10.4 * z, Y + .9 * z, X - 9.5 * z, Y + .9 * z); p.lineTo(X + 9.5 * z, Y + .9 * z); p.quadraticCurveTo(X + 10.4 * z, Y + .9 * z, X + 10.5 * z, Y); p.lineTo(X + 11.2 * z, Y - PAN * z); }
+  p.closePath(); return p;
+}
+// the open top of the pan: k moves the loop in, so two of them make a rim with some thickness
+function panMouth(X, Y, z, k = 0) { const p = new Path2D, f = Y - (PAN + k * .4) * z, b = Y - (PAN + 3.5 - k * .4) * z, a = 11.2 - k * .75, e = 10.35 - k * .7; p.moveTo(X - a * z, f); p.lineTo(X - (e + .1) * z, b + .5 * z); p.quadraticCurveTo(X - e * z, b, X - (e - .7) * z, b); p.lineTo(X + (e - .7) * z, b); p.quadraticCurveTo(X + e * z, b, X + (e + .1) * z, b + .5 * z); p.lineTo(X + a * z, f); p.closePath(); return p; }
+function rim(c, X, Y, z) { const a = panMouth(X, Y, z), b = panMouth(X, Y, z, 1), ring = new Path2D; ring.addPath(a); ring.addPath(b); c.fillStyle = 'rgba(236,250,255,.95)'; c.fill(ring, 'evenodd'); ink(c, z, a); ink(c, z, b, .55); }
+function panBack(c, d, X, Y, z) {
+  const p = panPath(d, X, Y, z), fill = (q, ...a) => { const g = c.createLinearGradient(0, Y - 11 * z, 0, Y + 3 * z); a.forEach((k, i) => g.addColorStop(i / (a.length - 1), k)); c.fillStyle = g; c.fill(q); };
+  if (d.sheet) { backing(c, z, [p], .6); fill(p, '#efeaff', '#c3b6e6'); ink(c, z, p); const q = new Path2D; q.moveTo(X - 14.2 * z, Y - 7.6 * z); q.lineTo(X + 14.2 * z, Y - 7.6 * z); q.lineTo(X + 15.6 * z, Y + 1.7 * z); q.lineTo(X - 15.6 * z, Y + 1.7 * z); q.closePath(); c.lineJoin = 'round'; c.fillStyle = c.strokeStyle = '#a99ad2'; c.lineWidth = z * .7; c.stroke(q); fill(q, '#9d8dc9', '#c9bdeb'); c.save(); c.clip(q); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = z * .3; for (const x of [-9, -5, 6]) { c.beginPath(); c.moveTo(X + (x + 2) * z, Y - 7.4 * z); c.lineTo(X + x * z, Y + 1.6 * z); c.stroke(); } c.restore(); return; }
+  const m = panMouth(X, Y, z), hold = [-1, 1].map(s => { const h = new Path2D; h.roundRect(X + s * 11.6 * z - 1.9 * z, Y - (PAN + 2.5) * z, 3.8 * z, 1.7 * z, .85 * z); return h; }); backing(c, z, [p, m, ...hold], .6);
+  for (const h of hold) { const g = c.createLinearGradient(0, Y - (PAN + 2.5) * z, 0, Y - (PAN + .8) * z); g.addColorStop(0, '#f4fcff'); g.addColorStop(1, '#a9d8ec'); c.fillStyle = g; c.fill(h); ink(c, z, h); }
+  // the inside of an open glass box: back wall, side walls and floor
+  fill(m, '#e4f6fd', '#d3eefa'); fill(p, '#dff4fc', '#c9eaf7'); const line = (...a) => { c.beginPath(); a.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](X + x * z, Y + y * z)); }, wall = new Path2D; wall.moveTo(X - 9.6 * z, Y - (PAN + 3) * z); wall.lineTo(X + 9.6 * z, Y - (PAN + 3) * z); wall.lineTo(X + 9.1 * z, Y - 2.5 * z); wall.lineTo(X - 9.1 * z, Y - 2.5 * z); wall.closePath(); c.fillStyle = 'rgba(150,205,230,.4)'; c.fill(wall);
+  c.strokeStyle = 'rgba(74,120,160,.45)'; c.lineWidth = z * .15; c.lineJoin = 'round'; line([-9.6, -PAN - 3], [-9.1, -2.5], [9.1, -2.5], [9.6, -PAN - 3]); c.stroke(); line([-9.1, -2.5], [-10.3, .5]); c.stroke(); line([9.1, -2.5], [10.3, .5]); c.stroke(); rim(c, X, Y, z);
+}
+function pan(c, d, X, Y, z) {
+  const p = panPath(d, X, Y, z); c.lineCap = 'round'; if (d.sheet) { c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = z * .32; c.beginPath(); c.moveTo(X - 14.6 * z, Y + 2.35 * z); c.lineTo(X - 5 * z, Y + 2.35 * z); c.moveTo(X - 4 * z, Y + 2.35 * z); c.lineTo(X - 3 * z, Y + 2.35 * z); c.stroke(); return; }
+  c.fillStyle = 'rgba(200,236,250,.14)'; c.fill(p); ink(c, z, p);
+  // the front of the rim goes over the food. The back and sides stay behind it (panBack drew them)
+  c.save(); c.beginPath(); c.rect(X - 11.5 * z, Y - (PAN + .55) * z, 23 * z, PAN * z); c.clip(); rim(c, X, Y, z); c.restore();
+  c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = z * .42; c.beginPath(); c.moveTo(X - 10 * z, Y - 4.2 * z); c.lineTo(X - 9.7 * z, Y - 1.9 * z); c.moveTo(X - 9.6 * z, Y - 1 * z); c.lineTo(X - 9.56 * z, Y - .7 * z); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = z * .9; c.beginPath(); c.moveTo(X + 8.6 * z, Y - 4 * z); c.lineTo(X + 7.8 * z, Y - .6 * z); c.stroke();
+  if (d.over > .02) { // boiled over: it comes across the rim and runs down the outside of the glass
+    const q = d.over, col = pop(d.top), y0 = Y - (PAN + 2) * z, edgeY = Y - (PAN - .2) * z, crest = u => Y - Math.max(PAN + .5, VZ * edge(d, u, false)) * z, D = [[-9.6, 1.5, .75], [-6.6, 1.1, .4], [-2.6, 1.6, 1], [1.8, 1.1, .55], [6, 1.4, .85], [9.4, 1.3, .5]], drip = new Path2D, line = new Path2D; let was = X - 11.3 * z; D.forEach(([x, , k], i) => { if (k > .7 && q > .7) { const f = new Path2D; f.ellipse(X + x * z, Y + 1 * z, 2.6 * q * z, .8 * q * z, 0, 0, TAU); c.fillStyle = css(col); c.fill(f); ink(c, z, f, .8); } });
+    for (let i = 0; i <= 30; i++) { const u = 1 - i / 15, y = crest(u); i ? drip.lineTo(X + u * 10.9 * z, y) : drip.moveTo(X + 10.9 * z, y); } line.moveTo(X - 10.9 * z, crest(-1)); for (const t of [drip, line]) t.quadraticCurveTo(X - 11.6 * z, edgeY - .4 * z, X - 11.3 * z, edgeY); D.forEach(([x, w, k]) => { const L = X + (x - w * .75) * z, r = X + (x + w * .75) * z, b = Math.min(Y + .8 * z, edgeY + (.6 + 8 * k * q) * z); for (const t of [drip, line]) { t.quadraticCurveTo((was + L) / 2, edgeY - .5 * z, L, edgeY + .35 * z); t.lineTo(L, b - w * .7 * z); t.quadraticCurveTo(L, b, X + x * z, b); t.quadraticCurveTo(r, b, r, b - w * .7 * z); t.lineTo(r, edgeY + .35 * z); } was = r; }); for (const t of [drip, line]) { t.lineTo(X + 11.3 * z, edgeY); t.quadraticCurveTo(X + 11.6 * z, edgeY - .4 * z, X + 10.9 * z, crest(1)); } drip.closePath(); for (let i = 0; i <= 30; i++) { const u = 1 - i / 15; line.lineTo(X + u * 10.9 * z, crest(u)); } const g = c.createLinearGradient(0, y0, 0, Y); g.addColorStop(0, css(pale(col, .3))); g.addColorStop(1, css(dark(col, .08))); c.fillStyle = g; c.fill(drip); ink(c, z, line, .8); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = z * .3; for (const [x, , k] of D) if (k > .5) { c.beginPath(); c.moveTo(X + (x - .4) * z, edgeY + .8 * z); c.lineTo(X + (x - .4) * z, edgeY + (.9 + 4 * k * q) * z); c.stroke(); } }
+}
+// a face for plates and machines. mood: happy, sad, dizzy or wow
+function face(c, x, y, s, mood) {
+  c.save(); c.translate(x, y); c.scale(s, s); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 5;
+  for (const k of [-1, 1]) {
+    c.fillStyle = 'rgba(255,110,150,.55)'; c.beginPath(); c.ellipse(k * 78, 20, 17, 10, 0, 0, TAU); c.fill();
+    if (mood === 'dizzy') { c.lineWidth = 4.5; c.beginPath(); for (let i = 0; i < 40; i++) { const a = i * .42; c.lineTo(k * 46 + Math.cos(a) * a, Math.sin(a) * a); } c.stroke(); c.lineWidth = 5; }
+    else { const b = mood === 'happy' ? 0 : 3; c.fillStyle = INK; c.beginPath(); c.ellipse(k * 46, 0, 12 + b, 16 + b, 0, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(k * 46 - 3, -6, 5.5 + b * .8, 0, TAU); c.arc(k * 46 + 4, 6, 3, 0, TAU); c.fill(); }
+  }
+  c.beginPath(); if (mood === 'happy') { c.arc(0, 8, 16, .1, 3.04); c.closePath(); c.fillStyle = '#c2325f'; c.fill(); } else if (mood === 'wow') { c.ellipse(0, 22, 9, 12, 0, 0, TAU); c.fillStyle = '#c2325f'; c.fill(); } else if (mood === 'sad') c.arc(0, 34, 15, 3.5, 5.92); else for (let i = 0; i < 9; i++) c.lineTo((i - 4) * 8, 26 + (i % 2 ? 6 : -4)); c.stroke();
+  if (mood === 'sad') { c.fillStyle = '#7cc8ff'; c.beginPath(); c.moveTo(66, 14); c.quadraticCurveTo(82, 44, 66, 46); c.quadraticCurveTo(50, 44, 66, 14); c.fill(); }
+  c.restore();
+}
+function plate(c, X, Y, z, mood) { // Y is where the front of the food stands
+  const cy = Y - .1 * z, a = 13.4 * z, b = 5 * z, el = (y, k) => { const p = new Path2D; p.ellipse(X, y, a * k, b * k, 0, 0, TAU); return p; }, rim = el(cy, 1), low = el(cy + .75 * z, .985), foot = el(cy + 1.7 * z, .6), grad = (p, y0, y1, ...k) => { const g = c.createLinearGradient(X - a * .5, y0, X + a * .5, y1); k.forEach((q, i) => g.addColorStop(i / (k.length - 1), q)); c.fillStyle = g; c.fill(p); };
+  backing(c, z, [foot, low, rim]); grad(foot, cy, cy + 4 * z, '#5aa9c9', '#3f86a8'); ink(c, z, foot); grad(low, cy, cy + 5 * z, '#74c6e0', '#4f9fc0'); ink(c, z, low); grad(rim, cy - b, cy + b, '#e6fbff', '#b9ecf9', '#86d3ea'); ink(c, z, rim);
+  c.strokeStyle = '#fff'; c.lineWidth = z * .34; c.stroke(el(cy, .94)); c.strokeStyle = '#ff8fbd'; c.lineWidth = z * .26; c.setLineDash([z * 1.1, z * .8]); c.lineCap = 'round'; c.stroke(el(cy, .87)); c.setLineDash([]); grad(el(cy + .05 * z, .76), cy - b, cy + b, '#9fdcee', '#d9f6fd', '#f4fdff'); c.strokeStyle = 'rgba(74,143,176,.45)'; c.lineWidth = z * .16; c.stroke(el(cy + .05 * z, .76));
+  c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = z * .4; c.beginPath(); c.ellipse(X, cy, a * .91, b * .9, 0, 2.55, 2.85); c.stroke(); c.beginPath(); c.ellipse(X, cy, a * .91, b * .9, 0, 2.92, 2.96); c.stroke();
+  if (mood) face(c, X, cy + 3 * z, z * .026, mood);
+}
+function smoke(c, X, Y, z, t, n) { // sticker puffs: three round lumps with one outline around them, drifting up
+  c.save(); for (let i = 0; i < n; i++) {
+    const p = (t * .22 + i / n) % 1, r = z * (.55 + p * 1.15), x = X + Math.sin(i * 3 + p * 4) * z * 3.4 + (i - n / 2) * z * 1.7, y = Y - p * z * 9, P = new Path2D;
+    for (const [u, v, k] of [[-.8, .15, .75], [.1, -.35, 1], [.95, .2, .7]]) { P.moveTo(x + u * r + r * k, y + v * r); P.arc(x + u * r, y + v * r, r * k, 0, TAU); }
+    c.globalAlpha = Math.min(1, p * 8, (1 - p) * 2.2); c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = Math.max(2, z * .5); c.stroke(P); c.fillStyle = '#b9acd0'; c.fill(P); c.fillStyle = '#d8cfe8'; c.beginPath(); c.arc(x - r * .25, y - r * .6, r * .42, 0, TAU); c.fill();
+  } c.restore(); }
+root.DRAW = { INK, fish: PIECE.fish, food, slab, pan, panBack, plate, face, smoke, backing, ink, shine, css, pop, pale, dark, rng, isGoo, tall: (d, cut) => isGoo(d) ? 8.6 : d.form === 'swirl' ? 11 : d.form === 'butter' ? 7.6 : d.form === 'powder' ? 5.2 * Math.min(1.5, d.h) + 1 : (d.sheet ? cut ? 6 : 7.5 : DEEP) + VZ * Math.max(...[0, .3, .6].map(u => edge(d, u, d.form === 'pool')), edge(d, .3, d.form === 'pool', .9)) };
+})(typeof window !== 'undefined' ? window : globalThis);

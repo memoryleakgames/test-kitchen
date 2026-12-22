@@ -1,0 +1,205 @@
+{
+ "rules": 3,
+ "results": {
+  "classic cake": [
+   "cake",
+   100
+  ],
+  "choc chip cookies": [
+   "cookie",
+   85
+  ],
+  "cake pulled at 10": [
+   "rawhot",
+   30
+  ],
+  "cake at 500 for 30": [
+   "cake",
+   42
+  ],
+  "cake at 500 for 10": [
+   "rawhot",
+   30
+  ],
+  "cake 90 min": [
+   "charcoal",
+   10
+  ],
+  "no leavening": [
+   "cake",
+   83
+  ],
+  "8 tsp powder": [
+   "cake",
+   59
+  ],
+  "cookies 5 min": [
+   "gooey",
+   53
+  ],
+  "cookies 30 min": [
+   "charcoal",
+   10
+  ],
+  "cookies 8 butter": [
+   "cookie",
+   45
+  ],
+  "eggs only": [
+   "eggs",
+   90
+  ],
+  "sugar only 45": [
+   "candy",
+   69
+  ],
+  "sugar only 90 at 500": [
+   "charcoal",
+   0
+  ],
+  "butter only": [
+   "grease",
+   25
+  ],
+  "flour only": [
+   "dust",
+   18
+  ],
+  "milk and 1 flour": [
+   "soup",
+   38
+  ],
+  "flour, little milk": [
+   "brick",
+   58
+  ],
+  "biscuits": [
+   "bread",
+   90
+  ],
+  "custard": [
+   "custard",
+   96
+  ],
+  "gummies": [
+   "goo",
+   56
+  ],
+  "volcano": [
+   "soup",
+   0
+  ],
+  "8 eggs and pickle": [
+   "eggs",
+   55
+  ],
+  "sardine cake": [
+   "cake",
+   48
+  ],
+  "thin batter on a sheet": [
+   "pancake",
+   93
+  ],
+  "cake never mixed": [
+   "cake",
+   49
+  ],
+  "cake just mixed": [
+   "cake",
+   100
+  ],
+  "cake stirred slow": [
+   "cake",
+   100
+  ],
+  "cake overmixed 10 s": [
+   "cake",
+   65
+  ],
+  "angel cake": [
+   "cake",
+   94
+  ],
+  "angel, flour beaten hard": [
+   "cake",
+   70
+  ],
+  "whites overbeaten": [
+   "cake",
+   62
+  ],
+  "meringue": [
+   "meringue",
+   100
+  ],
+  "yolk in the whites": [
+   "custard",
+   88
+  ],
+  "whipped cream": [
+   "whipped",
+   100
+  ],
+  "cream to butter": [
+   "butter",
+   88
+  ],
+  "kneaded bread": [
+   "bread",
+   93
+  ],
+  "raw no-bake batter": [
+   "raw",
+   30
+  ],
+  "recipe Plain Old Cake": [
+   "cake",
+   100
+  ],
+  "recipe Chocolate Chip Cookies": [
+   "cookie",
+   96
+  ],
+  "recipe Whipped Cream": [
+   "whipped",
+   100
+  ],
+  "recipe Cloud Cookies": [
+   "meringue",
+   100
+  ],
+  "recipe The Big Pancake": [
+   "pancake",
+   93
+  ],
+  "recipe Chocolate Cake": [
+   "cake",
+   100
+  ],
+  "recipe Egg White Cake": [
+   "cake",
+   94
+  ],
+  "recipe Soda Pop Cake": [
+   "cake",
+   100
+  ],
+  "recipe Banana Bread": [
+   "cake",
+   97
+  ],
+  "recipe Peanut Butter Cookies": [
+   "cookie",
+   94
+  ],
+  "recipe Oatmeal Cookies": [
+   "cookie",
+   92
+  ],
+  "recipe Blueberry Yogurt Cake": [
+   "cake",
+   99
+  ]
+ }
+}

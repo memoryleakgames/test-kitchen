@@ -1,0 +1,35 @@
+# Test Kitchen (working title)
+
+- After any change run `node tools/check.js`. It must exit 0. Parts can run side by side: `cases`, `names`, `random`, `engine`, `coach`, `saves`.
+- `js/engine/` knows no recipes, tools or screens. `js/rules/` and `js/content/` are data and small reactions. `js/ui/` holds the screens. Decided: the sticker style (Dec 21, 2026) and one screen per step (Dec 22, 2026; replaces the single counter): cute outside, true-to-life slice inside. Faces go on plates, machines and tasters, never on food.
+- The steps are a list, `STEPS` in `kitchen.js`: gather, mix, cook, taste. To add one (decorate, chill), add a row, a room in `scenes.js` and its `[data-ph=...]` rules in `game.css`. All 40 ingredients must stay reachable from Mix and Cook through the pantry button.
+- Gathered food sits on the counter (`tray`) until it is poured. Only pouring writes a step in the plan.
+- Art is all code: `draw.js` food, `mixer.js` machine, `scenes.js` rooms and oven, `art.js` ingredients and tasters (SVG). The camera is a little above the counter, so draw the tops of things. A new ingredient without a picture gets a jar in its own color.
+- The finished dish, the rooms and the mixer stand are drawn once and kept, because the slice is slow to draw. The mixer and the oven draw every frame, so keep them light.
+- Tablet first (Dec 22, 2026). Design each screen for an iPad, sideways and upright (1180x820 and 820x1180), then computer and TV. Phones must work, but may be tighter and may fold more into menus.
+- One canvas fills the screen. The mixer is drawn inside the empty `#mid` box, the oven food inside `#win` and the dish inside `#dish`, so `css/game.css` decides where things go. Check 1280x800, 768x1024, 390x844, 390x660 and 700x260.
+- A rule only looks and asks (`ask.move`, `ask.nudge`). It never writes to the food. Rule order must not matter, and the checks prove it.
+- In rules, use only `+ - * /`, `Math.min`, `Math.max`, `Math.sqrt` and `TK.exp`. `Math.exp`, `Math.pow` and `Math.random` can give different food on different devices.
+- A new tool is one new file, like `js/rules/freezer.js`: surrounding, reactions, measures, names, words. Add a script tag in `index.html`.
+- A new ingredient is a row in `js/content/foods.js` plus a helper line in `words.js`. A new result is a row in `js/rules/results.js` with an example recipe, plus words.
+- If a rules change moves any result on purpose, raise `TK.RULES_VERSION` in `core.js` and run `node tools/check.js golden`.
+- Drawing code only sees `TK.describe` and `TK.describeBowl`. Never pass it ingredient ids or results.
+- Outlines are always on top: in `art.js` details are masked out under every outline, and things really in front go in the third string. On canvas, fill, then marks, then `ink`.
+- Measuring tools come from `scoop` and `wet` in `foods.js`: cups for dry, a jug for wet, spoons for tsp and tbsp.
+- Judge reactions are graded in `js/content/nuance.js`: slight, clear and severe lines for each fault, remarks for good dishes (`leans`), and `compare` against the dish before. A new fault needs a row there. `judge.cjs` in tests-ui prints what they say as one thing changes a little at a time.
+- One cause per dish: the title, Dr. Petra's line (`TK.petra` in `book.js`) and "Make it edible" must describe the same problem. When the title is about heat, the rescue starts with heat, time or the pan (`HEATY` in `coach.js`).
+- Before the cut, the card says only what you can see from outside and asks a question (`outside()` in `kitchen.js`). The name comes with the reveal and Dr. Petra gives the reason, so nothing is said twice.
+- The cut is realistic and unhurried: a knife moves level, saws, and leaves behind the front slice (`served()`, with `slab` in `draw.js`). Loose food gets the spoon. A tap on the dish skips ahead. `knife.cjs` in tests-ui shows it frame by frame.
+- Taster lines stay under 15 words (`lines.cjs` in tests-ui lists long ones). Numbers and extra remarks go in the notebook behind "Tell me more".
+- `js/content/book.js` holds album hints, dares and special titles by main ingredient. A new page needs a hint and a Petra line. A dare needs an `ex` that wins it. The checks cover all three.
+- Settings: `js/ui/input.js` is the studio's shared input helper (copy it from the master, never edit it here). `#mb` is one button that moves to whichever screen is showing, so a new page needs a `.hd` row. Settings pause the oven.
+- Sounds are made in `js/ui/sound.js`. A new action needs one. The shared settings decide the volume.
+- `#work` and the pages are zoomed by `--z` for TVs and large text, so use `var(--vh)` and `var(--vw)`, never `100dvh` or `100vw`, and `rect()` to find a box for the canvas.
+- Clearing the bowl goes through `stash()`, so "Put it back" always works.
+- The recipe card is worked out from `recipes.js`. Don't write one by hand.
+- Save key: `ml.tk.save`. Kept dishes store their finished look, so new rules never change them.
+- Jokes are about the food, never the player. Raw flour, egg or batter always gets the safety line.
+- Ingredient numbers: `fdc` in `foods.js` is the USDA FoodData Central id. Keep it when changing a row, and leave it off for estimates.
+- **Shelves.** Every food has `at` in `foods.js`: pantry, fridge, spice or snack, the way it is kept at home once it is open (ketchup in the fridge, bananas out of it, tins in the pantry). The doors on the shelf come from `TK.places`; a food pack can add its own. "Used lately" shows once three foods have been used. A recipe opens the right door by itself.
+- **Adding a food:** numbers and `at` in `foods.js` (USDA source, or say it is an estimate), an icon in `art.js`, a `TK.pip` line, and if it stays whole, a `chunk` color and a `shape` with a drawing in `PIECE` (`draw.js`). Mark it `fix: 1` only if "Make it edible" should reach for it; that list stays short so the search stays quick. `wheat` is what makes gluten, not `starch`.
+- Good dishes are named after their main flavor: `TASTES` in `book.js`, first match wins.
