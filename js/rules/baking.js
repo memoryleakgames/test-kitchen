@@ -124,11 +124,16 @@
 
   // ================= tools and pans: only surroundings
   TK.tool({ id: "mixer", name: "Mixer" });
-  TK.tool({ id: "oven", name: "Oven", heats: [["low", "Low", 250], ["medium", "Medium", 350], ["inferno", "Inferno", 500]],
+  TK.tool({ id: "oven", name: "Oven", heats: [["low", "Low", 250], ["gentle", "Gentle", 300], ["medium", "Medium", 350], ["hot", "Hot", 425], ["inferno", "Inferno", 500]],
     env: function (st, pan) { return { above: st.heat, below: st.heat, air: 0.088, pan: pan && pan.under ? pan.under : 0.088 }; } });
   TK.tool({ id: "counter", name: "Counter", env: function () { return { above: 70, below: 70, air: 0.045, pan: 0.045 }; } });
   function foamPuff(p) { var m = p.m; return m.starch / m.g < 0.1 ? 2.2 * TK.goodFoam(p.mix) * cl(m.foamy * 2.5) : 0; }
-  TK.pans.cake = { name: "Cake pan", height: function (p) { return cl((p.m.g * 0.95) / 314, 0.15, 9); }, body: function () { return 1; } };
+  // the pan fits the batter, the way a cook would pick one: a small pan, then a 9 by 13, then two or more of those.
+  // Much deeper than that, batter burns outside before the middle sets, however long it bakes. A full small pan still can
+  // be fooled into looking done, which is half the fun, but there is always a heat and a time that bakes it through
+  var SMALL = 314, BIG = 755, FULL = 4.3, DEEP = 3.6;
+  TK.panFor = function (p) { var v = p.m.g * 0.95; if (v <= SMALL * FULL) return { big: 0, n: 1, area: SMALL }; var n = Math.min(9, Math.ceil(v / (BIG * DEEP))); return { big: 1, n: n, area: BIG * n }; };
+  TK.pans.cake = { name: "Cake pan", height: function (p) { return cl((p.m.g * 0.95) / TK.panFor(p).area, 0.15, 9); }, body: function () { return 1; } };
   TK.pans.sheet = { name: "Cookie sheet", under: 0.05,
     height: function (p) { return cl(1.45 - 0.75 * p.m.runny, 0.25, 1.5) + foamPuff(p); },
     spread: function (p) { return cl(1 + 0.55 * p.m.runny + (0.3 * p.m.sugar) / p.m.g, 1, 2.6); },

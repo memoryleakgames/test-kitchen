@@ -1,5 +1,5 @@
 /* node tools/check.js          everything (about 10 seconds). Must exit 0.
- * node tools/check.js cases    only the parts named: cases names random engine coach saves
+ * node tools/check.js cases    only the parts named: cases batches names random engine coach saves
  * node tools/check.js golden   after a rules change on purpose: raise TK.RULES_VERSION, then store the new results
  */
 var fs = require("fs"), path = require("path"), TK = require("./load.js"), C = require("./cases.js");
@@ -45,6 +45,15 @@ if (on("names")) {
   Object.keys(TK.variants).forEach(function (k) { ok(TK.words[k], "variants for a real page: " + k); Object.keys(TK.variants[k]).forEach(function (f) { ok(TK.foods[f], "variant of " + k + " uses a real ingredient: " + f); }); });
   TK.dares.forEach(function (d) { var s = TK.make(d.ex), j = TK.judge(s); ok(d.win(j.M, j, TK.totals(d.ex.steps), TK.decoFacts(d.ex, TK.describe(s, j))), "the example wins its own dare: " + d.id + " came out as " + j.page + " " + j.score); });
   done(n + " examples for " + TK.results.length + " names, " + TK.faults.length + " faults");
+}
+if (on("batches") || on("cases")) { // any size of batch has a heat and a time that bakes it through.
+  var sizes = 0; ["cake", "banana", "berry"].forEach(function (id) {
+    var q = TK.recipes.filter(function (r) { return r.id === id; })[0], st = TK.recipeSteps(q).filter(function (s) { return s.do === "add" || s.do === "mix"; });
+    [1, 1.4, 1.5, 2, 3, 5].forEach(function (k) {
+      var best = 0; TK.heats.forEach(function (h) { if (h.tool === "oven" && best < 85) TK.times.forEach(function (m) { if (m > 15 && best < 85) best = Math.max(best, TK.judge(TK.make({ steps: st.map(function (s) { return s.do === "add" ? { do: "add", what: s.what, n: Math.round(s.n * k) || 1 } : s; }), o: { pan: "cake", heat: h.id, min: m } })).score); }); });
+      sizes++; ok(best >= 85, id + " times " + k + " can be baked (best " + Math.round(best) + ")");
+    }); });
+  done(sizes + " batch sizes, all bakeable");
 }
 if (on("random")) {
   var K = Object.keys(TK.foods), N = 4000, seen = {}, worst = 0, why = 0;
