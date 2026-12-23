@@ -99,13 +99,13 @@ if (on("deco")) {
   ok(TK.coatOn(DP, "drizzle", 60).melt < TK.coats.drizzle.bad && TK.coatOn(DP, "frosting", 60).melt > TK.coats.frosting.bad, "drizzle copes with a warm cake and frosting doesn't");
   DP.deco = { at: 0, s: [{ k: "frosting", c: "choc", t: 0, p: [0, 0.5, 1, 0.5] }, { k: "glue", c: "choc", t: 0, p: [0, 0] }, { k: "drizzle", c: "constructor", t: 0, p: [0, 0] }, { k: "drizzle", c: "lemon", t: 7, p: [0, "x"] }], t: [{ i: "candle", x: 1, y: 0.6, t: 1e9 }, { i: "anvil", x: 0, y: 0, t: 0 }] };
   ok(JSON.stringify(TK.judge(TK.make(DP)).score) === full0, "decorating never changes the score");
-  var SD = TK.safePlan(DP).deco; ok(SD.s.length === 1 && SD.t.length === 1 && SD.t[0].t === 90 && TK.dress(TK.safePlan(DP)).s[0].m > 0.9, "a damaged save keeps only what it knows");
+  var SD = TK.safePlan(DP).deco; ok(SD.s.length === 1 && SD.t.length === 1 && SD.t[0].t === TK.coolest && TK.dress(TK.safePlan(DP)).s[0].m > 0.9, "a damaged save keeps only what it knows");
   TK.decoTalk.forEach(function (t) { ok(t.petra.split(" ").length <= 13 && t.rupert && t.grandma && t.title("An Actual Cake"), "words for " + t.id); });
   // stacking
   var CK = plan(C.CAKE, "cake", "medium", 30), cs = TK.make(CK), CL = TK.describe(cs, TK.judge(cs)), pile = function (id, t, n, flat) { var l = []; while (l.length < n) l.push({ i: id, c: "vanilla", t: t }); CK.deco = { at: t, s: [], t: [], l: l, flat: flat }; return TK.decoFacts(CK, CL); };
   Object.keys(TK.fillings).forEach(function (k) { var hot = pile(k, 0, 2, 1), cold = pile(k, 90, 2, 1); ok(hot.lean >= cold.lean && hot.out >= cold.out && cold.lean < 0.09, "a cool cake stacks better: " + k); ok(TK.talkDeco(cold, 90), "words for a stack with " + k); });
   ok(pile("frosting", 0, 2, 1).lean > 0.09 && pile("frosting", 90, 2, 1).lean === 0, "warm frosting slides and cool frosting holds"); ok(pile("frosting", 90, 2, 0).lean > 0.045, "round tops wobble"); ok(pile("jam", 90, 2, 1).out > pile("jam", 90, 1, 1).out, "more weight squeezes out more");
-  CK.deco = { at: 0, s: [], t: [], l: [{ i: "glue" }, { i: "toString" }, { i: "jam", c: "x", t: 1e9 }, { i: "jam" }, { i: "jam" }], flat: "yes" }; var SL = TK.safePlan(CK).deco; ok(SL.l.length === 2 && SL.l[0].t === 90 && SL.l[0].c === "vanilla" && SL.flat === 1, "a damaged stack keeps only what it knows"); ok(TK.safeDeco({ s: [], t: [] }).l.length === 0, "an old save without layers still opens"); ok(!TK.stackOf(CK, Object.assign({}, CL, { sheet: true })), "cookies don't stack");
+  CK.deco = { at: 0, s: [], t: [], l: [{ i: "glue" }, { i: "toString" }, { i: "jam", c: "x", t: 1e9 }, { i: "jam" }, { i: "jam" }], flat: "yes" }; var SL = TK.safePlan(CK).deco; ok(SL.l.length === 2 && SL.l[0].t === TK.coolest && SL.l[0].c === "vanilla" && SL.flat === 1, "a damaged stack keeps only what it knows"); ok(TK.safeDeco({ s: [], t: [] }).l.length === 0, "an old save without layers still opens"); ok(!TK.stackOf(CK, Object.assign({}, CL, { sheet: true })), "cookies don't stack");
   done(TK.decoTalk.length + " ways to decorate, " + Object.keys(TK.toppings).length + " toppings");
 }
 if (on("engine")) {

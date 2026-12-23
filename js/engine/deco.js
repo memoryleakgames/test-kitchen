@@ -9,7 +9,7 @@
  * so a decoration still fits after the same cake rises a bit more.
  */
 (function (root) {
-  var TK = root.TK, cl = TK.cl, STEP = 30, LAST = 90;
+  var TK = root.TK, cl = TK.cl, STEP = 30, LAST = 180; // three hours brings any cake down to room temperature, even a deep one
   // both are made in a bowl by the same rules as everything else. bad: how melted it can get before it is ruined
   TK.coats = {
     frosting: { name: "Frosting", bad: 0.2, steps: [{ do: "add", what: "butter", n: 2 }, { do: "add", what: "sugar", n: 2 }, { do: "mix", speed: "fast", until: "m3" }] },

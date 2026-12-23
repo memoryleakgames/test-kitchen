@@ -28,7 +28,9 @@
     full: "Three layers is my limit. Any taller, and it would hit the lamp. Undo takes one off.",
     slip: "It is sliding! The filling melted, and now nothing is holding on.",
     ooze: "Some of the filling is leaving. The weight is pushing it out.",
-    wobble: "The top is not flat, so this one is wobbling. Try trimming the tops flat.",
+    wobble: "It leans because the tops are round. Trim them flat, and it will stand up straight.",
+    stillTops: "Cooler, but it still leans. The round tops are doing that. Trim them flat.",
+    stillSlid: "Cooler, but the filling already slid while it was hot. Take the layer off with Undo, and stack it again.",
     trim: "Trimmed flat. I got rid of the extra pieces. They were delicious.",
     untrim: "Round tops again. Please do not ask where I got them.",
     sardines: "Sardines in the middle. Nobody will know until it is too late."
