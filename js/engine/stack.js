@@ -3,7 +3,8 @@
  * and deco.flat: 1 when the round tops were trimmed off first.
  *
  * Three things can go wrong, and all three are about weight:
- *   a filling that is soft (by nature, or because the cake was warm) gets squeezed out and lets the layer above slide
+ *   a filling that is soft gets squeezed out, and if the cake was warm it also lets the layer above slide
+ *   (so every filling can make a straight cake: cool it, then trim the tops)
  *   a round top is a wobbly floor for whatever stands on it
  *   a soft, underbaked layer gives way under the ones above it
  * Fillings are cooked by the same rules as everything else: see TK.coatOn in deco.js. The list is in content/stack.js.
@@ -24,7 +25,7 @@
     var n = L.length + 1, flat = plan.deco.flat ? 1 : 0, slide = 0, warm = 0, bump = flat ? 0 : dome(look), squash = [], i;
     var gaps = L.map(function (q, k) {
       var F = TK.fillings[q.i], h = TK.coatOn(plan, q.i, q.t), above = n - 1 - k, soft = cl(F.runny + F.melts * h.melt);
-      warm = Math.max(warm, F.melts * h.melt); slide += soft * soft * above;
+      warm = Math.max(warm, F.melts * h.melt); slide += (soft * soft - F.runny * F.runny) * above; // only heat tips a stack: a filling that is runny by nature squeezes out, but stands
       return { i: q.i, shape: F.shape || "", color: F.icing ? TK.icings[q.c].color : F.color, bit: F.bit || null, soft: soft, out: cl(soft * (0.55 + 0.3 * above)) };
     });
     for (i = 0; i < n; i++) squash.push(cl((n - 1 - i) * (0.04 + 0.3 * cl(look.raw * 2))));
