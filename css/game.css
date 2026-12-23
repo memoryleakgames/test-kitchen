@@ -79,8 +79,6 @@ body:not([data-ph=gather], .pantry) #shelf, body:not([data-ph=gather], [data-ph=
 #doors svg { width: 28px; height: 28px; display: block; }
 #doors [aria-pressed=true] { background: #fff; box-shadow: inset 0 -4px 0 var(--red); }
 #gap { order: 99; }
-:is([data-door=spice], [data-door=snack], [data-door=crisper], [data-door=last]) #ing { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(84px, 150px); align-content: center; }
-[data-door=snack] #ing, [data-door=crisper] #ing { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #doors small { position: absolute; top: -4px; right: -2px; background: var(--red); color: #fff; border: 2px solid #fff; border-radius: 12px; padding: 2px 5px; font: 900 12px/1 Nunito, sans-serif; }
 #doors small:empty { display: none; }
 #doors .need { background: var(--sun); box-shadow: inset 0 0 0 4px var(--red); }
@@ -89,8 +87,8 @@ body:not([data-ph=gather], .pantry) #shelf, body:not([data-ph=gather], [data-ph=
 #ing::-webkit-scrollbar { display: none; }
 .i { display: grid; min-height: 0; border-bottom: 10px solid var(--board); box-shadow: inset 0 -3px 0 var(--ink), 0 3px 0 var(--ink), 0 9px 7px var(--under); padding: 3px 1px 0; margin-bottom: 3px; }
 .i > button { position: relative; background: none; border: 0; border-radius: 12px; padding: 1px 0 3px; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 13px; line-height: 1; }
-.i svg { width: 100%; height: 0; flex: 1 1 0; min-height: 0; display: block; } /* the picture takes what the label leaves. A percentage height overlaps the label in Safari */
-.i span, .i em { flex: none; }
+.i svg { width: var(--pic); height: var(--pic); max-width: 100%; flex: none; margin-top: auto; display: block; } /* one size on every shelf, see board() in kitchen.js */
+.i .n { flex: none; display: block; width: 100%; height: var(--text); overflow: visible; text-align: center; } .i .n span { display: block; }
 .i small, #tray small { position: absolute; top: 0; right: 2px; background: var(--red); color: #fff; border: 2px solid #fff; border-radius: 12px; padding: 3px 6px; font: 900 14px/1 Nunito, sans-serif; }
 .i em { display: none; font: 800 12px/1 Nunito, sans-serif; opacity: .8; }
 .i small:empty { display: none; }
@@ -262,7 +260,6 @@ button:disabled, .red:disabled, .hold:disabled, #tops [aria-disabled=true] { bac
 /* a short phone: smaller everything, and the recipe card replaces the chatter */
 @media (max-width: 719px) and (max-height: 760px) {
   :root { --g: 6px; }
-  #ing { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(72px, 1fr); }
   #doors button { min-height: 46px; font-size: 12px; } #doors svg { width: 24px; height: 24px; }
   .i > button { font-size: 12px; }
   #rx:not([hidden]) ~ #pip { display: none; }
@@ -292,10 +289,6 @@ button:disabled, .red:disabled, .hold:disabled, #tops [aria-disabled=true] { bac
   #rx { flex: 1 1 380px; padding: 12px 14px; }
   #rx:not([hidden]) ~ #pip { flex: 1 1 260px; }
   #shelf { width: 100%; max-width: 1200px; justify-self: center; padding: 12px; }
-  #ing { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  [data-door=fridge] #ing { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  :is([data-door=spice], [data-door=snack], [data-door=crisper]) #ing { grid-auto-rows: minmax(84px, 300px); }
-  [data-door=last] #ing { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(84px, 220px); }
   #doors { gap: 10px; padding-bottom: 10px; }
   #doors button { min-height: 58px; font-size: 18px; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 8px; }
   #doors svg { width: 42px; height: 42px; }
@@ -303,7 +296,6 @@ button:disabled, .red:disabled, .hold:disabled, #tops [aria-disabled=true] { bac
   .i > button { font-size: 16px; }
   .i em { display: block; padding-bottom: 7px; }
   .i > button:hover, #tray button:not(.all):hover { background: #fff9; }
-  .i svg { padding: 4px 0; }
   #tray { min-height: 96px; padding: 6px 12px; gap: 10px; }
   #tray button { width: 84px; height: 82px; }
   #tray svg { width: 76px; height: 76px; }
@@ -330,11 +322,6 @@ button:disabled, .red:disabled, .hold:disabled, #tops [aria-disabled=true] { bac
   .page { padding: 24px; }
 }
 @media (min-width: 1000px) and (min-height: 560px) {
-  #ing, [data-door=fridge] #ing { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-  :is([data-door=spice], [data-door=snack], [data-door=last]) #ing { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  [data-door=snack] #ing { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  [data-door=crisper] #ing { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  [data-door=breads] #ing { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #head { max-width: 1200px; width: 100%; justify-self: center; }
   [data-ph=gather] #work { grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); grid-template-areas: "head head" "shelf shelf" "tray acts"; grid-template-rows: auto minmax(0, 1fr) auto; }
   [data-ph=gather] #acts { align-self: center; }
@@ -378,13 +365,12 @@ button:disabled, .red:disabled, .hold:disabled, #tops [aria-disabled=true] { bac
   [data-ph=gather] #rx .row button { min-height: 44px; }
   #shelf { padding: 8px; }
   #doors { padding-bottom: 7px; } #doors button { min-height: 48px; font-size: 16px; } #doors svg { width: 34px; height: 34px; }
-  .i { border-bottom-width: 7px; } .i > button { font-size: 15px; } .i svg { padding: 2px 0; } .i em { padding-bottom: 3px; }
+  .i { border-bottom-width: 7px; } .i > button { font-size: 15px; } .i em { padding-bottom: 3px; }
   #was:not(.whole) canvas { height: 62px; } #was .got span:nth-child(n+3) { display: none; }
   #tray { min-height: 80px; } #tray button { width: 74px; height: 70px; } #tray svg { width: 64px; height: 64px; } #tray .all { height: 58px; }
 }
 @media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #coat > * { flex: 1 1 0; } #flav { flex: 1.4 1 0; } #flav button { min-height: 56px; } #flav i { width: 34px; height: 34px; } #icing canvas { height: 46px; } #icing button, #tops button { font-size: 15px; } #tops { flex-wrap: wrap; } #tops button { flex: 1 1 18%; height: 86px; } #tops canvas { width: 80px; height: 56px; } }
 @media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #doors { gap: 7px; } #doors button { grid-template-columns: none; align-content: center; justify-items: center; font-size: 14px; gap: 2px; min-height: 62px; padding: 3px 2px 7px; } #doors svg { width: 30px; height: 30px; } #doors small { left: 0; } }
-@media (min-width: 720px) and (max-width: 800px) and (min-height: 560px) { [data-door=fridge] #ing { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 /* a tall, layered cake gets the middle of the Taste screen to itself, and the tasters stand on both sides */
 @media (min-width: 1000px) and (min-height: 560px) {
   #res[data-high] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
@@ -393,6 +379,7 @@ button:disabled, .red:disabled, .hold:disabled, #tops [aria-disabled=true] { bac
   [data-high] #was { position: static; grid-area: 2 / 3 / 4 / 4; align-self: end; justify-self: center; margin: 0; }
 }
 @media (max-width: 479px) { #doors { flex-wrap: wrap; gap: 4px; } #doors button { flex: 1 0 22%; min-height: 40px; font-size: 12px; padding: 2px 2px 5px; border-width: 2px; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 4px; } #doors svg { width: 22px; height: 22px; } #doors small { right: auto; left: -4px; } #steps i { display: none; } #steps { gap: 3px; } #steps button { font-size: 13px; } #tops button:nth-child(n+7) { width: 98px; } }
+@media (max-width: 719px) { .i { border-bottom-width: 6px; } .i > button { font-size: 12px; } } /* five to a shelf fits, so the pictures get bigger */
 @media (max-width: 719px) and (min-height: 560px) { #acts button { padding: 5px 4px; } }
 /* short and wide: a phone on its side */
 @media (max-height: 559px) and (min-width: 560px) {
@@ -432,7 +419,6 @@ button:disabled, .red:disabled, .hold:disabled, #tops [aria-disabled=true] { bac
   #doors button { min-height: 0; padding: 0; border-width: 2px; border-radius: 9px; } #doors span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #doors svg { width: 34px; height: 34px; } #doors small { top: -2px; font-size: 11px; }
   #shelf[data-door] #ing { align-content: stretch; grid-auto-rows: auto; grid-template: repeat(2, minmax(0, 1fr)) / none; grid-auto-flow: column; grid-auto-columns: 25.500%; }
   .i { border-bottom-width: 7px; }
-  #shelf[data-door=crisper] #ing { grid-auto-columns: 33.4%; }
   .pantry #shelf[data-door] #ing { grid-auto-columns: 13.6%; }
   #tray { min-height: 54px; padding: 2px 4px; }
   #tray button { height: 46px; width: 50px; }

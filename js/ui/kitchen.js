@@ -135,11 +135,22 @@ function strayed(){const q=TK.recipes[RX.r],w=sofar(q.s.length),L=[];for(const k
 // The kitchen has four doors, and every food is behind the one where it is kept at home (`at` in foods.js). "Used lately" is a fifth, once there is something in it.
 const DOORS=TK.places.concat([['last','Used lately']]);
 $('doors').innerHTML=DOORS.map(d=>`<button id="d-${d[0]}" data-d="${d[0]}">${A.door(d[0],'aria-hidden="true"')}<span>${d[1]}</span><small></small></button>`).join('');
-$('ing').innerHTML=Object.keys(F).map(k=>`<div class="i" id="i-${k}"><button data-a="${k}">${A.icon(k,'aria-hidden="true" preserveAspectRatio="xMidYMax"')}<span>${F[k].name.replace('hm','h&shy;m')}</span><em>${F[k].scoop}</em><small></small></button></div>`).join('')+'<div class="i" id="gap" aria-hidden="true"></div>';
+$('ing').innerHTML=Object.keys(F).map(k=>`<div class="i" id="i-${k}"><button data-a="${k}">${A.icon(k,'aria-hidden="true" preserveAspectRatio="xMidYMax"')}<span class="n"><span>${F[k].name.replace('hm','h&shy;m')}</span><em>${F[k].scoop}</em></span><small></small></button></div>`).join('')+'<div class="i" id="gap" aria-hidden="true"></div>';
 const behind=(d,k)=>d==='last'?lately.includes(k):F[k].at===d;
 function openDoor(d){door=d;$('shelf').dataset.door=d;for(const k in F){const b=$('i-'+k);b.hidden=!behind(d,k);b.style.order=d==='last'?lately.indexOf(k):''}for(const q of DOORS)$('d-'+q[0]).setAttribute('aria-pressed',q[0]===d);$('ing').scrollTo(0,0);board()}
-// carry the last shelf on to the wall where the food runs out
-function board(){$('gap').style.gridColumn='';const c=getComputedStyle($('ing')),n=Object.keys(F).filter(k=>behind(door,k)).length,row=c.gridAutoFlow==='row',m=(row?c.gridTemplateColumns:c.gridTemplateRows).split(' ').length,g=(m-n%m)%m;$('gap').hidden=!g;$('gap').style.gridColumn=row?'span '+(g||1):''}
+// Every shelf shows its food at one size (--pic), whatever is on it. The fullest shelf decides: the columns that let its
+// pictures be biggest. The others get that same size and more elbow room. The gap carries the last board on to the wall.
+const MOST=Math.max(...TK.places.map(([d])=>Object.keys(F).filter(k=>F[k].at===d).length));
+function board(){const g=$('ing'),gap=$('gap');g.style.gridTemplateColumns=g.style.gridAutoRows=g.style.gridAutoColumns=gap.style.gridColumn='';const W=g.clientWidth,H=g.clientHeight;if(!W||!H)return;
+  const c=getComputedStyle(g),i=g.querySelector('.i:not([hidden])'),e=i.querySelector('em'),fs=parseFloat(getComputedStyle(i.firstChild).fontSize),n=Object.keys(F).filter(k=>behind(door,k)).length,row=c.gridAutoFlow==='row';
+  const text=Math.ceil(fs*2)+(e.offsetHeight||0)+2,lab=text+parseFloat(getComputedStyle(i).borderBottomWidth)+12,rows=(q,m)=>Math.ceil(q/m),size=m=>Math.min(W/m-8,H/rows(MOST,m)-lab);
+  let m,pic;if(row){let best=3;for(let q=4;q<=10&&W/q>fs*5.7;q++)if(size(q)>size(best))best=q;pic=Math.max(36,Math.floor(size(best)));
+    // the emptiest look comes from cells much wider or taller than their picture, or from a last board with little on it
+    m=best;if(n<MOST){let low=1e9;for(let q=2;q<=best;q++){const r=rows(n,q);if(H/r<pic+lab-1)continue;const v=Math.abs(Math.log(W/q/(H/r)))+(r*q-n)/n*1.1+(r<2&&rows(MOST,best)>1?1:0);if(v<low){low=v;m=q}}}
+    g.style.gridTemplateColumns=`repeat(${m},minmax(0,1fr))`;g.style.gridAutoRows=`minmax(${pic+lab}px,1fr)`}
+  else{const wide=parseFloat(c.gridAutoColumns);m=2;pic=Math.max(30,Math.floor(Math.min(wide/100*W-8,H/2-lab)));if(rows(n,2)*wide<100)g.style.gridAutoColumns=100/rows(n,2)+'%'}
+  $('shelf').style.setProperty('--pic',pic+'px');$('shelf').style.setProperty('--text',text+'px');const left=(m-n%m)%m;gap.hidden=!left;if(row)gap.style.gridColumn='span '+(left||1)}
+if(window.ResizeObserver)new ResizeObserver(()=>board()).observe($('shelf'));
 addEventListener('resize',()=>{board();if(ph==='deco')requestAnimationFrame(()=>deco.refresh())})
 // the little number on a door: how many scoops from behind it are already out
 function doors(nd){for(const[d]of DOORS){const b=$('d-'+d);let n=0;for(const k in F)if(d!=='last'&&F[k].at===d)n+=(tray[k]||0)+(totals[k]||0);b.querySelector('small').textContent=n||'';b.classList.toggle('need',d!==door&&d!=='last'&&nd.some(k=>F[k].at===d))}$('d-last').hidden=lately.length<3}
