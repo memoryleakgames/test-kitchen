@@ -15,6 +15,14 @@
     sardine: { name: "Sardines", color: [196, 208, 214], bit: { shape: "fish", color: [125, 147, 165] }, runny: 0.2, melts: 0.1, steps: [add("sardine", 1)] }
   };
   Object.assign(TK.decoPip, {
+    hotStack: "It just came out, and it is hot. Frost it now, let it cool, or stack another cake on top.",
+    coolStack: "It is cool. Frosting will stay put, and so will another cake on top.",
+    pick: "Pick a filling. Another cake goes on top of it.",
+    noSheet: "This is too flat to stack. Bake it in the round pan or the loaf pan, and you can add layers.",
+    noMuffins: "Muffins only come in one layer. Bake it in the round pan, and you can stack it.",
+    noFlow: "It overflowed, so there is no flat top to stack on. Use less baking powder or a bigger pan.",
+    noRaw: "The middle is still raw. Another cake would sink right in. Bake it longer first.",
+    noSoft: "This is too soft to hold up another layer. Layers need a cake from the oven.",
     layer2: "I baked another one just like it while you were busy. Up it goes.",
     layer3: "Three layers. That is as high as I can reach.",
     full: "Three layers is my limit. Any taller, and it would hit the lamp. Undo takes one off.",
