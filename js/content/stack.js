@@ -19,7 +19,7 @@
     layer3: "Three layers. That is as high as I can reach.",
     slip: "It is sliding! The filling melted, and now nothing is holding on.",
     ooze: "Some of the filling is leaving. The weight is pushing it out.",
-    wobble: "The top is round, so this one is wobbling. Try trimming the tops flat.",
+    wobble: "The top is not flat, so this one is wobbling. Try trimming the tops flat.",
     trim: "Trimmed flat. I got rid of the extra pieces. They were delicious.",
     untrim: "Round tops again. Please do not ask where I got them.",
     sardines: "Sardines in the middle. Nobody will know until it is too late."
@@ -33,7 +33,7 @@
   TK.decoTalk.splice(at("melted"), 0,
     { id: "tower", bad: 1, if: function (f) { return f.layers > 1 && f.lean > 0.09 && f.warm > 0.25; }, title: function (t) { return "The Leaning Tower of " + bare(t); }, petra: "The cake was warm. The filling melted, and melted things are slippery.", rupert: "It is leaning. I am clapping from over here, where it is safe.", mood: 0, grandma: "Quick, hand me a slice before it lands." },
     { id: "ooze", bad: 1, if: function (f) { return f.layers > 1 && f.out > 0.6; }, title: function (t, f) { return tall(f, t) + ", Leaking"; }, petra: "Too soft to hold up a cake. The weight squeezed it out.", rupert: "The filling has moved to the plate. I followed it there.", mood: 1, grandma: "The part that escapes is always the best part." },
-    { id: "wobble", bad: 1, if: function (f) { return f.layers > 1 && f.bump > 0.1 && f.lean > 0.045; }, title: function (t, f) { return tall(f, t) + ", Slightly Tilted"; }, petra: "The tops were round, and a round top makes a wobbly floor.", rupert: "I tilted my head and it looked perfect.", mood: 1, grandma: "My house leans too. I am very fond of it." });
+    { id: "wobble", bad: 1, if: function (f) { return f.layers > 1 && f.bump > 0.1 && f.lean > 0.045; }, title: function (t, f) { return tall(f, t) + ", Slightly Tilted"; }, petra: "The tops were not flat, and a bumpy top makes a wobbly floor.", rupert: "I tilted my head and it looked perfect.", mood: 1, grandma: "My house leans too. I am very fond of it." });
   TK.decoTalk.splice(at("fish"), 0,
     { id: "fishy", if: function (f) { return f.fill.sardine; }, title: function (t, f) { return tall(f, t) + " With a Secret"; }, petra: "Sardines hold up a cake quite well. I was surprised too.", rupert: "I bit into it with trust in my heart. Never again.", mood: 0, grandma: "A surprise in the middle! Oh. Oh my." });
   TK.decoTalk.splice(at("candle"), 0,

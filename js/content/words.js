@@ -42,7 +42,7 @@ var W = TK.words = {
     ketchup:['Red Alert','Ketchup is tomato, vinegar and plenty of sugar. It turns darker and stickier in the oven, but it stays ketchup.',['It is missing a burger. It is missing several things.']],
     leafy:['The Tiny Forest','Broccoli has sulfur in it, like eggs and onions do. Heat lets the smell out.',['I found a tree in my dessert. Then I found the rest of them.']],
     cinnamon:['Cinnamon Storm','Ground cinnamon is dry bark. It soaks up water and never dissolves, so too much turns gritty.',['I coughed once and it became a weather report.']],
-    crumbly:['The Crumbler','Only wheat makes gluten, the stretchy web that holds a cake together. Without wheat, it falls apart unless egg helps.',['I lifted a slice. The slice stayed where it was.']],
+    crumbly:['The Crumbler','Wheat flour makes gluten, the stretchy web that holds a cake together. Without it, a cake falls apart unless egg helps.',['I lifted a slice. The slice stayed where it was.']],
     oatmeal:['Baked Oatmeal','Oats soak up liquid and swell until they set into a soft, chewy slab. No gluten needed.',['It is breakfast with corners. I approve of the corners.']],
     mustard:['The Yellow One','Mustard keeps its tang and its color in the oven.',['Bold. Yellow. Yellow again.']],
     cheesy:['Orange Alert','Cheese powder adds salt and fat, and the puffs go soft as they soak up liquid.',['Dessert and a snack got married.']],

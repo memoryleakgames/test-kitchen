@@ -28,7 +28,7 @@
     dust: ["Thirsty", "lump"], grease: ["Shiny", "puddle"], soup: ["Runny", "puddle"], crust: ["Dried", "puddle"], raw: ["Early", "puddle"], gooey: ["Hurried", "slab"], pudding: ["Spoon", "puddle"], goo: ["Bears", "puddle"], candy: ["Crunchy", "puddle"],
     hotsugar: ["Beach", "lump"], fish: ["Seaside", "lump"], burnt: ["Dark", "slab"], dry: ["Crumbly", "slab"], flat: ["Short", "slab"], sunk: ["Dented", "slab"], overfizz: ["Overexcited", "slab"], fakeout: ["Sneaky", "slab"], volcano: ["Overflow", "slab"],
     spread: ["Holding hands", "cookies"], tough: ["Chewy", "slab"], greasy: ["Slippery", "slab"], soapy: ["Bubbles", "slab"], salty: ["Ocean", "slab"], sour: ["Puckered", "slab"], spicy: ["Fiery", "slab"], fishy: ["Birthday fish", "slab"],
-    mustard: ["Yellow", "slab"], cheesy: ["Orange", "slab"], bland: ["Boring", "slab"], sweet: ["Sticky", "slab"], lumpy: ["Unmixed", "slab"], overmixed: ["Boing", "slab"], overwhipped: ["Tired", "slab"], meringue: ["Cloud", "swirl"], whipped: ["Peaks", "swirl"],
+    mustard: ["Yellow", "slab"], cheesy: ["Orange", "slab"], bland: ["Boring", "slab"], sweet: ["Sticky", "slab"], lumpy: ["Unmixed", "slab"], overmixed: ["Springy", "slab"], overwhipped: ["Tired", "slab"], meringue: ["Cloud", "swirl"], whipped: ["Peaks", "swirl"],
     butter: ["Accident", "lump"], grainy: ["Almost", "swirl"], floppy: ["Slouchy", "swirl"], nobake: ["Ovenless", "lump"], pale: ["Sunless", "slab"], iceblock: ["Solid", "lump"], icepop: ["Slushy", "puddle"], icecream: ["Scoop", "swirl"], ketchup: ["Burger", "slab"], leafy: ["Trees", "slab"], cinnamon: ["Bark", "slab"], crumbly: ["Pieces", "slab"], oatmeal: ["Breakfast", "slab"]
   };
   TK.variants = {

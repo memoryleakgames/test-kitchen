@@ -332,8 +332,8 @@ button:disabled, .red:disabled, .hold:disabled { background: #efeaf8; border-col
   #coat { flex-direction: column; flex-wrap: nowrap; justify-content: center; gap: 12px; } #coat > * { flex: none; } #icing canvas { height: 74px; } #icing button { font-size: 17px; padding-bottom: 9px; }
   #flav { flex-wrap: wrap; } #flav button { flex: 0 0 calc(33.3% - 4px); min-height: 56px; } #flav i { width: 38px; height: 38px; } #dc { min-height: 74px; } #dc .th { height: 52px; width: 16px; } #dc b { font-size: 18px; } #dc small { font-size: 15px; }
   #tops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 50px; grid-auto-rows: minmax(62px, 1fr); align-self: center; height: 100%; max-height: 720px; box-sizing: border-box; overflow: auto; } #tops button { width: auto; height: auto; min-height: 0; font-size: 15px; } #tops :is(#tset, #tly) { min-height: 50px; max-height: 56px; font-size: 16px; } #tops #tfl { grid-column: 1 / -1; min-height: 52px; font-size: 17px; } #tops.lay #tset { grid-column: 1 / -1; } #tops canvas { width: 100%; height: 0; flex: 1 1 0; }
-  [data-ph=mix] #work { grid-template-columns: 270px minmax(0, 1fr) 270px; grid-template-areas: "head head head" "ways mid hold" "tray mid acts" "tray bar bar"; grid-template-rows: auto minmax(0, 1fr) auto auto; }
-  #ways { flex-direction: column; justify-content: flex-end; } #ways button { flex: 0 0 auto; min-height: 56px; font-size: 18px; }
+  [data-ph=mix] #work { grid-template-columns: 270px minmax(0, 1fr) 270px; grid-template-areas: "head head head" "tray mid hold" "tray mid acts" "ways bar bar"; grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  #ways button { min-height: 56px; font-size: 15px; line-height: 1.1; padding: 2px 4px; } [data-ph=mix] #barbox { min-height: 56px; display: grid; align-items: end; }
   [data-ph=mix] #tray { flex-wrap: wrap; justify-content: center; align-content: start; align-self: end; max-height: 100%; overflow: auto; }
   [data-ph=mix] #tray .all { width: 100%; height: 56px; }
   [data-ph=mix] #hold { flex-direction: column; justify-content: end; }
@@ -388,7 +388,8 @@ button:disabled, .red:disabled, .hold:disabled { background: #efeaf8; border-col
   :root { --g: 6px; }
   #work { min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
   [data-ph=gather] #work { grid-template-areas: "head shelf" "tray shelf" "acts shelf"; grid-template-rows: minmax(0, 1fr) auto auto; }
-  [data-ph=mix] #work { grid-template-areas: "head mid" "tray mid" "tray bar" "ways hold" "acts hold"; grid-template-rows: minmax(0, 1fr) 16px auto auto auto; }
+  [data-ph=mix] #work { grid-template-areas: "head mid" "tray bar" "tray hold" "acts ways"; grid-template-rows: minmax(0, 1fr) auto auto auto; }
+  [data-ph=mix] #ways button { min-height: 42px; font-size: 14px; } [data-ph=mix] #rx .row button { min-height: 28px; }
   [data-ph=cook] #work, [data-ph=bake] #work { grid-template-areas: "head range" "acts range"; grid-template-rows: minmax(0, 1fr) auto; }
   [data-ph=deco] #work { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "head cake" "coat cake" "tops cake" "acts cake"; grid-template-rows: auto minmax(0, 1fr) auto auto; }
   [data-ph=deco] #pip { display: none; }
@@ -462,3 +463,10 @@ button:disabled, .red:disabled, .hold:disabled { background: #efeaf8; border-col
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* on a short tablet the stove gives most of its height to the pot */
 @media (min-width: 900px) and (max-height: 760px) { .hob #range { padding-bottom: 34px; } .hob #set { margin-bottom: 26px; } }
+/* "Large" and "TV" text on a tablet, where the kitchen itself has no room left to grow: the words grow inside their boxes */
+@media (min-width: 720px) and (min-height: 560px) {
+  [data-big] :is(.i > button, #tops button, #ways button) { font-size: 17px; line-height: 1.05; } [data-big] .i em { font-size: 14px; } [data-big] #tops button { font-size: 15.5px; }
+  [data-big] :is(#rx p, #rx button, #tray p, #set small, #doors button, #dc small) { font-size: 18px; } [data-big] #rx h2 { font-size: 21px; }
+  [data-big] :is(#acts button, #nx button, #np, .more, #icing button, #dc b, #set span) { font-size: 19px; } [data-big] #acts .red { font-size: 26px; } [data-big] .hold { font-size: 23px; } [data-big] #bar { font-size: 17px; }
+}
+@media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { [data-big] #set span, [data-big] #set small { font-size: 16px; } }

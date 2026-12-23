@@ -50,7 +50,7 @@
   function fault(id, o, cost) { o.id = id; o.cost = cost; TK.fault(o); }
   fault("fakeout", {}, function (M) { return M.heated && M.set < 0.6 ? 34 * cl((M.brown - 0.8) / 1) : 0; });
   fault("burnt", { not: NOTBURNT }, function (M) { return cl((M.brown - 1.9) / 2.2) * 58; });
-  fault("pale", { for: BAKED }, function (M) { return cl((0.3 - M.brown) / 0.3) * 9; });
+  fault("pale", { for: BAKED }, function (M) { var gold = M.sheet ? 0.06 : 0.3; return cl((gold - M.brown) / gold) * 9; });
   fault("dry", { for: BAKED }, function (M) { return cl((M.lost - (M.sheet ? 0.5 : 0.3)) / 0.35) * 30; });
   fault("flat", { for: TALL }, function (M) { return cl((1.38 - M.lift) / 0.26) * 20; });
   fault("overfizz", { for: TALL }, function (M) { return M.gas > 1.9 ? M.fall * 48 : 0; });

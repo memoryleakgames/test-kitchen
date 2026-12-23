@@ -55,6 +55,7 @@ if (on("packs")) { // each pack recipe with one thing wrong must go wrong for th
     if (c[4]) ok(j.score >= c[4], c[0] + " is still fine: " + j.score);
   });
   TK.recipes.forEach(function (q) { var o = TK.safePlan({ steps: TK.recipeSteps(q).filter(function (x) { return !/pan|cook|flip/.test(x.do); }), o: q.o }); ok(o && o.o.pan === q.o.pan && o.o.heat === q.o.heat && o.o.min === q.o.min, "the kitchen can set up " + q.name); });
+  TK.recipes.forEach(function (q) { var j = TK.judge(TK.make({ steps: TK.recipeSteps(q).filter(function (x) { return !/pan|cook|flip/.test(x.do); }), o: q.o })), f = j.faults.filter(function (f) { return f.cost > 2.5 && TK.shades[f.id]; }); ok(!f.length, q.name + " was followed exactly, so nothing should be marked down: " + f.map(function (f) { return f.id + " " + f.cost.toFixed(1); }).join(", ")); });
   done(C.slips.length + " ways to slip up on a pack recipe");
 }
 if (on("batches") || on("cases")) { // any size of batch has a heat and a time that bakes it through.

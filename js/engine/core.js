@@ -12,7 +12,7 @@
 (function (root) {
   "use strict";
   var TK = (root.TK = root.TK || {});
-  TK.RULES_VERSION = 4; // raise when a change to the rules changes any food
+  TK.RULES_VERSION = 5; // raise when a change to the rules changes any food
 
   var STUFF = ["water", "fat", "sugar", "starch", "protein", "egg", "gel", "salt", "acid", "soda", "powder", "gas", "alkali", "rest", "gone", "juice", "frozen"]; // juice: water locked inside whole fruit or a kernel. frozen: ice
   var IX = {}; STUFF.forEach(function (k, i) { IX[k] = i; });
