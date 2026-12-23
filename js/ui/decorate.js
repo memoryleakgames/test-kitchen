@@ -11,15 +11,17 @@ window.DECORATE = K => {
   const base = document.createElement('canvas'), live = document.createElement('canvas'), deco = () => K.plan().deco, coat = () => tool in TK.coats, heat = at => TK.topHeat(K.plan(), at === undefined ? deco().at : at);
   const SOME = { butter: 1, ghee: 1, shiro: 1, salsa: 1, lime: 2, radish: 5, salt: 10, cinsugar: 16, cilantro: 9, onion: 9, chip: 5, flakes: 12, oregano: 12 }; // how many "Add some for me" puts on
   const once = k => { if (warned[k]) return; warned[k] = 1; K.say(PIP[k]); };
-  const busy = () => deco().s.length + deco().t.length;
+  const busy = () => TK.decked(deco());
 
   // ---- the buttons
   $('icing').innerHTML = Object.keys(TK.coats).map(k => `<button data-t="${k}"><canvas aria-hidden="true"></canvas><span>${TK.coats[k].name}</span></button>`).join('');
   $('flav').innerHTML = Object.keys(TK.icings).map(k => `<button data-c="${k}" aria-label="${TK.icings[k].name}" title="${TK.icings[k].name}"><i style="background:${D.css(D.pop(TK.icings[k].color))}"></i></button>`).join('');
-  $('tops').innerHTML = '<button id="tset"></button>' + Object.keys(TK.toppings).map(k => `<button data-t="${k}"><canvas aria-hidden="true"></canvas><span>${TK.toppings[k].name}</span></button>`).join('');
+  $('tops').innerHTML = '<button id="tset"></button><button id="tly"></button><button id="tfl"></button>' + Object.keys(TK.toppings).map(k => `<button data-t="${k}"><canvas aria-hidden="true"></canvas><span>${TK.toppings[k].name}</span></button>`).join('') + Object.keys(TK.fillings).map(k => `<button data-f="${k}"><canvas aria-hidden="true"></canvas><span>${TK.fillings[k].name}</span></button>`).join('');
   // the toppings come on two shelves, so nobody has to scroll past the gummy bears to find the salt
-  const shelve = k => { shelf = k; $('tset').textContent = k === 'sweet' ? 'See savory' : 'See sweet'; for (const b of document.querySelectorAll('#tops [data-t]')) b.hidden = TK.toppings[b.dataset.t].set !== k; $('tops').scrollTop = $('tops').scrollLeft = 0; picks = false; pictures(); };
-  $('tset').onclick = () => { shelve(shelf === 'sweet' ? 'savory' : 'sweet'); SND.tap(); };
+  let was = 'sweet'; // the shelf to go back to after stacking
+  const shelve = k => { if (k !== 'layers') was = k; shelf = k; $('tset').textContent = k === 'layers' ? 'Back to toppings' : k === 'sweet' ? 'See savory' : 'See sweet'; for (const b of document.querySelectorAll('#tops [data-t]')) b.hidden = TK.toppings[b.dataset.t].set !== k; for (const b of document.querySelectorAll('#tops [data-f]')) b.hidden = k !== 'layers'; $('tops').scrollTop = $('tops').scrollLeft = 0; picks = false; pictures(); };
+  $('tset').onclick = () => { shelve(shelf === 'layers' ? was : shelf === 'sweet' ? 'savory' : 'sweet'); panel(); SND.tap(); };
+  $('tly').onclick = () => { shelve('layers'); panel(); SND.tap(); document.querySelector('#tops [data-f]').focus({ preventScroll: true }); };
   function pictures() { // each button shows the real thing, in the flavor you picked
     for (const b of document.querySelectorAll('#icing button, #tops [data-t]')) {
       const k = b.dataset.t, p = b.firstChild; if (!p.clientWidth || picks && k !== 'dollop' && !(k in TK.coats)) continue; const [g, w, h] = K.fit(p), F = TK.toppings[k], col = TK.icings[icing].color;
@@ -27,22 +29,35 @@ window.DECORATE = K => {
       const q = h * { candle: .16, cherry: .27, dollop: .3, bits: .36, bear: .3, fish: .25, tree: .4, pillow: .36, berry: .42, drop: .4, specks: .36, pat: .46, gloss: .44, spoonful: .42, leaf: .4, dice: .36, round: .5, wedge: .48, chip: .42 }[F.shape]; if (F.many) { for (let i = 0; i < 6; i++) D.piece(g, { shape: F.shape, color: k === 'salt' ? [176, 190, 226] : F.color, melt: 0, brown: 0, heat: 70 }, i, w / 2 + (i % 3 - 1) * w * .22, h * (i < 3 ? .36 : .68), h * .2, i, h / 13); continue; }
       D.piece(g, { shape: F.shape, color: k === 'dollop' ? col : F.color, melt: 0, brown: 0, heat: 70 }, 0, w / 2, h * { candle: .94, cherry: .66, dollop: .74, bear: .56 }[F.shape] || h / 2, q, 0, h / 13);
     }
+    if (shelf === 'layers') for (const b of document.querySelectorAll('#tops [data-f]')) { // a little sandwich of each
+      const F = TK.fillings[b.dataset.f], p = b.firstChild; if (!p.clientWidth) continue; const [g, w, h] = K.fit(p), W = Math.min(w * .8, h * 1.7), x = (w - W) / 2, y = h * .5, s = h * .16, col = F.icing ? TK.icings[icing].color : F.color, bar = (yy, hh, r, k) => { g.beginPath(); g.roundRect(x - (k ? W * .04 : 0), yy, W + (k ? W * .08 : 0), hh, r); g.fillStyle = D.css(k || [226, 158, 82]); g.fill(); g.strokeStyle = D.INK; g.lineWidth = 2; g.stroke(); };
+      bar(y - s - h * .27, h * .27, h * .07); bar(y + s, h * .27, h * .07); bar(y - s, s * 2, s * .9, D.pop(col)); if (F.bit) for (let i = 0; i < 3; i++) D.piece(g, { shape: F.bit.shape, color: F.bit.color, melt: 0, brown: 0, heat: 70, soft: 0 }, i * 3 + 1, w / 2 + (i - 1) * W * .3, y, h * (F.bit.shape === 'fish' ? .1 : .13), 0, h / 14);
+    }
     picks = true;
   }
   function panel() {
     const d = deco(), T = Math.round(heat()), ice = T < 60; for (const b of document.querySelectorAll('#icing button, #tops [data-t]')) b.setAttribute('aria-pressed', b.dataset.t === tool); for (const b of $('flav').children) b.setAttribute('aria-pressed', b.dataset.c === icing);
     $('dc').innerHTML = `<i class="th"><u style="height:${Math.max(6, Math.min(100, (T - 20) / 1.6))}%;background:${T > 115 ? '#e5383b' : T > 95 ? '#ff9a2e' : '#4aa8ee'}"></u></i><span><b>${T}°F, ${dish.frost > .3 ? 'frozen' : ice ? 'cold' : T > 115 ? 'hot' : T > 95 ? 'warm' : 'cool'}</b><small>${ice || T < 76 || d.at >= TK.coolest ? T > 95 ? 'Cool as it gets' : shelf === 'sweet' ? 'Ready to frost' : 'Ready to top' : 'Let it cool 30 min'}</small></span>`; $('dc').disabled = ice || T < 76 || d.at >= TK.coolest;
-    $('dy').textContent = coat() ? (tool === 'frosting' ? 'Frost it for me' : 'Drizzle it for me') : 'Add some for me'; $('du').disabled = !hist.length; $('dw').disabled = !busy();
+    $('dy').textContent = coat() ? (tool === 'frosting' ? 'Frost it for me' : 'Drizzle it for me') : 'Add some for me'; const can = TK.stacks(dish), L = (d.l || []).length, top = L >= TK.mostLayers - 1; $('tly').hidden = !can || shelf === 'layers'; $('tops').classList.toggle('lay', $('tly').hidden); $('tly').textContent = L ? `Layers: ${L + 1}` : 'Add a layer'; $('tfl').hidden = shelf !== 'layers'; $('tfl').textContent = 'Trim the tops flat'; $('tfl').setAttribute('aria-pressed', !!d.flat); for (const b of document.querySelectorAll('#tops [data-f]')) b.disabled = top; $('du').disabled = !hist.length; $('dw').disabled = !busy();
   }
-  $('icing').onclick = $('tops').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tool = b.dataset.t; panel(); };
+  $('icing').onclick = $('tops').onclick = e => { const f = e.target.closest('[data-f]'); if (f) return heapOn(f.dataset.f); if (e.target.closest('#tfl')) return trim(); const b = e.target.closest('[data-t]'); if (!b) return; tool = b.dataset.t; panel(); };
   $('flav').onclick = e => { const b = e.target.closest('button'); if (!b) return; icing = b.dataset.c; if (!coat() && tool !== 'dollop') tool = 'frosting'; pictures(); panel(); };
   $('dc').onclick = () => { const d = deco(); d.at = Math.min(TK.coolest, d.at + TK.coolStep); SND.wash(); const T = heat(); touched(); K.say(T < 96 ? PIP.cool : PIP.cooler); if ($('dc').disabled) $('dy').focus({ preventScroll: true }); };
-  $('du').onclick = () => { const h = hist.pop(); if (!h) return; const d = deco(); d.s.length = h[0]; d.t.length = h[1]; born.length = h[0]; SND.back(); touched(); if (!hist.length) $('dy').focus({ preventScroll: true }); };
-  $('dw').onclick = () => { const d = deco(); d.s = []; d.t = []; born = []; hist = []; warned = {}; SND.wash(); touched(); K.say(PIP.wipe); $('dy').focus({ preventScroll: true }); };
+  $('du').onclick = () => { const h = hist.pop(); if (!h) return; const d = deco(), high = (d.l || []).length !== h.l.length || d.flat !== h.flat; Object.assign(d, h); born = d.s.map(() => -9); SND.back(); if (high) pile(); touched(); if (!hist.length) $('dy').focus({ preventScroll: true }); };
+  $('dw').onclick = () => { const d = deco(); const one = !(d.l || []).length && !d.flat; d.s = []; d.t = []; d.l = []; d.flat = 0; born = []; hist = []; warned = {}; if (!one) pile(); SND.wash(); touched(); K.say(PIP.wipe); $('dy').focus({ preventScroll: true }); };
   function touched() { last = ''; panel(); K.changed(); }
 
   // ---- putting things on
-  const mark = () => { hist.push([deco().s.length, deco().t.length]); if (hist.length > 80) hist.shift(); };
+  const mark = () => { const d = deco(); hist.push({ s: d.s.slice(), t: d.t.slice(), l: (d.l || []).slice(), flat: d.flat ? 1 : 0 }); if (hist.length > 80) hist.shift(); };
+  // ---- stacking. The same cake again, on top of a filling. What was on the old top is now under the new layer
+  let fall = null; // the new layer on its way down: { t, S }
+  function pile(drop) { const S = TK.stackOf(K.plan(), dish), { stack, ...bare } = dish; dish = S ? { ...bare, stack: S } : bare; K.stack(S); place = null; last = ''; fall = S && drop && !K.calm() ? { t: 0, S } : null; }
+  function heapOn(i) {
+    const d = deco(); d.l = d.l || []; if (!TK.stacks(dish) || d.l.length >= TK.mostLayers - 1) return; mark(); const H = D.high(dish), f = D.front(dish) + .02; d.l.push({ i, c: icing, t: d.at }); pile(true); const k = H / D.high(dish);
+    d.s = d.s.filter(s => s.p.every((v, j) => j % 2 === 0 || v < f)).map(s => ({ ...s, p: s.p.map((v, j) => j % 2 ? r3(v * k) : v) })); d.t = d.t.filter(t => t.r || t.y < f).map(t => ({ ...t, y: r3(t.y * k) })); born = d.s.map(() => -9);
+    SND.pour('wet'); touched(); const S = dish.stack, g = Math.max(...S.gaps.map(q => q.out)); K.say(S.warm > .4 && Math.abs(S.lean) > .05 ? PIP.slip : g > .55 ? PIP.ooze : S.bump > .1 && S.lean ? PIP.wobble : i === 'sardine' ? PIP.sardines : S.n > 2 ? PIP.layer3 : PIP.layer2); if ($('tops').querySelector('[data-f]').disabled) $('tset').focus({ preventScroll: true });
+  }
+  function trim() { if (!TK.stacks(dish)) return; const d = deco(); mark(); d.flat = d.flat ? 0 : 1; pile(); SND.saw('soft'); touched(); K.say(d.flat ? PIP.trim : PIP.untrim); }
   function aim(x, y) { // the nearest spot on the dish or its plate
     x = Math.max(-14.4, Math.min(14.4, x)); let r = D.reach(dish, x); while (!r && Math.abs(x) > 1) { x *= .97; r = D.reach(dish, x); } return { x, y: Math.max(r.lo, Math.min(r.hi, y)), on: r.on && y > -.2 };
   }
@@ -59,7 +74,7 @@ window.DECORATE = K => {
   PIP.none = ''; const talk = K.say; K.say = t => t && talk(t);
   $('dy').onclick = () => {
     const H = D.high(dish), spots = (D.FORMS[dish.form] || {}).spots, kind = dish.sheet || spots ? 'sheet' : dish.form === 'solid' ? 'slab' : 'blob', cookies = spots ? spots(dish) : D.SIX.map(q => [q[0], q[1] + 1.9]);
-    if (coat()) { if (full()) return K.say(PIP.many); const L = TK.neat(tool, { kind, tall: H, front: D.front(dish), cookies }); mark(); const n = L.length; L.forEach((p, i) => { for (let j = 0; j < p.length; j += 2) { const a = aim(p[j], p[j + 1] * H); p[j] = r2(a.x); p[j + 1] = r3(a.y / H); } deco().s.push({ k: tool, c: icing, t: deco().at, p }); born.push(tick + (K.calm() ? 0 : i * .12)); }); SND.pour('wet'); line = deco().s[deco().s.length - 1]; end(); last = ''; return n; }
+    if (coat()) { if (full()) return K.say(PIP.many); const L = TK.neat(tool, { kind, tall: H, front: D.front(dish), layers: dish.stack ? dish.stack.n : 1, cookies }); mark(); const n = L.length; L.forEach((p, i) => { for (let j = 0; j < p.length; j += 2) { const a = aim(p[j], p[j + 1] * H); p[j] = r2(a.x); p[j + 1] = r3(a.y / H); } deco().s.push({ k: tool, c: icing, t: deco().at, p }); born.push(tick + (K.calm() ? 0 : i * .12)); }); SND.pour('wet'); line = deco().s[deco().s.length - 1]; end(); last = ''; return n; }
     if (deco().t.length >= 90) return K.say(PIP.many); mark(); const f = D.front(dish) * H, R = D.rng(deco().t.length * 31 + 7), own = D.FORMS[dish.form], n = SOME[tool] || (tool === 'candle' ? 5 : tool === 'sardine' || tool === 'broccoli' ? 3 : tool === 'sprinkles' ? 18 : 7);
     if (own) { const A = own.area(dish), at0 = deco().t.length; for (let i = 0; i < n; i++) { const a = (i + at0) * 2.4, q = n === 1 ? (at0 ? .55 : 0) : Math.sqrt((i + .5) / n) * .8; if (spots) { const s = cookies[(i + at0 + 2) % 3], m = n > 3 ? 1.9 : 0; drop(s[0] + Math.cos(a) * q * m, s[1] + Math.sin(a) * q * m * .5, true); } else drop(Math.cos(a) * q * A.hw, A.y + Math.sin(a) * q * A.b, true); } }
     else for (let i = 0; i < n; i++) if (kind === 'sheet') { const q = cookies[(i * 5 + 4) % 6]; drop(q[0] + (n > 6 ? (R() - .5) * 4 : 0), q[1] + (n > 6 ? (R() - .5) * 1.4 : 0), true); } else { const u = n > 1 ? 2 * i / (n - 1) - 1 : 0, x = kind === 'slab' ? u * (n < 6 ? 6.4 : 7.6) : u * 5, r = D.reach(dish, x), lo = kind === 'slab' ? f + .3 : r.hi * .45; drop(x + (n > 7 ? R() - .5 : 0), lo + (r.hi - lo) * (tool === 'sprinkles' ? R() : tool === 'candle' ? .35 : i % 2 ? .25 : .7), true); }
@@ -67,19 +82,23 @@ window.DECORATE = K => {
   };
   // a finger, a pen or the mouse. More than one finger can't draw, so a resting hand does no harm
   const el = $('cake'); let held = null;
-  const at = e => [(e.clientX - place.X) / place.z, (place.Y - e.clientY) / place.z];
+  const at = e => { const y = (place.Y - e.clientY) / place.z; return [(e.clientX - place.X) / place.z - y * D.leanOf(dish), y]; };
   el.onpointerdown = e => { if (e.button || held !== null || !place) return; held = e.pointerId; el.setPointerCapture(held); const [x, y] = at(e); if (coat()) begin(x, y); else { mark(); drop(x, y); } };
   el.onpointermove = e => { if (e.pointerId !== held) return; for (const q of e.getCoalescedEvents ? e.getCoalescedEvents().concat(e) : [e]) { const [x, y] = at(q); if (line) more(x, y); else if (!coat() && deco().t.length && !TK.toppings[tool].odd && tool !== 'candle') { const t = deco().t[deco().t.length - 1], gap = TK.toppings[tool].many ? 1.6 : tool === 'sprinkles' ? 1.3 : 2.1; if (!t.r && Math.hypot(t.x - x, t.y * D.high(dish) - y) > gap) drop(x, y); } } };
   el.onpointerup = el.onpointercancel = el.onlostpointercapture = e => { if (e.pointerId !== held) return; held = null; if (line) end(); else { panel(); K.changed(); } };
 
   return {
     // look: the finished dish without its decorations
-    enter(look) { dish = { ...look, deco: null }; const P = K.plan(), d = P.deco = P.deco || { at: 0, s: [], t: [] }; d.at = Math.max(0, ...d.s.map(q => q.t), ...d.t.map(q => q.t)); const own = D.FORMS[dish.form], g = K.garnish(), sweet = !own || /flan|sticks|muffins/.test(dish.form), fruity = K.fruity(); tool = g || (own && fruity ? 'sprinkles' : sweet ? 'frosting' : 'salt'); shelve(TK.toppings[tool] ? TK.toppings[tool].set : 'sweet'); born = d.s.map(() => -9); hist = []; line = null; held = null; warned = {}; last = ''; place = null; const T = heat(); talk(busy() ? PIP.back : own && dish.form !== 'muffins' ? (g ? `Many people finish this one with ${TK.toppings[g].name.toLowerCase()}. You are allowed to have other ideas.` : 'Many people serve this one plain. You are allowed to have other ideas.') : T < 60 ? dish.frost > .3 ? PIP.cold : PIP.chilly : T > 115 ? PIP.hot : T > 95 ? PIP.warm : PIP.cool); panel(); },
+    enter(look) { dish = { ...look, deco: null }; const P = K.plan(), d = P.deco = P.deco || { at: 0, s: [], t: [], l: [], flat: 0 }; d.at = Math.max(0, ...d.s.map(q => q.t), ...d.t.map(q => q.t), ...(d.l || []).map(q => q.t)); if (!TK.stacks(dish)) d.l = []; { const S = TK.stackOf(P, dish); delete dish.stack; if (S) dish.stack = S; K.stack(S); fall = null; } const own = D.FORMS[dish.form], g = K.garnish(), sweet = !own || /flan|sticks|muffins/.test(dish.form), fruity = K.fruity(); tool = g || (own && fruity ? 'sprinkles' : sweet ? 'frosting' : 'salt'); shelve(TK.toppings[tool] ? TK.toppings[tool].set : 'sweet'); born = d.s.map(() => -9); hist = []; line = null; held = null; warned = {}; last = ''; place = null; const T = heat(); talk(busy() ? PIP.back : own && dish.form !== 'muffins' ? (g ? `Many people finish this one with ${TK.toppings[g].name.toLowerCase()}. You are allowed to have other ideas.` : 'Many people serve this one plain. You are allowed to have other ideas.') : T < 60 ? dish.frost > .3 ? PIP.cold : PIP.chilly : T > 115 ? PIP.hot : T > 95 ? PIP.warm : PIP.cool); panel(); },
     refresh() { picks = false; pictures(); last = ''; place = null; },
     leave() { if (line) end(); held = null; const P = K.plan(); if (P.deco && !busy()) delete P.deco; },
     tool(k) { tool = k; panel(); },
     draw(c, cv, w, h, dt, put) { // put(ctx, food) draws the plate and the food, and says where the food stands
       tick += dt; const sized = [cv.width, cv.height, w, h].join(), k = sized + JSON.stringify(put(null)); if (base.key !== k || base.of !== dish) { base.key = k; base.of = dish; for (const q of [base, live]) { q.width = cv.width; q.height = cv.height; } const b = base.getContext('2d'); b.scale(cv.width / w, cv.height / h); place = put(b, dish); last = ''; }
+      if (fall) { // the new layer comes down, lands, and only then starts to slide
+        fall.t += dt; const a = Math.min(1, fall.t / .5), g = Math.max(0, Math.min(1, (fall.t - .55) / 1.6)), e = g * g * (3 - 2 * g), end = fall.t > 2.2 || (a === 1 && Math.abs(fall.S.lean) < .01 && fall.S.gaps.every(q => q.out < .15)); if (a === 1 && !fall.hit) { fall.hit = 1; SND.pour('chunk'); }
+        const now = end ? dish : { ...dish, stack: { ...fall.S, air: 5 * (1 - a * a), grow: e } }, b = base.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, base.width, base.height); b.scale(cv.width / w, cv.height / h); put(b, now); last = ''; if (end) fall = null; else { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(base, 0, 0); c.restore(); return; }
+      }
       const d = deco(); if (!d) return; const going = born.some((t, i) => tick - t < 2.7 && d.s[i]);
       if (!last || going || line) { last = 'x'; const g = live.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, live.width, live.height); g.scale(cv.width / w, cv.height / h); if (busy()) D.dress(g, { ...dish, deco: TK.dress(K.plan()) }, place.X, place.Y, place.z, i => { const t = K.calm() ? 1 : Math.max(0, Math.min(1, (tick - born[i] - .2) / 2.4)); return t * t * (3 - 2 * t); }); }
       c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(base, 0, 0); c.drawImage(live, 0, 0); c.restore();

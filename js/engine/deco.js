@@ -1,7 +1,7 @@
 /* Decorating: what happens to frosting, drizzle and toppings after the food comes out.
  * It keeps no score. The dish is judged on its own, and the topping gets its own remarks (see content/deco.js).
  *
- * A plan may carry deco: { at, s, t }
+ * A plan may carry deco: { at, s, t }, plus l and flat for stacked layers (see stack.js)
  *   at  minutes the food has cooled on the counter so far
  *   s   strokes, in the order they went on: { k: "frosting"|"drizzle", c: icing id, t: minutes cooled when it went on, p: [x, y, x, y...] }
  *   t   toppings: { i: topping id, x, y, t, c: icing id, r: 1 if it rolled off }
@@ -26,7 +26,7 @@
     var k = JSON.stringify([plan.steps, plan.o]), id = kind + at; if (k !== key) { key = k; kept = {}; }
     if (kept[id]) return kept[id];
     var s = cooled(plan, at), T = base(s).zones[0].T, m = 0;
-    s.run({ do: "bowl", id: "coat" }); TK.coats[kind].steps.forEach(function (q) { s.run(q); });
+    s.run({ do: "bowl", id: "coat" }); (TK.coats[kind] || TK.fillings[kind]).steps.forEach(function (q) { s.run(q); });
     s.run({ do: "top" }); s.run({ do: "cook", tool: "counter", min: 15 });
     s.food[0].zones.forEach(function (z) { m += z.melt * z.d; });
     return (kept[id] = { T: T, melt: cl(m) });
@@ -43,9 +43,10 @@
   };
   // the same thing in numbers, for the tasters and the dares
   TK.decoFacts = function (plan, look) {
-    var d = plan.deco; if (!d || !(d.s.length + d.t.length)) return null;
-    var f = { dish: look.dish || "", frosting: 0, drizzle: 0, melt: 0, run: 0, n: d.t.length, rolled: 0, has: {}, T: 0, sunk: look.form === "pool" && !look.blobs && !look.frost ? 1 : 0 };
+    var d = plan.deco, k = TK.stackOf(plan, look); if (k && k.n < 2) k = null; if (!d || !k && !(d.s.length + d.t.length)) return null;
+    var f = { layers: k ? k.n : 1, lean: k ? Math.abs(k.lean) : 0, bump: k ? k.bump : 0, warm: k ? k.warm : 0, out: 0, fill: {}, dish: look.dish || "", frosting: 0, drizzle: 0, melt: 0, run: 0, n: d.t.length, rolled: 0, has: {}, T: 0, sunk: look.form === "pool" && !look.blobs && !look.frost ? 1 : 0 };
     d.s.forEach(function (q) { var h = TK.coatOn(plan, q.k, q.t); f[q.k] += q.p.length / 2; if (q.k === "frosting") f.melt = Math.max(f.melt, h.melt); else f.run = Math.max(f.run, h.melt); if (h.T > f.T) f.T = h.T; });
+    if (k) k.gaps.forEach(function (g) { f.out = Math.max(f.out, g.out); f.fill[g.i] = 1; });
     d.t.forEach(function (q) { f.has[q.i] = (f.has[q.i] || 0) + 1; if (q.r) f.rolled++; });
     f.melted = f.frosting > 0 && f.melt > TK.coats.frosting.bad; f.ran = f.drizzle > 0 && f.run > TK.coats.drizzle.bad;
     return f;
@@ -65,20 +66,24 @@
     }
     if (shape.kind === "blob") { for (i = 0; i <= 10; i++) put((kind === "frosting" ? 5 : 6.5) * (i / 5 - 1), 0.5 + (i % 2 ? 0.2 : -0.14)); return [p]; }
     if (kind === "drizzle") { for (i = 0; i <= 16; i++) put(-8.8 + 17.6 * i / 16, i % 2 ? 0.95 : f * (0.62 + 0.16 * ((i / 2) % 2))); return [p]; }
-    [f + (1 - f) * 0.86, f + (1 - f) * 0.4, f * 0.94, f * 0.6, f * 0.26].forEach(function (y, row) {
+    var rows = [f + (1 - f) * 0.86, f + (1 - f) * 0.4, f * 0.94, f * 0.6, f * 0.26], side = f * T; // a stack has a taller side to cover
+    if (shape.layers > 1) { rows.length = 2; var many = Math.ceil((side - 1.8) / 2.2); for (i = 0; i <= many; i++) rows.push((side - 0.4 - (side - 1.8) * i / many) / T); }
+    rows.forEach(function (y, row) {
       var w = y > f ? 8.8 : 8.5; p = [];
       for (i = 0; i <= 12; i++) put((row % 2 ? -1 : 1) * (-w + 2 * w * i / 12), y + 0.018 * (i % 2 ? 1 : -1)); out.push(p);
     });
     return out;
   };
 
+  TK.decked = function (d) { return d ? d.s.length + d.t.length + (d.l || []).length + (d.flat ? 1 : 0) : 0; }; // how much is on it
   // keeps only what this version knows, so an old or edited save can't break the kitchen
   TK.safeDeco = function (d) {
     if (!d || !Array.isArray(d.s) || !Array.isArray(d.t)) return null;
     function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
     function num(v, a) { return typeof v === "number" && v >= -a && v <= a; }
     function at(v) { return Math.min(LAST, Math.max(0, Math.round((+v || 0) / STEP) * STEP)); }
-    return { at: at(d.at),
+    var l = Array.isArray(d.l) ? d.l.filter(function (q) { return q && has(TK.fillings, q.i); }).slice(0, TK.mostLayers - 1).map(function (q) { return { i: q.i, c: has(TK.icings, q.c) ? q.c : "vanilla", t: at(q.t) }; }) : [];
+    return { at: at(d.at), l: l, flat: d.flat ? 1 : 0,
       s: d.s.filter(function (q) { return q && has(TK.coats, q.k) && has(TK.icings, q.c) && Array.isArray(q.p) && q.p.length > 1 && q.p.length <= 400 && q.p.length % 2 === 0 && q.p.every(function (v) { return num(v, 20); }); }).slice(0, 60).map(function (q) { return { k: q.k, c: q.c, t: at(q.t), p: q.p }; }),
       t: d.t.filter(function (q) { return q && has(TK.toppings, q.i) && num(q.x, 20) && num(q.y, 20); }).slice(0, 90).map(function (q) { return { i: q.i, c: has(TK.icings, q.c) ? q.c : "vanilla", x: q.x, y: q.y, t: at(q.t), r: q.r ? 1 : 0 }; }) };
   };

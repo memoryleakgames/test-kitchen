@@ -15,5 +15,6 @@
 | Popcorn pops at about 356°F, and the pop comes from water in the kernel | [Virot and Ponomarenko, 2015](https://hal-polytechnique.archives-ouvertes.fr/hal-01178414). How many pop is TUNED |
 | Fresh pineapple keeps gelatin from setting; canned doesn't, because canning heats it | [Scientific American](https://www.scientificamerican.com/article/bring-science-home-fruit-gelatin/), [McGill](https://www.mcgill.ca/oss/article/general-science-you-asked/why-cant-i-use-fresh-pineapple-make-jell-o) |
 | Cheese melting, fruit leaking, raisins plumping, ice chilling the bowl | General food science, amounts TUNED in `rules/more.js` |
+| Layers slide when a filling is warm, round tops wobble, more weight squeezes out more | General baking practice (cool the cake, level the tops). How far each filling softens comes from cooking it with the same rules; how runny it is and how far it leans is TUNED in `engine/stack.js` and `content/stack.js` |
 
-Bent on purpose: gelatin is bloomed and dissolved for you, a second at the mixer counts as a quarter minute, the freezer works faster than a real one, "Unmix it" exists, and an oven is hot the moment you pick a temperature.
+Bent on purpose: the extra layers are free and appear already baked, gelatin is bloomed and dissolved for you, a second at the mixer counts as a quarter minute, the freezer works faster than a real one, "Unmix it" exists, and an oven is hot the moment you pick a temperature.

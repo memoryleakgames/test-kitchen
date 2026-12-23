@@ -133,7 +133,7 @@ button:disabled, .red:disabled, .hold:disabled { background: #efeaf8; border-col
 #icing, #flav { display: flex; gap: 5px; } #icing button, #flav button { flex: 1 1 0; }
 #icing button, #tops button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 4px 5px; font-size: 13px; line-height: 1; }
 #icing canvas { width: 100%; height: 34px; } #tops canvas { width: 54px; height: 44px; }
-#tops #tset { background: #e9f8ff; font-size: 14px; line-height: 1.05; }
+#tops :is(#tset, #tly, #tfl) { background: #e9f8ff; font-size: 14px; line-height: 1.05; } #tops #tly { background: #ffe3f1; } #tops #tfl[aria-pressed=true] { background: var(--sun); }
 #coat [aria-pressed=true], #tops [aria-pressed=true] { background: var(--sun); box-shadow: inset 0 0 0 3px var(--red); }
 #flav { flex: 1 0 100%; } #flav button { padding: 3px; display: grid; place-items: center; } #flav i { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--ink); }
 #dc { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: left; } #dc span { display: grid; gap: 2px; } #dc small { font-size: 13px; } #dc:disabled { background: #eaf8ff; border-color: var(--ink); color: var(--ink); }
@@ -331,7 +331,7 @@ button:disabled, .red:disabled, .hold:disabled { background: #efeaf8; border-col
   [data-ph=deco] #acts { max-width: 1060px; }
   #coat { flex-direction: column; flex-wrap: nowrap; justify-content: center; gap: 12px; } #coat > * { flex: none; } #icing canvas { height: 74px; } #icing button { font-size: 17px; padding-bottom: 9px; }
   #flav { flex-wrap: wrap; } #flav button { flex: 0 0 calc(33.3% - 4px); min-height: 56px; } #flav i { width: 38px; height: 38px; } #dc { min-height: 74px; } #dc .th { height: 52px; width: 16px; } #dc b { font-size: 18px; } #dc small { font-size: 15px; }
-  #tops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 50px; grid-auto-rows: minmax(62px, 1fr); align-self: center; height: 100%; max-height: 720px; box-sizing: border-box; overflow: auto; } #tops button { width: auto; height: auto; min-height: 0; font-size: 15px; } #tops #tset { grid-column: 1 / -1; min-height: 52px; max-height: 56px; font-size: 17px; } #tops canvas { width: 100%; height: 0; flex: 1 1 0; }
+  #tops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 50px; grid-auto-rows: minmax(62px, 1fr); align-self: center; height: 100%; max-height: 720px; box-sizing: border-box; overflow: auto; } #tops button { width: auto; height: auto; min-height: 0; font-size: 15px; } #tops :is(#tset, #tly) { min-height: 50px; max-height: 56px; font-size: 16px; } #tops #tfl { grid-column: 1 / -1; min-height: 52px; font-size: 17px; } #tops.lay #tset { grid-column: 1 / -1; } #tops canvas { width: 100%; height: 0; flex: 1 1 0; }
   [data-ph=mix] #work { grid-template-columns: 270px minmax(0, 1fr) 270px; grid-template-areas: "head head head" "ways mid hold" "tray mid acts" "tray bar bar"; grid-template-rows: auto minmax(0, 1fr) auto auto; }
   #ways { flex-direction: column; justify-content: flex-end; } #ways button { flex: 0 0 auto; min-height: 56px; font-size: 18px; }
   [data-ph=mix] #tray { flex-wrap: wrap; justify-content: center; align-content: start; align-self: end; max-height: 100%; overflow: auto; }
@@ -374,6 +374,13 @@ button:disabled, .red:disabled, .hold:disabled { background: #efeaf8; border-col
 @media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #coat > * { flex: 1 1 0; } #flav { flex: 1.4 1 0; } #flav button { min-height: 56px; } #flav i { width: 34px; height: 34px; } #icing canvas { height: 46px; } #icing button, #tops button { font-size: 15px; } #tops { flex-wrap: wrap; } #tops button { flex: 1 1 18%; height: 86px; } #tops canvas { width: 80px; height: 56px; } }
 @media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #doors { gap: 7px; } #doors button { grid-template-columns: none; align-content: center; justify-items: center; font-size: 14px; gap: 2px; min-height: 62px; padding: 3px 2px 7px; } #doors svg { width: 30px; height: 30px; } #doors small { left: 0; } }
 @media (min-width: 720px) and (max-width: 800px) and (min-height: 560px) { [data-door=fridge] #ing { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* a tall, layered cake gets the middle of the Taste screen to itself, and the tasters stand on both sides */
+@media (min-width: 1000px) and (min-height: 560px) {
+  #res[data-high] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  [data-high] #back2 { grid-area: 1 / 1 / 2 / -1; } [data-high] #say { grid-area: 2 / 2; align-self: start; } [data-high] #dish { grid-area: 3 / 2; } [data-high] #nx0 { grid-area: 4 / 1 / 5 / -1; }
+  [data-high] #tas { display: contents; } [data-high] .t { align-self: start; } [data-high] .t:nth-child(1), [data-high] .t:nth-child(2) { grid-area: 2 / 1 / 4 / 2; } [data-high] .t:nth-child(2) { align-self: end; } [data-high] .t:nth-child(3) { grid-area: 2 / 3 / 4 / 4; }
+  [data-high] #was { position: static; grid-area: 2 / 3 / 4 / 4; align-self: end; justify-self: center; margin: 0; }
+}
 @media (max-width: 479px) { #doors { flex-wrap: wrap; gap: 4px; } #doors button { flex: 1 0 22%; min-height: 40px; font-size: 12px; padding: 2px 2px 5px; border-width: 2px; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 4px; } #doors svg { width: 22px; height: 22px; } #doors small { right: auto; left: -4px; } #steps i { display: none; } #steps { gap: 3px; } #steps button { font-size: 13px; } #tops button:nth-child(n+7) { width: 98px; } }
 @media (max-width: 719px) and (min-height: 560px) { #acts button { padding: 5px 4px; } }
 /* short and wide: a phone on its side */
@@ -387,7 +394,7 @@ button:disabled, .red:disabled, .hold:disabled { background: #efeaf8; border-col
   [data-ph=deco] #pip { display: none; }
   #coat { gap: 4px; align-content: center; flex-wrap: nowrap; } #coat > * { flex: 1 1 0; } #dc { min-height: 40px; padding: 0 4px; gap: 4px; line-height: 1; } #dc .th { height: 30px; } #dc b { font-size: 13px; } #dc small { font-size: 11px; }
   #icing, #flav { gap: 2px; } #flav { flex: 1.5 1 0; align-items: center; } #flav button { min-height: 40px; padding: 0; border-width: 2px; } #flav i { width: 20px; height: 20px; } #icing button { min-height: 40px; font-size: 11px; padding: 0 2px 2px; } #icing canvas { height: 24px; }
-  #tops button { width: 62px; height: 54px; font-size: 11px; min-height: 0; } #tops canvas { width: 46px; height: 32px; } #tops button:nth-child(n+7) { width: 82px; }
+  #tops button { width: 62px; height: 54px; font-size: 11px; min-height: 0; } #tops canvas { width: 46px; height: 32px; } #tops button:nth-child(n+8) { width: 82px; }
   #head { align-content: start; gap: 5px; overflow: hidden; }
   #steps button, #mb { min-height: 36px; font-size: 14px; gap: 3px; padding: 2px 3px; }
   #steps i { display: none; }

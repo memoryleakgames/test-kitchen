@@ -19,7 +19,7 @@
     });
     var deco = p.deco && TK.safeDeco(p.deco), heat = TK.heat(p.o.heat) ? p.o.heat : "medium", pans = TK.pansFor(heat), times = TK.timesFor(heat);
     var out = { steps: steps, o: { pan: pans.indexOf(p.o.pan) >= 0 ? p.o.pan : pans[0], heat: heat, min: times.indexOf(p.o.min) >= 0 ? p.o.min : times[times.length >> 1] } };
-    if (deco && deco.s.length + deco.t.length) out.deco = deco;
+    if (TK.decked(deco)) out.deco = deco;
     return out;
   };
 })(typeof window !== "undefined" ? window : globalThis);
