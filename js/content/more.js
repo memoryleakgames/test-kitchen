@@ -79,12 +79,12 @@
   TK.collectHeats(); // the fridge has joined the kitchen by now
   TK.dinner = TK.dinner.concat("cheddar mozz cornmeal bacon popcorn ice strawberry apple pineapple pinecan pretzel".split(" "));
   TK.packs.splice(1, 0, ["treats", "Snacks and Treats"]);
-  function dish(id, name, sub, makes, s, o, g, hand) { TK.recipes.push({ pack: "treats", id: id, name: name, sub: sub, makes: makes, s: s, o: o, g: g, hand: !!hand }); }
+  function dish(id, name, sub, makes, s, o, g, hand, n) { TK.recipes.push({ pack: "treats", id: id, name: name, sub: sub, makes: makes, s: s, o: o, g: g, hand: !!hand, n: n }); }
   function smooth(v) { return { m: "m3", v: v || "slow" }; }
-  dish("popcorn", "Popcorn", "Hot oil, a lid and a lot of noise", "popcorn", [{ a: { popcorn: 3, oil: 1, salt: 1 } }, smooth()], { pan: "pot", heat: "p-boil", min: 10 }, "butter", true);
+  dish("popcorn", "Popcorn", "Hot oil, a lid and a lot of noise", "popcorn", [{ a: { popcorn: 3, oil: 1, salt: 1 } }], { pan: "pot", heat: "p-boil", min: 10 }, "butter", true, { cook: "Pop" });
   dish("cornbread", "Cornbread", "Half corn, half wheat, all golden", "cornbread", [{ a: { cornmeal: 3, flour: 1, sugar: 1, powder: 2, salt: 1 } }, { a: { egg: 1, milk: 2, butter: 1 } }, smooth()], { pan: "cake", heat: "medium", min: 30 }, "butter");
   dish("biscuits", "Flaky Biscuits", "Ice keeps the butter in layers", "flaky", [{ a: { flour: 3, powder: 3, salt: 1, butter: 3, ice: 2 } }, smooth()], { pan: "sheet", heat: "hot", min: 10 }, "butter", true);
-  dish("jam", "Strawberry Jam", "Boil it down until it holds", "jam", [{ a: { strawberry: 4, sugar: 2, lemon: 1 } }, smooth()], { pan: "pot", heat: "p-boil", min: 30 }, "", true);
+  dish("jam", "Strawberry Jam", "Boil it down until it holds", "jam", [{ a: { strawberry: 4, sugar: 2, lemon: 1 } }], { pan: "pot", heat: "p-boil", min: 30 }, "", true);
   dish("jiggle", "Pineapple Wobbler", "The canned kind, for a good reason", "jello", [{ a: { gelatin: 2, juice: 3, pinecan: 2 } }, smooth()], { pan: "cake", heat: "fridge", min: 240 }, "", true);
   dish("cheesecake", "Cheesecake", "Low heat, no cracks", "cheesecake", [{ a: { creamcheese: 4, sugar: 2 } }, smooth("fast"), { a: { egg: 2, vanilla: 1 } }, smooth()], { pan: "cake", heat: "low", min: 45 }, "");
   dish("amaretti", "Almond Cookies", "No wheat at all", "almondcookie", [{ a: { white: 2, sugar: 2, almond: 4 } }, smooth()], { pan: "sheet", heat: "medium", min: 15 }, "");

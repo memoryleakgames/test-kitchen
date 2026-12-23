@@ -45,7 +45,7 @@ function pores(c, n, spot, z, base, R, big) { for (let i = 0; i < n; i++) { cons
 const steam = (c, x, y, z, t, n = 3) => { for (let i = 0; i < n; i++) { const X = x + (i - (n - 1) / 2) * 1.8 * z, k = (t * .5 + i * .37) % 1; c.globalAlpha = .75 * (1 - k); line(c, z * .34, '#fff', [X, y - k * 3 * z], [X - z * .8, y - (k * 3 + 1) * z, X, y - (k * 3 + 1.8) * z], [X + z * .8, y - (k * 3 + 2.6) * z, X, y - (k * 3 + 3.4) * z]); } c.globalAlpha = 1; };
 
 // ================= a round bread: pressed flat, patted thick, coiled or poured
-const ROUND = { thin: [9.8, .8, 3.2], pour: [11.2, .9, 0], coil: [9.2, 1.9, 0], thick: [6.9, 3.4, 0] }, FLAT = .36;
+const ROUND = { thin: [9.8, .8, 3.2], pour: [11.2, .9, 0], coil: [9.2, 1.9, 0], thick: [6.9, 3.4, 0], batter: [11, 2.5, 0] }, FLAT = .36;
 const rd = d => ROUND[d.kind] || ROUND.thin, dome = (d, u, v) => { const [, t, p] = rd(d), e = Math.max(0, 1 - u * u - v * v); return t * (d.kind === 'thick' ? .82 + .18 * Math.pow(e, .4) : .9 + .1 * e) + p * d.puff * Math.pow(e, .55) + (d.kind === 'thin' && e > 0 ? .12 * (1 - d.puff) * Math.sin(u * 9 + d.seed) * e : 0); };
 function round(c, d, X, Y, z, cut, t, bare) {
   const [hw] = rd(d), R = rng(d.seed + 11), top = pop(d.top), low = pop(d.bottom), inside = pop(d.inside), rough = d.dryness * .05, rim = u => 1 + rough * Math.sin(u * 23 + d.seed);
@@ -80,8 +80,8 @@ function round(c, d, X, Y, z, cut, t, bare) {
       const lay = Math.min(.55, .5) * z, pocket = make(p => { for (let i = 2; i <= N - 2; i++) { const u = -Math.cos(Math.PI * i / N); p[i > 2 ? 'lineTo' : 'moveTo'](X + u * hw * .95 * z, Math.min(Y - lay, Y - dome(d, u, 0) * z + lay)); } for (let i = N - 2; i >= 2; i--) p.lineTo(X - Math.cos(Math.PI * i / N) * hw * .95 * z, Y - lay); p.closePath(); }); fill(c, pocket, vert(c, Y - H, Y, dark(inside, .5), dark(inside, .28))); within(c, pocket, () => { for (const k of [-.45, 0, .42]) line(c, z * .26, 'rgba(255,255,255,.6)', [X + k * hw * z, Y - z * .6], [X + (k * hw - .6) * z, Y - z * 1.3, X + k * hw * z, Y - z * 1.9], [X + (k * hw + .6) * z, Y - z * 2.5, X + k * hw * z, Y - z * 3.1]); }); ink(c, z, pocket, .5); pores(c, 60, () => { const u = R() * 1.8 - .9; return [X + u * hw * z, R() < .5 ? Y - R() * lay : Y - dome(d, u, 0) * z + R() * lay]; }, z, inside, R, .1);
     } else if (d.kind === 'pour') for (let i = 0; i < 150 * d.eyes + 8; i++) { const [x, y] = spot(.1, .8)(); line(c, z * .1, css(dark(inside, .45), .8), [x, y], [x + (R() - .5) * z * .2, y - z * (.15 + R() * .35)]); }
     else if (d.kind === 'coil') { for (let i = 1; i < 7; i++) { c.strokeStyle = css(i % 2 ? dark(inside, .32) : pale(inside, .6)); c.lineWidth = z * (i % 2 ? .1 : .16); c.beginPath(); for (let j = 0; j <= 30; j++) { const u = j / 15 - 1; c[j ? 'lineTo' : 'moveTo'](X + u * hw * z, Y - (i / 7 + .035 * Math.sin(j * 1.3 + i * 2)) * dome(d, u, 0) * z); } c.stroke(); } }
-    else pores(c, d.kind === 'thick' ? 170 : 90, spot(.05, .95), z, inside, R, d.kind === 'thick' ? .16 : .2 + .4 * d.air);
-    if (d.kind === 'coil' || d.kind === 'thick') for (const P of d.pieces) for (let j = 0; j < Math.min(14, P.n * 3); j++) { const [x, y] = spot(.25, .75)(); put(c, P, j, x, y, z, .7, R() * 2); }
+    else pores(c, /thick|batter/.test(d.kind) ? 170 : 90, spot(.05, .95), z, inside, R, /thick|batter/.test(d.kind) ? .16 : .2 + .4 * d.air);
+    if (/coil|thick|batter/.test(d.kind)) for (const P of d.pieces) for (let j = 0; j < Math.min(14, P.n * 3); j++) { const [x, y] = spot(.25, .75)(); put(c, P, j, x, y, z, .7, R() * 2); }
     if (d.raw > .35) { const w = hw * z * .85 * Math.sqrt(d.raw), h = H * .32; dot(c, X, Y - H * .48, w, h, css(dark(pop(d.wetColor), .25))); dot(c, X, Y - H * .48, w - z * .16, h - z * .14, css(pale(pop(d.wetColor), .25))); line(c, z * .18, 'rgba(255,255,255,.85)', [X - w * .6, Y - H * .55], [X - w * .4, Y - H * .68, X - w * .1, Y - H * .68]); }
     const w = (.32 + d.crust * 3) * z; c.lineJoin = 'round'; for (const [k, col] of [[2.2, mix(top, inside, .45)], [1.2, dark(top, .08)]]) { c.strokeStyle = css(col); c.lineWidth = w * k; c.beginPath(); for (let i = 0; i <= N; i++) { const u = -Math.cos(Math.PI * i / N); c[i ? 'lineTo' : 'moveTo'](X + u * hw * z, Y - dome(d, u, 0) * z); } c.stroke(); c.strokeStyle = css(k > 2 ? mix(low, inside, .45) : dark(low, .08)); c.beginPath(); c.moveTo(X - hw * z, Y); c.lineTo(X + hw * z, Y); c.stroke(); }
   });
@@ -132,7 +132,8 @@ function tacos(c, d, X, Y, z, cut, t, bare) {
     if (bitten) for (let i = 0; i < 6; i++, k++) put(c, order[k * 5 % order.length], k, x + (2 + i % 2 * .7) * z, y - (.9 + i * .72) * z, z, 1.05, (R() - .5) * 2);
     c.fillStyle = vert(c, y - 5.6 * z, y + .6 * z, pale(shell, .4), shell, dark(shell, .16)); c.fill(front); spots(front, x, y); line(c, z * .32, 'rgba(255,255,255,.75)', [x - 4.5 * z, y - 2.4 * z], [x - 4 * z, y - 4 * z, x - 2.5 * z, y - 4.7 * z]); ink(c, z, front);
   };
-  taco(X - 5.6 * z, Y - 1.5 * z, false, 1); taco(X + 6 * z, Y - 1.7 * z, false, 2); taco(X, Y + 1 * z, cut, 3);
+  // two tortillas each, so the plate shows how many you folded. In front is the one that gets the bite
+  const N = d.tacos || 3, at = [[], [[0, 1]], [[-4.4, -1.2], [4, .7]], [[-5.6, -1.5], [6, -1.7], [0, 1]], [[-6.4, -2], [6.6, -2.2], [-3.4, .7], [3.4, 1]]][Math.min(4, N)]; at.forEach(([x, y], i) => taco(X + x * z, Y + y * z, cut && i === at.length - 1, i + 4 - at.length));
 }
 FORMS.tacos = { draw: tacos, foot: .9, open: 'hand', tall: () => 8.8, area: () => ({ hw: 9.4, y: 6, b: 1.5 }) };
 

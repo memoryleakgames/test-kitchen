@@ -18,6 +18,7 @@
   };
   // what the scientist says while you work
   TK.decoPip = {
+    fill: "Now the tortillas. They are warm and soft, so they fold without cracking.", taco1: "That is a taco. Two tortillas, so nothing falls out the bottom.", taco2: "And another. They lean on each other.", plenty: "Four tacos! That is all the filling there is.",
     hot: "It just came out, and it is hot. You can frost it now. I want to see what happens.",
     warm: "Still warm. Drizzle might manage. Frosting is braver.",
     cool: "It is cool. Frosting will stay where you put it.",

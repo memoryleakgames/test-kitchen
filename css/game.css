@@ -58,13 +58,14 @@ button:active:not(:disabled) { transform: translateY(2px); }
 #rx .d i { flex: 1; height: 9px; border-radius: 5px; background: #fff; border: 2px solid var(--ink); }
 #rx .d i.x { background: var(--ink); }
 #rx .d i.c { background: var(--red); }
-#shelf { grid-area: shelf; } #tray { grid-area: tray; } #mid { grid-area: mid; } #barbox { grid-area: bar; } #hold { grid-area: hold; } #ways { grid-area: ways; } #range { grid-area: range; } #acts { grid-area: acts; }
+#shelf { grid-area: shelf; } #tray { grid-area: tray; } #mid { grid-area: mid; } #barbox { grid-area: bar; } #hold { grid-area: hold; } #range { grid-area: range; } #acts { grid-area: acts; }
 [data-ph=gather] #work { grid-template-areas: "head" "shelf" "tray" "acts"; grid-template-rows: auto minmax(0, 1fr) auto auto; }
-[data-ph=mix] #work { grid-template-areas: "head" "mid" "bar" "ways" "hold" "tray" "acts"; grid-template-rows: auto minmax(0, 1fr) auto auto auto auto auto; }
+[data-ph=mix] #work { grid-template-areas: "head" "mid" "bar" "hold" "tray" "acts"; grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; }
+.pots[data-ph=cook] #work, .pots[data-ph=bake] #work { grid-template-areas: "head" "range" "tray" "acts"; grid-template-rows: auto minmax(0, 1fr) auto auto; }
 [data-ph=cook] #work, [data-ph=bake] #work { grid-template-areas: "head" "range" "acts"; grid-template-rows: auto minmax(0, 1fr) auto; }
 [data-ph=deco] #work { grid-template-areas: "head" "cake" "coat" "tops" "acts"; grid-template-rows: auto minmax(0, 1fr) auto auto auto; }
 body:not([data-ph=deco]) :is(#cake, #coat, #tops) { display: none; }
-body:not([data-ph=gather], .pantry) #shelf, body:not([data-ph=gather], [data-ph=mix]) #tray, body:not([data-ph=mix]) :is(#mid, #barbox, #hold, #ways), body:not([data-ph=cook], [data-ph=bake]) #range { display: none; }
+body:not([data-ph=gather], .pantry) #shelf, body:not([data-ph=gather], [data-ph=mix], .pots[data-ph=cook], .pots[data-ph=bake]) #tray, body:not([data-ph=mix]) :is(#mid, #barbox, #hold), body:not([data-st=mix], [data-st=crush]) #barbox, body:not([data-ph=cook], [data-ph=bake]) #range { display: none; }
 
 /* the pantry: a cupboard on the Gather screen, a sheet over the others */
 #shelf { --a: #bff0dc; --b: #8fdcc0; --c: #6cc7a6; --in: linear-gradient(#a8642f55, #0000 12%), linear-gradient(#ffe9c4, #ffd9a4); --board: #e2a25a; --under: #8a4a1a44; display: flex; flex-direction: column; min-height: 0; border: 4px solid var(--ink); border-radius: 20px; padding: 7px; background: linear-gradient(90deg, var(--a), var(--b) 45%, var(--c)); box-shadow: var(--edge); }
@@ -126,9 +127,16 @@ body:not([data-ph=gather], .pantry) #shelf, body:not([data-ph=gather], [data-ph=
 #bar .shut { background: repeating-linear-gradient(45deg, #4a235855 0 5px, #fff5 5px 10px); }
 #bar div:not(.now) span b { display: none; } /* the short version, also for Safari 15, which has no @container */
 @container (min-width: 481px) { #bar div:not(.now) span b { display: inline; } #bar .now { flex-grow: 1.4; } }
-#hold, #ways { display: flex; gap: var(--g); }
-#ways button { flex: 1 1 0; padding: 4px 6px; background: #e9f8ff; line-height: 1.05; } #ways [aria-pressed=true] { background: #dcdde8; } #ways .need { background: var(--sun); box-shadow: inset 0 0 0 4px var(--red); }
-#nap .row button { flex: 1 1 28%; min-height: 56px; background: #e9f8ff; font-size: 18px; }
+#hold { display: flex; flex-wrap: wrap; gap: var(--g); } #hold > * { flex: 1 1 0; }
+.hold small { display: block; font: 800 15px/1 Nunito, sans-serif; opacity: .85; } .hold.need { background: var(--sun); color: var(--ink); box-shadow: inset 0 0 0 4px var(--red); }
+#sof { flex: 1 0 100% !important; text-align: center; background: #fffd; border-radius: 12px; padding: 3px 8px; font-weight: 900; font-size: 16px; } #hold [hidden] { display: none; }
+#napl { display: flex; flex-wrap: wrap; gap: 6px; } #napl button { flex: 1 1 30%; min-height: 48px; font-size: 16px; padding: 4px; }
+/* red is always the way on. When this station is done, it gets a yellow ring */
+#acts .red.need { box-shadow: 0 0 0 5px var(--sun), var(--edge); }
+/* "What next?" */
+#ask { width: min(700px, calc(var(--vw) - 20px)); } #askl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } #askl button { display: flex; align-items: center; gap: 12px; text-align: left; min-height: 92px; padding: 8px 12px; background: #e9f8ff; } #askl svg { flex: none; width: 80px; height: 68px; } #askl span { display: grid; gap: 3px; min-width: 0; } #askl b { font-size: 21px; line-height: 1; font-weight: 400; } #askl small { font: 800 15px/1.15 Nunito, sans-serif; } #askl .tip { background: var(--sun); box-shadow: inset 0 0 0 4px var(--red); } #askl :disabled { opacity: .55; }
+#steps .ask { flex: .5 1 0; }
+#wrap { display: flex; align-items: center; justify-content: center; gap: 10px; } #wrap svg { width: 58px; height: 58px; flex: none; } #wrap[hidden], #icing[hidden], #flav[hidden], #dc[hidden] { display: none; } #wrap.need { background: var(--sun); box-shadow: inset 0 0 0 4px var(--red); } #wrap b { font-weight: 400; }
 .hold { flex: 1; min-height: 60px; font-size: 19px; background: linear-gradient(#6b3a80, #4a2358); color: #fff; touch-action: none; -webkit-touch-callout: none; box-shadow: 0 0 0 3px #fff; }
 .hold.dn { background: var(--sun); color: var(--ink); }
 #acts { display: flex; gap: var(--g); }
@@ -215,7 +223,7 @@ button:disabled, .red:disabled, .hold:disabled, [aria-disabled=true]:is(#tly, #t
 .t .b b { font-weight: 900; }
 #gp { display: block; width: 150px; height: 78px; }
 #cut { width: 100%; min-height: 54px; }
-#nx .red { flex: 1 0 100%; min-height: 50px; }
+#nx .red { flex: 1.5 1 0; min-height: 50px; }
 #fix { background: var(--sun); }
 #fix ul { margin: 0; padding-left: 20px; }
 #fix .red { flex-grow: 2; }
@@ -306,7 +314,7 @@ button:disabled, .red:disabled, .hold:disabled, [aria-disabled=true]:is(#tly, #t
   #acts button { min-height: 60px; font-size: 18px; }
   #acts .red { font-size: 28px; }
   #range { padding: 20px 46px 84px; }
-  #acts, #hold, #ways { width: 100%; max-width: 900px; justify-self: center; }
+  #acts, #hold { width: 100%; max-width: 900px; justify-self: center; }
   #set { gap: 14px; }
   #set button { grid-template-columns: auto 1fr; justify-items: start; align-items: center; padding: 6px 14px; font-size: 18px; }
   #set span { justify-items: start; text-align: left; align-content: center; }
@@ -317,27 +325,27 @@ button:disabled, .red:disabled, .hold:disabled, [aria-disabled=true]:is(#tly, #t
   #say { justify-self: center; max-width: 760px; text-align: center; padding: 12px 20px; }
   #nx0 { justify-self: center; width: min(720px, 100%); }
   #nx .red { flex: 1.3 1 0; }
-  #cut { max-width: 320px; margin: auto; display: block; }
   .t svg { width: 130px; height: 163px; }
   .page { padding: 24px; }
 }
 @media (min-width: 1000px) and (min-height: 560px) {
-  #head { max-width: 1200px; width: 100%; justify-self: center; }
-  [data-ph=gather] #work { grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); grid-template-areas: "head head" "shelf shelf" "tray acts"; grid-template-rows: auto minmax(0, 1fr) auto; }
-  [data-ph=gather] #acts { align-self: center; }
-  [data-ph=deco] #work { grid-template-columns: 236px minmax(0, 1fr) 236px; grid-template-areas: "head head head" "coat cake tops" "acts acts acts"; grid-template-rows: auto minmax(0, 1fr) auto; }
+  #head { max-width: none; width: 100%; justify-self: center; }
+  [data-ph=gather] #work { grid-template-rows: auto minmax(0, 1fr) auto; }
+  [data-ph][data-ph=deco] #work { grid-template-columns: 236px minmax(0, 1fr) 236px; grid-template-areas: "head head head" "coat cake tops" "acts acts acts"; grid-template-rows: auto minmax(0, 1fr) auto; }
   [data-ph=deco] #acts { max-width: 1060px; }
   #coat { flex-direction: column; flex-wrap: nowrap; justify-content: center; gap: 12px; } #coat > * { flex: none; } #icing canvas { height: 74px; } #icing button { font-size: 17px; padding-bottom: 9px; }
   #flav { flex-wrap: wrap; } #flav button { flex: 0 0 calc(33.3% - 4px); min-height: 56px; } #flav i { width: 38px; height: 38px; } #coat > button { flex: none; min-height: 74px; } #tly { gap: 12px; font-size: 19px; } #tly svg { width: 62px; height: 52px; } #dc .th { height: 52px; width: 16px; } #dc b { font-size: 18px; } #dc small { font-size: 15px; }
   #tops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 50px; grid-auto-rows: minmax(62px, 1fr); align-self: center; height: 100%; max-height: 720px; box-sizing: border-box; overflow: auto; } #tops button { width: auto; height: auto; min-height: 0; font-size: 15px; } #tops #tset { grid-column: 1 / -1; min-height: 50px; max-height: 56px; font-size: 16px; } #tops #tfl { min-height: 50px; max-height: 56px; font-size: 16px; } #tops.two #tset { grid-column: auto; } #tops canvas { width: 100%; height: 0; flex: 1 1 0; }
-  [data-ph=mix] #work { grid-template-columns: 270px minmax(0, 1fr) 270px; grid-template-areas: "head head head" "tray mid hold" "tray mid acts" "ways bar bar"; grid-template-rows: auto minmax(0, 1fr) auto auto; }
-  #ways button { min-height: 56px; font-size: 15px; line-height: 1.1; padding: 2px 4px; } [data-ph=mix] #barbox { min-height: 56px; display: grid; align-items: end; }
-  [data-ph=mix] #tray { flex-wrap: wrap; justify-content: center; align-content: start; align-self: end; max-height: 100%; overflow: auto; }
-  [data-ph=mix] #tray .all { width: 100%; height: 56px; }
+  #res { max-width: none; } #back2 { width: 100%; } #nx0 { width: 100%; } #nx { justify-content: flex-end; } #nx button { flex: 0 0 auto; min-height: 60px; padding-inline: 18px; } #nx .red, #cut { flex: 0 0 210px; width: 210px; min-height: 60px; } #cut { display: block; margin-left: auto; } #cut[hidden] { display: none; }
+  /* the bottom row is the same on every station: what is on the counter, then the helpers, then red */
+  [data-ph] #work { grid-template-columns: minmax(0, 1fr) minmax(250px, 270px) minmax(0, 330px); }
+  [data-ph=gather] #work { grid-template-areas: "head head head" "shelf shelf shelf" "tray acts acts"; }
+  [data-ph=mix] #work { grid-template-areas: "head head head" "mid mid hold" "bar bar hold" "tray acts acts"; grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  [data-ph=cook] #work, [data-ph=bake] #work, .pots[data-ph=cook] #work, .pots[data-ph=bake] #work { grid-template-areas: "head head head" "range range range" "tray acts acts"; grid-template-rows: auto minmax(0, 1fr) auto; }
+  #acts { max-width: none !important; justify-content: flex-end; align-self: end; } #acts button { flex: 0 1 118px; min-height: 60px; } #acts .red, #acts #sk { flex: 0 0 210px; }
   [data-ph=mix] #hold { flex-direction: column; justify-content: end; }
   [data-ph=mix] .hold { flex: none; min-height: 84px; }
-  [data-ph=mix] #acts { flex-wrap: wrap; }
-  [data-ph=mix] #acts .red { flex: 1 0 100%; }
+  [data-st=mix] #hold, [data-st=crush] #hold { padding-bottom: 0; } #hold > * { flex: none !important; } #napl button { flex: 1 0 100%; min-height: 50px; font-size: 18px; }
   #barbox { align-self: end; }
   #tas { gap: 16px; align-items: end; }
   .t { display: flex; align-items: end; gap: 2px; }
@@ -386,10 +394,12 @@ button:disabled, .red:disabled, .hold:disabled, [aria-disabled=true]:is(#tly, #t
   :root { --g: 6px; }
   #work { min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
   [data-ph=gather] #work { grid-template-areas: "head shelf" "tray shelf" "acts shelf"; grid-template-rows: minmax(0, 1fr) auto auto; }
-  [data-ph=mix] #work { grid-template-areas: "head mid" "tray bar" "tray hold" "acts ways"; grid-template-rows: minmax(0, 1fr) auto auto auto; }
-  [data-ph=mix] #ways button { min-height: 42px; font-size: 14px; } [data-ph=mix] #rx .row button { min-height: 28px; }
+  [data-ph=mix] #work { grid-template-areas: "head mid" "tray bar" "acts hold"; grid-template-rows: minmax(0, 1fr) auto auto; }
+  .pots[data-ph=cook] #work, .pots[data-ph=bake] #work { grid-template-areas: "head range" "tray range" "acts range"; grid-template-rows: minmax(0, 1fr) auto auto; }
+  #askl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } #askl button { min-height: 76px; padding: 4px 8px; gap: 6px; } #askl svg { width: 46px; height: 40px; } #askl b { font-size: 17px; } #askl small { font-size: 12px; } #napl button { flex: 1 1 0; min-height: 42px; font-size: 13px; line-height: 1; } #sof { display: none; } #napl button { font-size: 12px; padding: 2px; } .hold small { display: inline; margin-left: 6px; font-size: 13px; }
+  [data-ph=mix] #rx .row button { min-height: 28px; }
   [data-ph=cook] #work, [data-ph=bake] #work { grid-template-areas: "head range" "acts range"; grid-template-rows: minmax(0, 1fr) auto; }
-  [data-ph=deco] #work { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "head cake" "coat cake" "tops cake" "acts cake"; grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  [data-ph=deco] #work { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-areas: "head cake" "coat cake" "tops cake" "acts cake"; grid-template-rows: auto minmax(0, 1fr) auto auto; }
   body:not(.dared)[data-ph=deco] #pip { display: none; } [data-ph=deco] #pipt { display: none; } [data-ph=deco] #pip { min-height: 0; padding: 2px; border: 0; background: none; box-shadow: none; }
   #dr { min-height: 26px; font-size: 13px; padding: 2px 22px 2px 6px; gap: 5px; } #dr u { width: 44px; height: 11px; } #rx #dr { display: none; } .dared #pip { row-gap: 2px; padding: 4px 8px; }
   #coat { gap: 4px; align-content: center; } #coat > * { flex: 1 1 30%; } #coat > button { flex: 1 1 40%; font-size: 13px; min-height: 40px; } #tly svg { width: 34px; height: 28px; } #dc { min-height: 40px; padding: 0 4px; gap: 4px; line-height: 1; } #dc .th { height: 30px; } #dc b { font-size: 13px; } #dc small { font-size: 11px; }
@@ -463,8 +473,14 @@ button:disabled, .red:disabled, .hold:disabled, [aria-disabled=true]:is(#tly, #t
 @media (min-width: 900px) and (max-height: 760px) { .hob #range { padding-bottom: 34px; } .hob #set { margin-bottom: 26px; } }
 /* "Large" and "TV" text on a tablet, where the kitchen itself has no room left to grow: the words grow inside their boxes */
 @media (min-width: 720px) and (min-height: 560px) {
-  [data-big] :is(.i > button, #tops button, #ways button) { font-size: 17px; line-height: 1.05; } [data-big] .i em { font-size: 14px; } [data-big] #tops button { font-size: 15.5px; }
+  [data-big] :is(.i > button, #tops button) { font-size: 17px; line-height: 1.05; } [data-big] .i em { font-size: 14px; } [data-big] #tops button { font-size: 15.5px; }
   [data-big] :is(#rx p, #rx button, #tray p, #set small, #doors button, #dc small) { font-size: 18px; } [data-big] #rx h2 { font-size: 21px; }
   [data-big] :is(#acts button, #nx button, #np, .more, #icing button, #dc b, #set span) { font-size: 19px; } [data-big] #acts .red { font-size: 26px; } [data-big] .hold { font-size: 23px; } [data-big] #bar { font-size: 17px; }
 }
 @media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { [data-big] #set span, [data-big] #set small { font-size: 16px; } }
+/* upright tablets: the last button of a dish sits where every other red one does */
+@media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #sk { flex: 0 0 31.2% !important; margin-left: auto; } #cut { width: 31.2%; margin-left: auto; } #cut:not([hidden]) { display: block; } #nx0 { width: 100%; } #nx .red { flex: 0 0 31.2%; } }
+@media (max-width: 479px) { #askl { gap: 6px; } #askl button { display: grid; justify-items: center; text-align: center; gap: 2px; padding: 6px 4px; } #askl svg { width: 58px; height: 48px; } #askl b { font-size: 18px; } #askl small { font-size: 13px; } }
+/* the tasting room keeps the same edges as the kitchen, so Settings and red stay put */
+@media (min-width: 720px) and (min-height: 560px) and (max-height: 770px), (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #res { padding: 8px 10px; } }
+@media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #back2 { width: 100%; } #cut, #nx .red { min-height: 60px; } }

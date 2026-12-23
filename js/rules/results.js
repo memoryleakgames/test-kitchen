@@ -39,7 +39,7 @@
   name("cake", 40, 0, { heated: [1, N] }, [[CAKE, "cake", 350, 30]]);
   TK.gauge(function (M) {
     M.wheaty = M.m.wheaty; M.oaty = M.m.starch ? M.m.oaty / M.m.starch : 0; M.thick = M.m.thick / (M.m.water + 0.001);
-    M.sweetStuff = M.sugar + M.gel; M.flatPan = M.sheet || /^(thin|thick|pour|coil)$/.test(M.part.pan) ? 1 : 0;
+    M.sweetStuff = M.sugar + M.gel; M.flatPan = M.sheet || /^(thin|thick|batter|pour|coil)$/.test(M.part.pan) ? 1 : 0;
     M.plain = M.sugar < 0.09 || M.str > 1.05 ? 1 : 0;
     M.dense = M.lift * (1 - 0.55 * M.fall) < 1.42 || (M.str > 1.05 && M.gas < 0.5) ? 1 : 0;
   });

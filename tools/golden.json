@@ -1,5 +1,5 @@
 {
- "rules": 5,
+ "rules": 6,
  "results": {
   "classic cake": [
    "cake",
@@ -231,7 +231,7 @@
   ],
   "recipe Tacos": [
    "tacos",
-   100
+   99
   ],
   "recipe Pozole Rojo": [
    "pozole",

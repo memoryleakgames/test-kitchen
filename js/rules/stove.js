@@ -12,7 +12,7 @@
 
   // ================= surroundings
   // the griddle heats from below, so food is turned over halfway. Injera is the one that never gets turned
-  TK.tool({ id: "griddle", name: "Griddle", rest: 2, flips: 1, pans: ["thin", "thick", "coil", "pour", "loose"], times: [0, 1, 2, 3, 5, 8, 12, 20], heats: [["g-low", "Low", 300], ["g-med", "Medium", 425], ["g-high", "High", 550]],
+  TK.tool({ id: "griddle", name: "Griddle", rest: 2, flips: 1, pans: ["thin", "thick", "batter", "coil", "pour", "loose"], times: [0, 1, 2, 3, 5, 8, 12, 20], heats: [["g-low", "Low", 300], ["g-med", "Medium", 425], ["g-high", "High", 550]],
     env: function (st, pan) { return { above: pan && pan.lid ? 205 : 95, air: pan && pan.lid ? 0.12 : 0.03, below: st.heat, pan: 0.3 }; } });
   // a lid keeps the steam in. The liquid moves around, so it is one temperature
   TK.tool({ id: "pot", name: "Pot", rest: 2, pans: ["pot"], times: [0, 5, 10, 20, 30, 45, 90, 180], heats: [["p-sim", "Simmer", 300], ["p-boil", "Boil", 500]],
@@ -25,6 +25,7 @@
   function thick(h, name, x) { return Object.assign({ name: name, height: function () { return h; } }, x); }
   TK.pans.thin = thick(0.35, "Pressed flat", { flips: 1, under: 0.3 });
   TK.pans.thick = thick(1.5, "Patted thick", { flips: 1 });
+  TK.pans.batter = thick(1.1, "One big pancake", { flips: 1 });
   TK.pans.coil = thick(0.6, "Oiled and coiled", { flips: 1 });
   TK.pans.pour = thick(0.4, "Poured, with a lid", { lid: 1 });
   TK.pans.loose = { name: "Loose in the pan", flips: 1, height: function (p) { return cl(p.m.g / 380, 0.4, 5); } };
@@ -102,13 +103,13 @@
     session.steps.forEach(function (s) { if (s.do === "cook" && s.tool !== "counter") last = s.tool; });
     M.tool = last; M.grid = last === "griddle" ? 1 : 0; M.pot = last === "pot" ? 1 : 0; M.steam = last === "steamer" ? 1 : 0; M.fry = last === "fryer" ? 1 : 0;
     if (M.grid || M.pot || M.steam || M.fry) { M.volcano = 0; M.dusty = M.pot || M.grid && flat !== "loose" && M.even > 0.7 && m.water > 0.3 * m.dry ? 0 : M.dusty; }
-    M.shape = flat; M.disc = /^(thin|thick|coil|pour)$/.test(flat) ? 1 : 0; M.thin = flat === "thin" ? 1 : 0; M.patted = flat === "thick" ? 1 : 0; M.pour = flat === "pour" ? 1 : 0; M.coil = flat === "coil" ? 1 : 0; M.stick = flat === "stick" ? 1 : 0; M.loose = flat === "loose" ? 1 : 0; M.husk = flat === "husk" ? 1 : 0;
+    M.shape = flat; M.disc = /^(thin|thick|batter|coil|pour)$/.test(flat) ? 1 : 0; M.thin = flat === "thin" ? 1 : 0; M.patted = flat === "thick" ? 1 : 0; M.pour = flat === "pour" ? 1 : 0; M.coil = flat === "coil" ? 1 : 0; M.stick = flat === "stick" ? 1 : 0; M.loose = flat === "loose" ? 1 : 0; M.husk = flat === "husk" ? 1 : 0;
     p.zones.forEach(function (z) { st = Math.max(st, z.stew); mt = Math.min(mt, z.top); });
     M.stewed = st; M.meatT = mt; M.puff = p.puff; M.soak = p.soak; M.crush = M.x.crush; M.beaten = M.x.air; M.ferm = M.x.ferm; M.rest = M.x.rest;
     var s = m.starch || 1, d = TK.dampness(p); M.damp = d; ["masa", "arepa", "teff", "riced"].forEach(function (k) { M[k] = m[k] / s; });
-    M.meaty = m.meat / M.g; M.corny = m.hominy / M.g; M.reddish = m.red / M.g; M.vegy = m.veg / M.g; M.yeasty = m.yeast ? 1 : 0; M.herby = m.zaatar ? 1 : 0; M.green = m.scallion ? 1 : 0; M.wraps = m.wraps;
-    M.caramel = p.items.sugar ? cl(TK.toastOf(p, "sugar") / 4) : 0; M.golden = TK.toastOf(p, "rice"); M.charred = p.items.tomato ? TK.toastOf(p, "tomato") : 0;
-    M.scorch = 0; for (var k in p.toast) M.scorch = Math.max(M.scorch, p.toast[k] - (k === "sugar" ? 7 : k === "ancho" ? 4 : 9));
+    M.meaty = m.meat / M.g; M.corny = m.hominy / M.g; M.reddish = m.red / M.g; M.vegy = m.veg / M.g; M.yeasty = m.yeast ? 1 : 0; M.herby = m.zaatar ? 1 : 0; M.green = m.scallion ? 1 : 0; M.wraps = m.wraps + p.wrapped;
+    M.caramel = p.lined ? cl(p.lined.toast / 4) : p.items.sugar ? cl(TK.toastOf(p, "sugar") / 4) : 0; M.golden = TK.toastOf(p, "rice"); M.charred = p.items.tomato ? TK.toastOf(p, "tomato") : 0;
+    M.scorch = p.lined ? p.lined.toast - 7 : 0; for (var k in p.toast) M.scorch = Math.max(M.scorch, p.toast[k] - (k === "sugar" ? 7 : k === "ancho" ? 4 : 9));
     M.perishable = m.egg + m.cream + m.meat + (p.items.milk || 0) > 0 ? 1 : 0;
     M.soup = m.riced ? m.water / (m.riced * 1.27) : 0; // grams of water for each gram of dry rice
   });
@@ -161,6 +162,8 @@
   fault("scorched", null, function (M) { return cl(M.scorch / 5) * 44; });
   fault("fiery", ["salsa", "tacos", "pozole", "ricepot", "stew", "tamal"], function (M) { return cl((M.m.hot / M.kg - 7) / 14) * 42; });
   fault("leftout", null, function (M) { return M.perishable ? cl((M.rest - 150) / 200) * 60 : 0; });
+  // corn and rice sit in broth. Nothing in there can clump, stirred or not
+  TK.faults.forEach(function (f) { if (f.id === "lumpy") f.not = f.not.concat("pozole", "ricepot"); });
   // these are meant to be plain, spicy or tangy, so the cake rules for that don't apply to them
   var OURS = ["tortilla", "arepas", "injera", "manoushe", "scallioncake", "roti", "flatbread", "tamal", "churro", "ricepot", "pozole", "tacos", "stew", "skillet", "salsa"];
   TK.faults.forEach(function (f) { if (["bland", "spicy", "fakeout"].indexOf(f.id) >= 0) f.not = (f.not || []).concat(OURS); if (f.id === "sour") f.not = ["salsa", "injera", "tacos", "pozole"]; if (f.id === "sweet") f.not = f.not.concat("flan"); });
@@ -174,7 +177,7 @@
     var pan = M.shape, n = d.dish, salsa = n === "salsa" || !M.heated && !M.dusty && M.crush > 0.2 && M.vegy > 0.5;
     var form = salsa ? "mortar" : M.pot ? "bowl" : M.dusty ? "" : M.disc ? "round" : M.loose ? (n === "tacos" ? "tacos" : "tossed") : M.husk ? "tamal" : M.stick ? "sticks" : pan === "ball" ? "balls" : n === "flan" ? "flan" : "";
     if (!form) return;
-    d.form = form; d.kind = pan; d.h = M.h; d.puff = M.puff; d.eyes = cl(M.ferm) * (M.teff > 0.3 ? 1 : 0.2); d.crush = M.crush; d.grains = M.riced > 0.4 ? 1 : 0; d.air = Math.max(M.beaten, cl(M.gas / 2)); d.dryness = M.damp.dry; d.bubbly = 0;
+    d.form = form; d.kind = pan; if (M.part.wrapped) d.tacos = Math.min(4, Math.ceil(M.part.wrapped / 2)); d.h = M.h; d.puff = M.puff; d.eyes = cl(M.ferm) * (M.teff > 0.3 ? 1 : 0.2); d.crush = M.crush; d.grains = M.riced > 0.4 ? 1 : 0; d.air = Math.max(M.beaten, cl(M.gas / 2)); d.dryness = M.damp.dry; d.bubbly = 0;
     d.brown = M.brown; d.holes = cl((M.core - 196) / 14); d.runny = d.grains ? cl((M.water - 0.62) / 0.2) : cl((M.water - 0.45) / 0.2); d.crust = cl(M.brown) * 0.1 + cl((M.brown - 2) / 3) * 0.3; d.cracks = 0;
     d.pieces.forEach(function (P) { P.bloom = cl(M.stewed / 70); });
     if (form === "round") { var raw = TK.colorOf(M.part.items); d.top = TK.toast(raw, Math.max(M.brownTop * 0.18, M.brownTop - 1.3)); d.bottom = TK.toast(raw, Math.max(M.brownBottom * 0.35, M.brownBottom - 1.2)); } // it browns in spots, so the rest stays pale

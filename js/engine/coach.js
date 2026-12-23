@@ -16,8 +16,9 @@
   TK.heat = function (id) { return TK.heats.filter(function (h) { return h.id === id; })[0]; };
   TK.finish = function (o) { // from the bowl to the plate
     var h = TK.heat(o.heat), rest = TK.tools[h.tool].rest;
-    if (o.min && TK.tools[h.tool].flips && TK.pans[o.pan].flips) return [{ do: "pan", pan: o.pan }, { do: "cook", tool: h.tool, heat: h.heat, min: o.min / 2 }, { do: "flip" }, { do: "cook", tool: h.tool, heat: h.heat, min: o.min / 2 }, { do: "cook", tool: "counter", min: rest }];
-    return [{ do: "pan", pan: o.pan }].concat(o.min ? [{ do: "cook", tool: h.tool, heat: h.heat, min: o.min }].concat(rest === 0 ? [] : [{ do: "cook", tool: "counter", min: rest || 10 }]) : []);
+    var last = o.wrap ? [{ do: "wrap", n: o.wrap }] : []; // folded into warm tortillas, once it is cooked
+    if (o.min && TK.tools[h.tool].flips && TK.pans[o.pan].flips) return [{ do: "pan", pan: o.pan }, { do: "cook", tool: h.tool, heat: h.heat, min: o.min / 2 }, { do: "flip" }, { do: "cook", tool: h.tool, heat: h.heat, min: o.min / 2 }, { do: "cook", tool: "counter", min: rest }].concat(last);
+    return [{ do: "pan", pan: o.pan }].concat(o.min ? [{ do: "cook", tool: h.tool, heat: h.heat, min: o.min }].concat(rest === 0 ? [] : [{ do: "cook", tool: "counter", min: rest || 10 }]) : [], last);
   };
   TK.make = function (plan, onTick) { var s = new TK.Session(); plan.steps.concat(TK.finish(plan.o)).forEach(function (st) { s.run(st, onTick); }); return s; };
   TK.totals = function (steps) { var r = {}; steps.forEach(function (s) { if (s.do === "add") r[s.what] = (r[s.what] || 0) + (s.n || 1); }); return r; };

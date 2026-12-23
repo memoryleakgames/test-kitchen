@@ -1,4 +1,4 @@
-/* The Decorate screen, between Cook and Taste. You pick a tool, then draw on the dish: drag to spread frosting or drizzle,
+/* The last screen before the tasters: Decorate for desserts, Finish for everything else. You pick a tool, then draw on the dish: drag to spread frosting or drizzle,
  * tap to drop a topping. "Do it for me" does the same without drawing, for a keyboard, a controller or tired hands.
  * What the heat does to it is worked out in engine/deco.js. This file only collects strokes and shows them.
  * K is how it talks to kitchen.js: plan() look() rect() say() save() calm() changed() and the drawing tools.
@@ -11,7 +11,7 @@ window.DECORATE = K => {
   const base = document.createElement('canvas'), live = document.createElement('canvas'), deco = () => K.plan().deco, coat = () => tool in TK.coats, heat = at => TK.topHeat(K.plan(), at === undefined ? deco().at : at);
   const SOME = { butter: 1, ghee: 1, shiro: 1, salsa: 1, lime: 2, radish: 5, salt: 10, cinsugar: 16, cilantro: 9, onion: 9, chip: 5, flakes: 12, oregano: 12 }; // how many "Add some for me" puts on
   const once = k => { if (warned[k]) return; warned[k] = 1; K.say(PIP[k]); };
-  const busy = () => TK.decked(deco());
+  const busy = () => TK.decked(deco()) || K.wraps() > 0;
 
   // ---- the buttons
   $('icing').innerHTML = Object.keys(TK.coats).map(k => `<button data-t="${k}"><canvas aria-hidden="true"></canvas><span>${TK.coats[k].name}</span></button>`).join('');
@@ -21,7 +21,8 @@ window.DECORATE = K => {
   // the toppings come on two shelves, so nobody has to scroll past the gummy bears to find the salt
   let was = 'sweet'; // the shelf to go back to after stacking
   const shelve = k => { if (k !== 'layers') was = k; shelf = k; $('tset').textContent = k === 'layers' ? 'Back to toppings' : k === 'sweet' ? 'See savory' : 'See sweet'; for (const b of document.querySelectorAll('#tops [data-t]')) b.hidden = TK.toppings[b.dataset.t].set !== k; for (const b of document.querySelectorAll('#tops [data-f]')) b.hidden = k !== 'layers'; $('tops').scrollTop = $('tops').scrollLeft = 0; picks = false; pictures(); };
-  $('tset').onclick = () => { shelve(shelf === 'layers' ? was : shelf === 'sweet' ? 'savory' : 'sweet'); panel(); SND.tap(); };
+  $('wrap').onclick = () => { const n = tacos(); if (n >= MANY) return K.say(PIP.plenty); mark(); fold((n + 1) * 2); SND.pour('chunk'); touched(); K.say(n ? PIP.taco2 : PIP.taco1); };
+  $('tset').onclick = () => { if (shelf === 'sweet' && coat()) tool = K.garnish() || 'salt'; shelve(shelf === 'layers' ? was : shelf === 'sweet' ? 'savory' : 'sweet'); panel(); SND.tap(); };
   $('tly').onclick = () => { if (!TK.stacks(dish)) return K.say(PIP[noStack()]); if ((deco().l || []).length >= TK.mostLayers - 1) return K.say(PIP.full); K.say(PIP.pick); shelve('layers'); panel(); SND.tap(); document.querySelector('#tops [data-f]').focus({ preventScroll: true }); };
   function pictures() { // each button shows the real thing, in the flavor you picked
     for (const b of document.querySelectorAll('#icing button, #tops [data-t]')) {
@@ -37,22 +38,26 @@ window.DECORATE = K => {
     picks = true;
   }
   // a taco has no layers button. A dish that could have been a cake keeps it, and says what is in the way
-  const served = () => !!D.FORMS[dish.form] && dish.form !== 'muffins';
+  const served = () => !!D.FORMS[dish.form] && dish.form !== 'muffins' || dish.form === 'swirl' || !K.dessert() && !TK.stacks(dish);
+  // frosting and flavors come with the sweet shelf. Nobody is offered frosted soup or frosted whipped cream
+  const frosts = () => shelf !== 'savory' && !/^(swirl|bowl|mortar)$/.test(dish.form);
+  const tacos = () => K.wraps() / 2, MANY = 4;
+  function fold(n) { const look = K.wrap(n); dish = { ...look, deco: null }; place = null; last = ''; }
   const noStack = () => dish.form === 'muffins' ? 'noMuffins' : dish.volcano ? 'noFlow' : dish.sheet ? 'noSheet' : dish.form === 'solid' ? 'noRaw' : 'noSoft';
   function panel() {
     const d = deco(), T = Math.round(heat()), ice = T < 60; for (const b of document.querySelectorAll('#icing button, #tops [data-t]')) b.setAttribute('aria-pressed', b.dataset.t === tool); for (const b of $('flav').children) b.setAttribute('aria-pressed', b.dataset.c === icing);
     $('dc').innerHTML = `<i class="th"><u style="height:${Math.max(6, Math.min(100, (T - 20) / 1.6))}%;background:${T > 115 ? '#e5383b' : T > 95 ? '#ff9a2e' : '#4aa8ee'}"></u></i><span><b>${T}°F, ${dish.frost > .3 ? 'frozen' : ice ? 'cold' : T > 115 ? 'hot' : T > 95 ? 'warm' : 'cool'}</b><small>${ice || T < 76 || d.at >= TK.coolest ? T > 95 ? 'Cool as it gets' : shelf === 'sweet' ? 'Ready to frost' : 'Ready to top' : 'Let it cool 30 min'}</small></span>`; $('dc').disabled = ice || T < 76 || d.at >= TK.coolest;
-    $('dy').textContent = coat() ? (tool === 'frosting' ? 'Frost it for me' : 'Drizzle it for me') : 'Add some for me'; const can = TK.stacks(dish), L = (d.l || []).length, top = L >= TK.mostLayers - 1; $('tly').hidden = served(); $('tly').setAttribute('aria-disabled', !can || top); $('tly').setAttribute('aria-pressed', shelf === 'layers'); $('tly').lastChild.textContent = top ? `${L + 1} layers` : L ? 'Add a 3rd layer' : 'Add a layer'; $('tfl').hidden = shelf !== 'layers' && !(can && (L || d.flat)); $('tops').classList.toggle('two', !$('tfl').hidden); $('tfl').textContent = d.flat ? 'Tops are trimmed' : 'Trim the tops flat'; $('tfl').setAttribute('aria-pressed', !!d.flat); $('tfl').classList.toggle('need', !!dish.stack && tips(dish.stack)); for (const b of document.querySelectorAll('#tops [data-f]')) b.setAttribute('aria-disabled', top); $('du').disabled = !hist.length; $('dw').disabled = !busy();
+    $('dy').textContent = coat() ? (tool === 'frosting' ? 'Frost it for me' : 'Drizzle it for me') : 'Add some for me'; const can = TK.stacks(dish), L = (d.l || []).length, top = L >= TK.mostLayers - 1; $('tly').hidden = served(); $('tly').setAttribute('aria-disabled', !can || top); $('tly').setAttribute('aria-pressed', shelf === 'layers'); $('tly').lastChild.textContent = top ? `${L + 1} layers` : L ? 'Add a 3rd layer' : 'Add a layer'; $('tfl').hidden = shelf !== 'layers' && !(can && (L || d.flat)); $('tops').classList.toggle('two', !$('tfl').hidden); $('tfl').textContent = d.flat ? 'Tops are trimmed' : 'Trim the tops flat'; $('tfl').setAttribute('aria-pressed', !!d.flat); { const n = tacos(), w = $('wrap'); w.hidden = n < 0; if (n >= 0) { w.innerHTML = `${window.ART.icon('tortilla', 'aria-hidden="true"')}<b>${n < 1 ? 'Fill a tortilla' : n >= MANY ? `${n} tacos` : 'Fill another'}</b>`; w.setAttribute('aria-disabled', n >= MANY); w.classList.toggle('need', n < K.wanted() / 2); } } $('icing').hidden = $('flav').hidden = $('dc').hidden = !frosts(); $('tfl').classList.toggle('need', !!dish.stack && tips(dish.stack)); for (const b of document.querySelectorAll('#tops [data-f]')) b.setAttribute('aria-disabled', top); $('du').disabled = !hist.length; $('dw').disabled = !busy();
   }
   $('icing').onclick = $('tops').onclick = e => { const f = e.target.closest('[data-f]'); if (f) return f.getAttribute('aria-disabled') === 'true' ? K.say(PIP.full) : heapOn(f.dataset.f); if (e.target.closest('#tfl')) return trim(); const b = e.target.closest('[data-t]'); if (!b) return; tool = b.dataset.t; panel(); };
   $('flav').onclick = e => { const b = e.target.closest('button'); if (!b) return; icing = b.dataset.c; if (!coat() && tool !== 'dollop') tool = 'frosting'; pictures(); panel(); };
   $('dc').onclick = () => { const d = deco(); d.at = Math.min(TK.coolest, d.at + TK.coolStep); SND.wash(); const T = heat(); touched(); const S = dish.stack; K.say(leans(S) && tips(S) ? PIP.stillTops : leans(S) && S.warm > .1 ? PIP.stillSlid : T < 96 ? PIP.cool : PIP.cooler); if ($('dc').disabled) $('dy').focus({ preventScroll: true }); };
-  $('du').onclick = () => { const h = hist.pop(); if (!h) return; const d = deco(), high = (d.l || []).length !== h.l.length || d.flat !== h.flat; Object.assign(d, h); born = d.s.map(() => -9); SND.back(); if (high) pile(); touched(); if (!hist.length) $('dy').focus({ preventScroll: true }); };
-  $('dw').onclick = () => { const d = deco(); const one = !(d.l || []).length && !d.flat; d.s = []; d.t = []; d.l = []; d.flat = 0; born = []; hist = []; warned = {}; if (!one) pile(); SND.wash(); touched(); K.say(PIP.wipe); $('dy').focus({ preventScroll: true }); };
+  $('du').onclick = () => { const { w, ...h } = hist.pop() || {}; if (!h.s) return; const d = deco(); if (w >= 0 && w !== K.wraps()) fold(w); const high = (d.l || []).length !== h.l.length || d.flat !== h.flat; Object.assign(d, h); born = d.s.map(() => -9); SND.back(); if (high) pile(); touched(); if (!hist.length) $('dy').focus({ preventScroll: true }); };
+  $('dw').onclick = () => { const d = deco(); const one = !(d.l || []).length && !d.flat; d.s = []; d.t = []; d.l = []; d.flat = 0; born = []; hist = []; warned = {}; if (K.wraps() > 0) fold(0); if (!one) pile(); SND.wash(); touched(); K.say(PIP.wipe); $('dy').focus({ preventScroll: true }); };
   function touched() { last = ''; panel(); K.changed(); }
 
   // ---- putting things on
-  const mark = () => { const d = deco(); hist.push({ s: d.s.slice(), t: d.t.slice(), l: (d.l || []).slice(), flat: d.flat ? 1 : 0 }); if (hist.length > 80) hist.shift(); };
+  const mark = () => { const d = deco(); hist.push({ s: d.s.slice(), t: d.t.slice(), l: (d.l || []).slice(), flat: d.flat ? 1 : 0, w: K.wraps() }); if (hist.length > 80) hist.shift(); };
   // ---- stacking. The same cake again, on top of a filling. What was on the old top is now under the new layer
   let fall = null; // the new layer on its way down: { t, S }
   function pile(drop) { const S = TK.stackOf(K.plan(), dish), { stack, ...bare } = dish; dish = S ? { ...bare, stack: S } : bare; K.stack(S); place = null; last = ''; fall = S && drop && !K.calm() ? { t: 0, S } : null; }
@@ -95,7 +100,7 @@ window.DECORATE = K => {
 
   return {
     // look: the finished dish without its decorations
-    enter(look) { dish = { ...look, deco: null }; const P = K.plan(), d = P.deco = P.deco || { at: 0, s: [], t: [], l: [], flat: 0 }; d.at = Math.max(0, ...d.s.map(q => q.t), ...d.t.map(q => q.t), ...(d.l || []).map(q => q.t)); if (!TK.stacks(dish)) d.l = []; { const S = TK.stackOf(P, dish); delete dish.stack; if (S) dish.stack = S; K.stack(S); fall = null; } const own = D.FORMS[dish.form], g = K.garnish(), sweet = !own || /flan|sticks|muffins/.test(dish.form), fruity = K.fruity(); tool = g || (own && fruity ? 'sprinkles' : sweet ? 'frosting' : 'salt'); shelve(TK.toppings[tool] ? TK.toppings[tool].set : 'sweet'); born = d.s.map(() => -9); hist = []; line = null; held = null; warned = {}; last = ''; place = null; const T = heat(); talk(busy() ? PIP.back : own && dish.form !== 'muffins' ? (g ? `Many people finish this one with ${TK.toppings[g].name.toLowerCase()}. You are allowed to have other ideas.` : 'Many people serve this one plain. You are allowed to have other ideas.') : T < 60 ? dish.frost > .3 ? PIP.cold : PIP.chilly : TK.stacks(dish) ? T > 95 ? PIP.hotStack : PIP.coolStack : T > 115 ? PIP.hot : T > 95 ? PIP.warm : PIP.cool); panel(); },
+    enter(look) { dish = { ...look, deco: null }; const P = K.plan(), d = P.deco = P.deco || { at: 0, s: [], t: [], l: [], flat: 0 }; d.at = Math.max(0, ...d.s.map(q => q.t), ...d.t.map(q => q.t), ...(d.l || []).map(q => q.t)); if (!TK.stacks(dish)) d.l = []; { const S = TK.stackOf(P, dish); delete dish.stack; if (S) dish.stack = S; K.stack(S); fall = null; } const own = D.FORMS[dish.form], g = K.garnish(), sweet = K.dessert() && (!own || /flan|sticks|muffins|balls|round/.test(dish.form)) && dish.form !== 'swirl', fruity = K.fruity() || dish.form === 'swirl'; tool = g || (sweet ? 'frosting' : fruity ? 'sprinkles' : 'salt'); shelve(TK.toppings[tool] ? TK.toppings[tool].set : 'sweet'); born = d.s.map(() => -9); hist = []; line = null; held = null; warned = {}; last = ''; place = null; const T = heat(); talk(busy() ? PIP.back : K.wraps() === 0 ? PIP.fill : own || !K.dessert() && dish.form !== 'muffins' ? (g ? `Many people finish this one with ${TK.toppings[g].name.toLowerCase()}. You are allowed to have other ideas.` : 'Many people serve this one plain. You are allowed to have other ideas.') : T < 60 ? dish.frost > .3 ? PIP.cold : PIP.chilly : TK.stacks(dish) ? T > 95 ? PIP.hotStack : PIP.coolStack : T > 115 ? PIP.hot : T > 95 ? PIP.warm : PIP.cool); panel(); },
     refresh() { picks = false; pictures(); last = ''; place = null; },
     leave() { if (line) end(); held = null; const P = K.plan(); if (P.deco && !busy()) delete P.deco; },
     tool(k) { tool = k; panel(); },

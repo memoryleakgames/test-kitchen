@@ -12,7 +12,7 @@
 (function (root) {
   "use strict";
   var TK = (root.TK = root.TK || {});
-  TK.RULES_VERSION = 5; // raise when a change to the rules changes any food
+  TK.RULES_VERSION = 6; // raise when a change to the rules changes any food
 
   var STUFF = ["water", "fat", "sugar", "starch", "protein", "egg", "gel", "salt", "acid", "soda", "powder", "gas", "alkali", "rest", "gone", "juice", "frozen"]; // juice: water locked inside whole fruit or a kernel. frozen: ice
   var IX = {}; STUFF.forEach(function (k, i) { IX[k] = i; });
@@ -58,7 +58,7 @@
   function newZone() { var z = { s: new Float64Array(NS), d: 0, g0: 0 }; for (var k in ZERO) z[k] = ZERO[k]; return z; }
   TK.mixState = { even: 0, gluten: 0, foam: 0, whip: 0, cream: 0, lost: 0, crush: 0, air: 0, rest: 0, ferm: 0 }; // the same, for the whole bowl
   function newPart(id) {
-    return { id: id, items: {}, m: TK.measure({}), mix: Object.assign({}, TK.mixState), toast: {}, zones: [newZone()], pan: null, h: 0, h0: 0, spread: 1, area: 1, puff: 0, soak: 0, stew: 0 };
+    return { id: id, items: {}, m: TK.measure({}), mix: Object.assign({}, TK.mixState), toast: {}, zones: [newZone()], pan: null, h: 0, h0: 0, spread: 1, area: 1, puff: 0, soak: 0, stew: 0, lined: null, wrapped: 0 };
   }
   // what a pile of ingredients adds up to, before anything happens to it
   TK.measure = function (items) {
@@ -186,6 +186,10 @@
       case "toast": // everything in the bowl goes into a hot dry pan for a while, then back. What is added later isn't toasted
         for (i in p.items) if (TK.toasts(p.m, i)) p.toast[i] = (p.toast[i] || 0) + (st.min || 1);
         this.note("toast", st.min); break;
+      case "line": // melted sugar leaves the bowl and coats the bottom of the pan. The custard goes on top of it, not into it
+        n = p.items.sugar || 0; if (!n || !p.toast.sugar || Object.keys(p.items).length > 1) break;
+        this.bowls[this.at] = newPart(p.id); this.bowls[this.at].lined = { n: n, toast: p.toast.sugar }; this.note("line", n); break;
+      case "wrap": if (this.food.length) { this.food[this.food.length - 1].wrapped = st.n; this.note("wrap", st.n); } break;
       case "flip": this.food.forEach(function (q) { q.zones.reverse(); q.zones.forEach(function (z) { z.face = z.under = 0; }); }); this.note("flip"); break;
       case "pan": if (p.m.g) { pour(p, st.pan, false); this.food.push(p); delete this.bowls[this.at]; this.note("pan", st.pan); } break;
       case "top": if (p.m.g) { p.top = true; pour(p, "top", true); this.food.unshift(p); delete this.bowls[this.at]; this.note("top", p.id); } break;

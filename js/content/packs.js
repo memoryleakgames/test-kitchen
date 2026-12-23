@@ -77,28 +77,28 @@
   TK.collectHeats(); // the stove rules have loaded by now, so the dares below can be made
   var CORN = "slow";
   TK.packs = [["", "Baking"], ["breads", "Flatbreads"], ["mexico", "Mexico"]];
-  function dish(pack, id, name, sub, makes, s, o, g) { TK.recipes.push({ pack: pack, id: id, name: name, sub: sub, makes: makes, s: s, o: o, g: g }); }
+  function dish(pack, id, name, sub, makes, s, o, g, n) { TK.recipes.push({ pack: pack, id: id, name: name, sub: sub, makes: makes, s: s, o: o, g: g, n: n }); } // n: names for its stations, see path.js
   function smooth(v) { return { m: "m3", v: v || CORN }; }
   dish("breads", "tortilla", "Corn Tortillas", "Tortillas de maíz, from Mexico", "tortilla", [{ a: { masa: 3, water: 4 } }, smooth()], { pan: "thin", heat: "g-med", min: 3 }, "salt");
   dish("breads", "roti", "Roti", "Everyday whole wheat bread, from India", "roti", [{ a: { whole: 3, water: 2 } }, { m: "g2", v: "slow" }, { w: 30 }], { pan: "thin", heat: "g-med", min: 3 }, "ghee");
-  dish("breads", "manoushe", "Man'oushe", "Za'atar bread, from Lebanon", "manoushe", [{ a: { flour: 3, water: 2, oil: 1, yeast: 2, salt: 1, zaatar: 4 } }, { m: "g2", v: "slow" }, { w: 60 }], { pan: "thin", heat: "inferno", min: 5 }, "");
+  dish("breads", "manoushe", "Man'oushe", "Za'atar bread, from Lebanon", "manoushe", [{ a: { flour: 3, water: 2, oil: 1, yeast: 2, salt: 1 } }, { m: "g2", v: "slow" }, { w: 60 }, { a: { zaatar: 4 } }], { pan: "thin", heat: "inferno", min: 5 }, "");
   dish("breads", "arepas", "Arepas", "Griddled corn cakes, from Venezuela and Colombia", "arepas", [{ a: { arepa: 2, water: 3, salt: 1 } }, smooth()], { pan: "thick", heat: "g-med", min: 12 }, "butter");
   dish("breads", "injera", "Injera", "Tangy teff bread, from Ethiopia and Eritrea", "injera", [{ a: { teff: 2, water: 4 } }, smooth(), { w: 2880 }], { pan: "pour", heat: "g-med", min: 3 }, "shiro");
-  dish("breads", "scallioncake", "Scallion Pancake", "Cong you bing (葱油饼), from China", "scallioncake", [{ a: { flour: 3, water: 2, oil: 1, salt: 1, scallion: 4 } }, { m: "g2", v: "slow" }, { w: 30 }], { pan: "coil", heat: "g-med", min: 8 }, "");
-  dish("mexico", "tacos", "Tacos", "Seared pork with chili and lime", "tacos", [{ a: { pork: 4, onion: 1, garlic: 2, ancho: 1, salt: 1, lime: 1, tortilla: 6 } }, smooth()], { pan: "loose", heat: "g-high", min: 5 }, "cilantro");
-  dish("mexico", "pozole", "Pozole Rojo", "Corn and pork soup, simmered for a long time", "pozole", [{ a: { pork: 3, hominy: 5, broth: 8, onion: 1, garlic: 3, ancho: 2 } }, smooth()], { pan: "pot", heat: "p-sim", min: 90 }, "radish");
-  dish("mexico", "tamales", "Tamales", "Steamed corn dough in a husk", "tamal", [{ a: { lard: 2 } }, { m: "m3", v: "fast" }, { a: { masa: 3, broth: 4, powder: 1 } }, { m: "t2", v: "fast" }], { pan: "husk", heat: "steam", min: 75 }, "salsa");
+  dish("breads", "scallioncake", "Scallion Pancake", "Cong you bing (葱油饼), from China", "scallioncake", [{ a: { flour: 3, water: 2, oil: 1, salt: 1 } }, { m: "g2", v: "slow" }, { w: 30 }, { a: { scallion: 4 } }], { pan: "coil", heat: "g-med", min: 8 }, "");
+  dish("mexico", "tacos", "Tacos", "Seared pork with chili and lime", "tacos", [{ a: { pork: 4, onion: 2, garlic: 2, ancho: 1, salt: 1, lime: 1 } }, smooth()], { pan: "loose", heat: "g-high", min: 5, wrap: 6 }, "cilantro", { mix: "Season", cook: "Fry", deco: "Fill" });
+  dish("mexico", "pozole", "Pozole Rojo", "Corn and pork soup, simmered for a long time", "pozole", [{ a: { pork: 3, hominy: 5, broth: 8, onion: 1, garlic: 3, ancho: 2 } }], { pan: "pot", heat: "p-sim", min: 90 }, "radish");
+  dish("mexico", "tamales", "Tamales", "Steamed corn dough in a husk", "tamal", [{ a: { lard: 2 } }, { m: "m3", v: "fast" }, { a: { masa: 3, broth: 4, powder: 1 } }, { m: "t2", v: "fast" }], { pan: "husk", heat: "steam", min: 75 }, "salsa", { mix: "Beat" });
   dish("mexico", "salsa", "Salsa de Molcajete", "Charred, then crushed in a stone mortar", "salsa", [{ a: { tomato: 5, onion: 2, garlic: 2, chili: 2 } }, { t: 6 }, { a: { cilantro: 2, salt: 1, lime: 1 } }, { m: "k1", v: "crush" }], { pan: "cake", heat: "medium", min: 0 }, "chip");
-  dish("mexico", "rice", "Arroz Rojo", "Red rice, toasted and then simmered", "ricepot", [{ a: { rice: 3, oil: 1 } }, { t: 4 }, { a: { tomato: 1, onion: 1, garlic: 1, broth: 4 } }, smooth()], { pan: "pot", heat: "p-sim", min: 30 }, "");
-  dish("mexico", "flan", "Flan", "Baked custard with caramel", "flan", [{ a: { sugar: 1 } }, { t: 4 }, { a: { milk: 4, egg: 3, sugar: 1, vanilla: 1 } }, smooth()], { pan: "cake", heat: "low", min: 45 }, "");
-  dish("mexico", "churros", "Churros", "Ridged dough, fried until crisp", "churro", [{ a: { flour: 2, water: 2, oil: 1, salt: 1 } }, smooth()], { pan: "stick", heat: "o-hot", min: 3 }, "cinsugar");
+  dish("mexico", "rice", "Arroz Rojo", "Red rice, toasted and then simmered", "ricepot", [{ a: { rice: 3, oil: 1 } }, { t: 4 }, { a: { tomato: 1, onion: 1, garlic: 1, broth: 4 } }], { pan: "pot", heat: "p-sim", min: 30 }, "");
+  dish("mexico", "flan", "Flan", "Baked custard with caramel", "flan", [{ a: { sugar: 1 } }, { t: 4 }, { l: 1 }, { a: { milk: 4, egg: 4, sugar: 1, vanilla: 1 } }, smooth()], { pan: "cake", heat: "low", min: 45 }, "", { toast: "Melt" });
+  dish("mexico", "churros", "Churros", "Ridged dough, fried until crisp", "churro", [{ a: { flour: 2, water: 2, oil: 1, salt: 1 } }, smooth()], { pan: "stick", heat: "o-hot", min: 3 }, "cinsugar", { mix: "Stir" });
 
   // ---- two more dares
-  function made(id) { var q = TK.recipes.filter(function (r) { return r.id === id; })[0]; return { steps: TK.recipeSteps(q).filter(function (s) { return s.do === "add" || s.do === "mix" || s.do === "rest" || s.do === "toast"; }), o: q.o }; }
+  function made(id) { var q = TK.recipes.filter(function (r) { return r.id === id; })[0]; return { steps: TK.recipeSteps(q).filter(function (s) { return s.do === "add" || s.do === "mix" || s.do === "rest" || s.do === "toast" || s.do === "line"; }), o: q.o }; }
   TK.dares.push({ id: "balloon", name: "Blow up a bread", ask: "A flat one, and it has to puff up like a balloon. The clue is steam.", win: function (M) { return M.puff > 0.8; }, ex: made("roti") },
     { id: "wait", name: "Wait for days", ask: "Make something that takes days. Flour, water and a lot of nothing.", win: function (M, J) { return J.score >= 72 && M.rest >= 1440; }, ex: made("injera") });
 
-  // ---- garnishes, for the Decorate step. They show up first when the dish is one that wants them
+  // ---- garnishes, for the last step before the tasters. They show up first when the dish is one that wants them
   Object.keys(TK.toppings).forEach(function (k) { TK.toppings[k].set = "sweet"; });
   function top(id, name, shape, color, x) { TK.toppings[id] = Object.assign({ name: name, shape: shape, color: color, set: "savory" }, x); }
   top("salt", "Salt", "specks", [255, 255, 255], { light: 1, many: 1 });
