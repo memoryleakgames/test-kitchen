@@ -482,5 +482,5 @@ button:disabled, .red:disabled, .hold:disabled, [aria-disabled=true]:is(#tly, #t
 @media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #sk { flex: 0 0 31.2% !important; margin-left: auto; } #cut { width: 31.2%; margin-left: auto; } #cut:not([hidden]) { display: block; } #nx0 { width: 100%; } #nx .red { flex: 0 0 31.2%; } }
 @media (max-width: 479px) { #askl { gap: 6px; } #askl button { display: grid; justify-items: center; text-align: center; gap: 2px; padding: 6px 4px; } #askl svg { width: 58px; height: 48px; } #askl b { font-size: 18px; } #askl small { font-size: 13px; } }
 /* the tasting room keeps the same edges as the kitchen, so Settings and red stay put */
-@media (min-width: 720px) and (min-height: 560px) and (max-height: 770px), (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #res { padding: 8px 10px; } }
+@media (min-width: 720px) and (min-height: 560px) and (max-height: 770px), (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #res { padding: 8px 10px; } #res { grid-template-rows: auto auto auto auto minmax(110px, 1fr) auto; } }
 @media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #back2 { width: 100%; } #cut, #nx .red { min-height: 60px; } }
