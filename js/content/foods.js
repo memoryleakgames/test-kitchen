@@ -23,7 +23,7 @@
     powder:  { at: "pantry", fix: 1, name: "Baking powder", scoop: "1 tsp", fdc: 172804, g: 4.6, has: { powder: 4.6 }, color: "#e9edf2", tint: 0.2 },
     soda:    { at: "pantry", fix: 1, name: "Baking soda", scoop: "1 tsp", fdc: 175040, g: 4.6, has: { soda: 4.6 }, color: "#dfe8f5", tint: 0.2 },
     chips:   { at: "pantry", fix: 1, name: "Chocolate chips", scoop: "½ cup", fdc: 167976, g: 85, has: { water: 0.6, fat: 25.5, sugar: 46.3, starch: 3, protein: 3.6, acid: 0.6 }, taste: { choc: 1 }, color: "#6b3a1e", chunk: "#4a2513", tint: 0.35 },
-    cocoa:   { at: "pantry", fix: 1, name: "Cocoa", scoop: "¼ cup", fdc: 169593, g: 21, has: { water: 0.6, protein: 4.1, fat: 2.9, starch: 4, sugar: 0.4, acid: 0.25 }, taste: { choc: 1 }, color: "#5b321c", tint: 9 },
+    cocoa:   { at: "pantry", fix: 1, name: "Cocoa", scoop: "¼ cup", fdc: 169593, g: 21, has: { water: 0.6, protein: 4.1, fat: 2.9, starch: 4, sugar: 0.4, acid: 0.25 }, taste: { choc: 1 }, color: "#5b321c", tint: 120 },
     lemon:   { at: "crisper", fix: 1, name: "Lemon juice", scoop: "1 tbsp", fdc: 167747, g: 15, has: { water: 13.1, acid: 1.9 }, taste: { sour: 0.35 }, color: "#fff27a", wet: 1 },
     pickle:  { at: "fridge", name: "Pickle juice", scoop: "½ cup", g: 120, has: { water: 112, salt: 3, acid: 5 }, taste: { sour: 1, pickle: 1 }, odd: 3, color: "#b9c94a", wet: 1 },
     hot:     { at: "fridge", name: "Hot sauce", scoop: "1 tbsp", g: 15, has: { water: 13, salt: 0.4, acid: 1.25 }, taste: { hot: 1 }, odd: 3, color: "#e0361c", tint: 9, wet: 1 },

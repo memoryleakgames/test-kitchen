@@ -62,7 +62,7 @@
     if (i > 0) push("time", plan.steps, o({ min: times[i - 1] }), { dir: -1 });
     if (i < times.length - 1) push("time", plan.steps, o({ min: times[i + 1] }), { dir: 1 });
     if (plan.o.min) TK.heats.forEach(function (q) { if (q.id !== h.id && q.tool === h.tool) push("heat", plan.steps, o({ heat: q.id }), { dir: q.heat > h.heat ? 1 : -1 }); });
-    (pans.length > 2 ? pans : [plan.o.pan === "sheet" ? "cake" : "sheet"]).forEach(function (q) { if (q !== plan.o.pan && pans.indexOf(q) >= 0) push("pan", plan.steps, o({ pan: q }), {}); });
+    (pans.length > 2 ? pans : [plan.o.pan === "sheet" ? "cake" : "sheet"]).forEach(function (q) { if (q !== plan.o.pan && q !== "loaf" && pans.indexOf(q) >= 0) push("pan", plan.steps, o({ pan: q }), {}); });
     for (k in r) if (r[k] > (K.indexOf(k) >= 0 ? 1 : 0)) push("less", change(plan.steps, k, -1), plan.o, { what: k, n: 1 });
     for (k in r) { var most = r[k] - (K.indexOf(k) >= 0 ? 1 : 0); if (most > 1) push("less", change(plan.steps, k, -most), plan.o, { what: k, n: most, all: most === r[k] }); if (r[k] > 3) push("less", change(plan.steps, k, -(r[k] >> 1)), plan.o, { what: k, n: r[k] >> 1 }); } // one instruction, so one change
     for (k in TK.foods) if (TK.foods[k].fix && (r[k] || 0) < 8 && (all || !r[k] || r[k] < 8)) push("more", change(plan.steps, k, 1), plan.o, { what: k, n: 1 });

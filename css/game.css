@@ -34,11 +34,22 @@ button:active:not(:disabled) { transform: translateY(2px); }
 #mb { flex: none; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 5px 9px; min-width: 48px; }
 #mb svg { width: 24px; height: 24px; fill: var(--ink); flex: none; }
 #mb span { display: none; }
+.page .hd { position: sticky; top: 0; z-index: 3; background: #fff; margin: 0 -6px; padding: 6px; border-radius: 0 0 14px 14px; } .hd h2 { flex: 1; } .cl { min-width: 84px; }
 .hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 #back2 { gap: var(--g); }
 #pb { flex: none; background: var(--sun); margin-left: auto; }
 #pip, #rx { flex: 1 0 100%; }
 #pip { min-height: 3.4em; display: flex; align-items: center; gap: 8px; font-size: calc(15px * var(--rt)); padding: 6px 12px; }
+/* the dare you are on: a ribbon with a notched end, inside whichever box is talking */
+#dr { flex: none; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 40px; padding: 4px 26px 4px 10px; border: 0; border-radius: 9px 0 0 9px; background: #6d3a8c; color: #fff; font-weight: 800; font-size: calc(15px * var(--rt)); line-height: 1.1; text-align: left; box-shadow: none; -webkit-clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%); }
+#dr[hidden] { display: none; }
+#dr i { flex: none; font: 400 13px/1 "Lilita One", Impact, sans-serif; background: var(--sun); color: var(--ink); border-radius: 6px; padding: 4px 6px 3px; }
+#dr u { flex: none; width: 70px; height: 14px; border: 2px solid #fff; border-radius: 8px; background: #3f1d55; overflow: hidden; }
+#dr s { display: block; height: 100%; background: var(--sun); border-radius: 5px; }
+#dr:focus-visible { background: #3f1d55; outline-offset: -4px; }
+#say #dr { justify-self: start; flex-wrap: wrap; row-gap: 3px; } #dr em { flex-basis: 100%; font-style: normal; font-weight: 700; }
+#rx #dr { justify-self: start; }
+@media (max-width: 719px), (max-height: 559px) { .dared #pip { flex-wrap: wrap; row-gap: 5px; } .dared #pipt { flex: 1 1 60%; } #rx #dr, #say #dr { grid-column: 1 / -1; } #dr { min-height: 34px; } }
 #rx { background: var(--sun); display: grid; gap: 5px; padding: 8px 10px; }
 #rx h2 { font-size: 18px; }
 #rx h2 button { font: inherit; border: 0; background: none; padding: 0; min-height: 30px; text-align: left; }
@@ -125,7 +136,7 @@ body:not([data-ph=gather], .pantry) #shelf, body:not([data-ph=gather], [data-ph=
 #acts { display: flex; gap: var(--g); }
 #acts button { flex: 1 1 0; min-height: 52px; }
 #acts .red { flex-grow: 1.5; font-size: 23px; }
-button:disabled, .red:disabled, .hold:disabled { background: #efeaf8; border-color: #b3a5cb; color: #7d6a96; cursor: default; }
+button:disabled, .red:disabled, .hold:disabled, #tops [aria-disabled=true] { background: #efeaf8; border-color: #b3a5cb; color: #7d6a96; cursor: default; }
 
 /* decorating: #cake is where you draw, #coat has the frosting, #tops the toppings */
 #cake { grid-area: cake; touch-action: none; cursor: crosshair; border-radius: 18px; } #coat { grid-area: coat; } #tops { grid-area: tops; }
@@ -392,7 +403,8 @@ button:disabled, .red:disabled, .hold:disabled { background: #efeaf8; border-col
   [data-ph=mix] #ways button { min-height: 42px; font-size: 14px; } [data-ph=mix] #rx .row button { min-height: 28px; }
   [data-ph=cook] #work, [data-ph=bake] #work { grid-template-areas: "head range" "acts range"; grid-template-rows: minmax(0, 1fr) auto; }
   [data-ph=deco] #work { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "head cake" "coat cake" "tops cake" "acts cake"; grid-template-rows: auto minmax(0, 1fr) auto auto; }
-  [data-ph=deco] #pip { display: none; }
+  body:not(.dared)[data-ph=deco] #pip { display: none; } [data-ph=deco] #pipt { display: none; } [data-ph=deco] #pip { min-height: 0; padding: 2px; border: 0; background: none; box-shadow: none; }
+  #dr { min-height: 26px; font-size: 13px; padding: 2px 22px 2px 6px; gap: 5px; } #dr u { width: 44px; height: 11px; } #rx #dr { display: none; } .dared #pip { row-gap: 2px; padding: 4px 8px; }
   #coat { gap: 4px; align-content: center; flex-wrap: nowrap; } #coat > * { flex: 1 1 0; } #dc { min-height: 40px; padding: 0 4px; gap: 4px; line-height: 1; } #dc .th { height: 30px; } #dc b { font-size: 13px; } #dc small { font-size: 11px; }
   #icing, #flav { gap: 2px; } #flav { flex: 1.5 1 0; align-items: center; } #flav button { min-height: 40px; padding: 0; border-width: 2px; } #flav i { width: 20px; height: 20px; } #icing button { min-height: 40px; font-size: 11px; padding: 0 2px 2px; } #icing canvas { height: 24px; }
   #tops button { width: 62px; height: 54px; font-size: 11px; min-height: 0; } #tops canvas { width: 46px; height: 32px; } #tops button:nth-child(n+8) { width: 82px; }

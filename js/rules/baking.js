@@ -135,6 +135,7 @@
   TK.panFor = function (p) { var v = p.m.g * 0.95; if (v <= SMALL * FULL) return { big: 0, n: 1, area: SMALL }; var n = Math.min(9, Math.ceil(v / (BIG * DEEP))); return { big: 1, n: n, area: BIG * n }; };
   TK.pans.cake = { name: "Cake pan", height: function (p) { return cl((p.m.g * 0.95) / TK.panFor(p).area, 0.15, 9); }, body: function () { return 1; } };
   // a muffin cup holds about 75 g. More batter means more cups, not deeper ones, and past 12 cups a second pan goes in
+  TK.pans.loaf = { name: "Loaf pan", height: TK.pans.cake.height, body: TK.pans.cake.body }; // the same amount of room in another shape
   TK.muffins = function (p) { var cups = Math.max(1, Math.round(p.m.g / 75)); return { cups: cups, n: Math.ceil(cups / 12) }; };
   TK.pans.muffin = { name: "Muffin pan", height: function (p) { return cl(p.m.g / TK.muffins(p).cups / 75, 0.4, 1.3) * 2.1; } };
   TK.pans.sheet = { name: "Cookie sheet", under: 0.05,

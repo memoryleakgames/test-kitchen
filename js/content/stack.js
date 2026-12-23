@@ -5,7 +5,7 @@
 (function (root) {
   var TK = root.TK, add = function (k, n) { return { do: "add", what: k, n: n }; }, mix = function (v, m) { return { do: "mix", speed: v, until: m }; };
   TK.fillings = {
-    frosting: { name: "Frosting", icing: 1, runny: 0, melts: 1, steps: TK.coats.frosting.steps },
+    frosting: { name: "Plain frosting", icing: 1, runny: 0, melts: 1, steps: TK.coats.frosting.steps },
     cream: { name: "Whipped cream", color: [255, 253, 246], runny: 0.12, melts: 0.9, steps: [add("cream", 3), add("sugar", 1), mix("fast", "c2")] },
     berries: { name: "Berries and cream", color: [255, 250, 244], bit: { shape: "straw", color: [226, 38, 58] }, runny: 0.16, melts: 0.85, steps: [add("cream", 3), add("strawberry", 1), mix("fast", "c2")] },
     jam: { name: "Strawberry jam", color: [206, 34, 58], runny: 0.5, melts: 0.25, steps: [add("jam", 3)] },
@@ -17,6 +17,7 @@
   Object.assign(TK.decoPip, {
     layer2: "I baked another one just like it while you were busy. Up it goes.",
     layer3: "Three layers. That is as high as I can reach.",
+    full: "Three layers is my limit. Any taller, and it would hit the lamp. Undo takes one off.",
     slip: "It is sliding! The filling melted, and now nothing is holding on.",
     ooze: "Some of the filling is leaving. The weight is pushing it out.",
     wobble: "The top is not flat, so this one is wobbling. Try trimming the tops flat.",

@@ -160,7 +160,7 @@ function sticks(c, d, X, Y, z, cut, t, bare) {
 FORMS.sticks = { draw: sticks, foot: .9, open: 'hand', tall: (d, cut) => cut ? 7.4 : 9.6, area: () => ({ hw: 8.6, y: 3.6, b: 4 }) };
 
 // ================= muffins: three on the plate, six in the pan
-const MUF = [[-6.8, 2.3, 1.06], [6.8, 2.3, 1.06], [0, -1, 1.18]], CUP = 3.4;
+const MUF = [[-6.6, 1.5, 1.06], [6.6, 1.5, 1.06], [0, -1.5, 1.18]], CUP = 3.4;
 const domeOf = d => Math.max(-.5, Math.min(4.4, (d.rise - 1) * 2.3 * (1 - .75 * d.fall) + .5 - d.fall * 1.6));
 function muffin(c, d, x, y, z, i, open, bare) { // y is the bottom of the paper cup
   const col = pop(d.top), ins = pop(mix(d.inside, d.top, .9 * cl((d.brown - 4) / 5))), R = rng(d.seed + i * 31 + 5), H = domeOf(d), w = 3.55, b = 2.5, up = CUP, paper = i % 3 === 1 ? '#ffb3cf' : i % 3 ? '#a9dcf5' : '#ffe08a', over = 3.95 + Math.max(0, H) * .07;

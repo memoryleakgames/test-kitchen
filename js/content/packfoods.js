@@ -6,7 +6,7 @@
 (function (root) {
   var TK = root.TK;
   TK.flavors.push("masa", "teff", "arepa", "riced", "hominy", "meat", "veg", "red", "herb", "wild", "yeast", "solid", "zaatar", "scallion", "wraps", "garlic", "dried");
-  TK.places.push(["breads", "Breads"], ["mexico", "Mexico"]);
+  TK.places.push(["breads", "Breads"], ["mexico", "Savory"]);
   TK.stock({
     masa:     { at: "breads", name: "Masa harina", scoop: "1 cup", fdc: 169696, g: 114, has: { water: 11.2, protein: 9.6, starch: 75.2, sugar: 1.8, fat: 4.2 }, taste: { masa: 75.2 }, color: "#f6e7b4" },
     whole:    { at: "breads", name: "Whole wheat flour", scoop: "1 cup", fdc: 168893, g: 120, has: { water: 12.9, protein: 15.9, starch: 69.3, sugar: 0.5, fat: 3 }, taste: { wheat: 69.3 }, color: "#d9b584" },

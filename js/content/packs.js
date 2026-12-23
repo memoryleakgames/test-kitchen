@@ -95,7 +95,7 @@
 
   // ---- two more dares
   function made(id) { var q = TK.recipes.filter(function (r) { return r.id === id; })[0]; return { steps: TK.recipeSteps(q).filter(function (s) { return s.do === "add" || s.do === "mix" || s.do === "rest" || s.do === "toast"; }), o: q.o }; }
-  TK.dares.push({ id: "balloon", name: "Blow up a bread", ask: "Make a flat bread blow up like a balloon. The clue is steam.", win: function (M) { return M.puff > 0.8; }, ex: made("roti") },
+  TK.dares.push({ id: "balloon", name: "Blow up a bread", ask: "A flat one, and it has to puff up like a balloon. The clue is steam.", win: function (M) { return M.puff > 0.8; }, ex: made("roti") },
     { id: "wait", name: "Wait for days", ask: "Make something that takes days. Flour, water and a lot of nothing.", win: function (M, J) { return J.score >= 72 && M.rest >= 1440; }, ex: made("injera") });
 
   // ---- garnishes, for the Decorate step. They show up first when the dish is one that wants them

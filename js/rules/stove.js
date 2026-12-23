@@ -21,7 +21,7 @@
     env: function () { return { above: 212, below: 212, air: 0.12, pan: 0.12, wet: 1 }; } });
   TK.tool({ id: "fryer", name: "Hot oil", rest: 2, pans: ["stick", "ball"], times: [0, 1, 2, 3, 5, 8, 12], heats: [["o-cool", "Cool", 275], ["o-hot", "Hot", 365], ["o-very", "Too hot", 440]],
     env: function (st) { return { above: st.heat, below: st.heat, air: 1, pan: 1 }; } });
-  TK.tools.oven.pans = ["cake", "muffin", "sheet", "thin"]; TK.tools.freezer.pans = ["cake", "muffin", "sheet"];
+  TK.tools.oven.pans = ["cake", "loaf", "muffin", "sheet", "thin"]; TK.tools.freezer.pans = ["cake", "muffin", "sheet"];
   function thick(h, name, x) { return Object.assign({ name: name, height: function () { return h; } }, x); }
   TK.pans.thin = thick(0.35, "Pressed flat", { flips: 1, under: 0.3 });
   TK.pans.thick = thick(1.5, "Patted thick", { flips: 1 });

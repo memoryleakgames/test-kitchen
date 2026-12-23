@@ -65,12 +65,18 @@
       return out;
     }
     if (shape.kind === "blob") { for (i = 0; i <= 10; i++) put((kind === "frosting" ? 5 : 6.5) * (i / 5 - 1), 0.5 + (i % 2 ? 0.2 : -0.14)); return [p]; }
-    if (kind === "drizzle") { for (i = 0; i <= 16; i++) put(-8.8 + 17.6 * i / 16, i % 2 ? 0.95 : f * (0.62 + 0.16 * ((i / 2) % 2))); return [p]; }
-    var rows = [f + (1 - f) * 0.86, f + (1 - f) * 0.4, f * 0.94, f * 0.6, f * 0.26], side = f * T; // a stack has a taller side to cover
-    if (shape.layers > 1) { rows.length = 2; var many = Math.ceil((side - 1.8) / 2.2); for (i = 0; i <= many; i++) rows.push((side - 0.4 - (side - 1.8) * i / many) / T); }
+    if (kind === "drizzle") { for (i = 0; i <= 16; i++) { var dx = (shape.ring ? 7.9 : 8.8) * (i / 8 - 1), bend = shape.ring ? Math.sqrt(Math.max(0, 1 - Math.pow(dx / 9.6, 2))) : 0; put(dx, shape.ring ? (i % 2 ? shape.ring.rim + shape.ring.up * 0.6 + shape.ring.bow * 0.3 * bend : shape.ring.rim * (0.5 + 0.2 * ((i / 2) % 2)) - shape.ring.bow * bend) / T : i % 2 ? 0.95 : f * (0.62 + 0.16 * ((i / 2) % 2))); } return [p]; }
+    if (shape.ring) { // a round cake: passes along the top from the back to the front, then around the side from the rim down
+      var o = shape.ring, w0 = o.hw, down = Math.max(2, Math.ceil((o.rim - 1.2) / 2.1) + 1), k; function curve(u) { return Math.sqrt(Math.max(0, 1 - u * u)); }
+      [0.98, 0.6, 0.2, -0.2, -0.55, -0.86].forEach(function (v, row) { var wide = w0 * Math.sqrt(1 - v * v * 0.8); p = []; for (i = 0; i <= 14; i++) { var x = (row % 2 ? -1 : 1) * (-wide + 2 * wide * i / 14), u = x / 9.6; put(x, (o.rim + o.up * Math.max(0, 1 - u * u - v * v) + o.bow * v * curve(u)) / T); } out.push(p); });
+      for (k = 0; k < down; k++) { p = []; for (i = 0; i <= 18; i++) { var a = (k % 2 ? 1 : -1) * Math.cos(Math.PI * i / 18); put(w0 * a, (o.rim - 0.35 - (o.rim - 1.2) * k / (down - 1) - o.bow * curve(a * w0 / 9.6)) / T); } out.push(p); }
+      return out;
+    }
+    var side = f * T, many = Math.max(1, Math.ceil((side - 1.8) / 2.1)), rows = [f + (1 - f) * 0.9, f + (1 - f) * 0.6, f + (1 - f) * 0.22]; // the top, and then the side from its edge down
+    for (i = 0; i <= many; i++) rows.push((side - 0.4 - Math.max(0, side - 1.5) * i / many) / T);
     rows.forEach(function (y, row) {
-      var w = y > f ? 8.8 : 8.5; p = [];
-      for (i = 0; i <= 12; i++) put((row % 2 ? -1 : 1) * (-w + 2 * w * i / 12), y + 0.018 * (i % 2 ? 1 : -1)); out.push(p);
+      var w = row ? 9.35 : 8.5; p = [];
+      for (i = 0; i <= 12; i++) put((row % 2 ? -1 : 1) * (-w + 2 * w * i / 12), y); out.push(p);
     });
     return out;
   };

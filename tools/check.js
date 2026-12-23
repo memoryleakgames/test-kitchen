@@ -45,6 +45,15 @@ if (on("names")) {
   pages.forEach(function (k) { ok(TK.petra[k] && TK.petra[k].split(" ").length <= 13, k + " has a short line for Petra"); ok(TK.hints[k], k + " has an album hint"); });
   Object.keys(TK.variants).forEach(function (k) { ok(TK.words[k], "variants for a real page: " + k); Object.keys(TK.variants[k]).forEach(function (f) { ok(TK.foods[f], "variant of " + k + " uses a real ingredient: " + f); }); });
   TK.dares.forEach(function (d) { var s = TK.make(d.ex), j = TK.judge(s); ok(d.win(j.M, j, TK.totals(d.ex.steps), TK.decoFacts(d.ex, TK.describe(s, j))), "the example wins its own dare: " + d.id + " came out as " + j.page + " " + j.score); });
+  // the ribbon: a full bar only for a dare that is won, always with something to say, and less for a cake that never tried
+  TK.dares.forEach(function (d) {
+    ok(TK.near[d.id], "the ribbon can judge the dare " + d.id);
+    function look(p) { var s = TK.make(p), j = TK.judge(s), r = TK.totals(p.steps), f = TK.decoFacts(p, TK.describe(s, j)); return { won: d.win(j.M, j, r, f), n: TK.nearDare(d.id, j.M, j, r, f) }; }
+    var tries = [{ steps: C.adds({ flour: 1 }), o: { pan: "cake", heat: "medium", min: 0 } }, plan({ flour: 2, sugar: 2, butter: 2, egg: 2, milk: 2, powder: 2 }, "cake", "medium", 30), { steps: d.ex.steps, o: Object.assign({}, d.ex.o, { min: 0 }) }, { steps: d.ex.steps.filter(function (s) { return s.do === "add"; }), o: d.ex.o }, d.ex].map(look);
+    ok(tries[4].n[0] === 1, d.id + " fills the bar when it is won");
+    ok(tries[0].n[0] < 0.45, d.id + " starts low for a bowl of flour: " + tries[0].n[0]);
+    tries.forEach(function (t, i) { ok(t.won ? t.n[0] === 1 : t.n[0] >= 0.04 && t.n[0] <= 0.95 && t.n[1] && t.n[1].split(" ").length <= 17, d.id + " has a sensible hint for try " + i + ": " + t.n); });
+  });
   done(n + " examples for " + TK.results.length + " names, " + TK.faults.length + " faults");
 }
 if (on("packs")) { // each pack recipe with one thing wrong must go wrong for that reason

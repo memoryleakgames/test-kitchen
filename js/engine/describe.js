@@ -15,7 +15,10 @@
   function toast(c, b) { // browning only ever darkens
     var from = 0, was = c, out = TOAST[3][1];
     for (var i = 0; i < 4; i++) { if (b < TOAST[i][0]) { out = mix(was, TOAST[i][1], (b - from) / (TOAST[i][0] - from)); break; } from = TOAST[i][0]; was = TOAST[i][1]; }
-    return out.map(function (v, j) { return Math.min(v, c[j]); });
+    // something already dark, like cocoa batter, keeps its own color and only gets a little darker
+    function light(q) { return (q[0] + q[1] + q[2]) / 3; }
+    var own = cl((light(out) - light(c) + 25) / 40), low = mix(c, [52, 24, 12], b / 7);
+    return out.map(function (v, j) { return Math.min(v, c[j]) * (1 - own) + low[j] * own; });
   }
   TK.toast = toast;
   function pieces(items, heat, all, toasted) { // the bits you can still recognize
@@ -40,11 +43,12 @@
     else if (M.sugar > 0.62 && form === "pool" && !M.goo) color = mix(mix([255, 255, 255], [232, 146, 30], cl((M.core - 240) / 90)), [40, 16, 10], cl((M.core - 360) / 60));
     var out = {
       dish: judged ? judged.name : "", form: form, sheet: !!M.sheet, h: M.h, lift: M.lift, fall: M.fall, spread: M.spread, seed: 1 + Math.round(m.g),
-      top: form === "solid" || form === "powder" ? toast(color, M.brownTop) : toast(color, form === "pool" && M.sugar > 0.62 ? 0 : M.brown), bottom: toast(color, M.brownBottom), inside: toast(color, mid.brown), wetColor: mix(base, [205, 140, 50], 0.4),
+      top: form === "solid" || form === "powder" ? toast(color, M.brownTop) : toast(color, form === "pool" && M.sugar > 0.62 ? 0 : M.brown), bottom: toast(color, M.brownBottom), inside: mix(toast(color, mid.brown), [44, 30, 26], 0.88 * cl((M.brown - 4) / 1.5)), wetColor: mix(base, [205, 140, 50], 0.4),
       crust: cl(M.brown) * 0.12 + cl((M.brown - 2) / 3) * 0.35, bubbles: M.dense ? 0.12 : cl(M.gas / 2.2 + 0.12), raw: M.heated || form !== "swirl" ? 1 - M.set : 0,
       slices: zs.map(function (z) { return { d: z.d || 1, set: TK.setOf(z, p), brown: z.brown }; }),
       tunnels: M.m.stretch && M.gluten > 0.9 && M.sugar > 0.09 ? 1 : 0, lumps: M.wetFlour ? cl((0.75 - M.even) / 0.75) : 0, cracks: M.set > 0.75 && (M.str > 0.55 || M.lift > 1.6) && !M.ice ? 1 : 0,
-      simmer: cl((M.coreNow - 150) / 60), boiledOff: M.lost, smoke: M.brown > 3 ? 1 : 0, over: M.volcano ? cl((cl((M.coreNow - 90) / 95) - 0.6) / 0.4) : 0, volcano: !!M.volcano, frost: M.ice || 0, blobs: M.goo && form === "pool" && !M.ice ? 1 : 0,
+      simmer: cl((M.coreNow - 150) / 60), boiledOff: M.lost, smoke: M.brown > 3 ? 1 : 0, over: M.volcano ? cl((cl((M.coreNow - 90) / 95) - 0.6) / 0.4) : 0, volcano: !!M.volcano, frost: M.ice || 0, blobs: M.goo && M.water < 0.6 && form === "pool" && !M.ice ? 1 : 0,
+      round: p.pan === "cake" ? 1 : 0, // the cake pan is round. A loaf pan is not
       pieces: pieces(p.items, M.core, M.brown, p.toast), hot: M.coreNow
     };
     TK.looks.forEach(function (f) { f(M, out); });
