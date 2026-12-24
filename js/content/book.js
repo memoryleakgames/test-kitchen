@@ -49,7 +49,9 @@
   TK.flavored = function (page, r) {
     var T = { cake: ["An Actual ", " Cake"], cookie: ["Real ", " Cookies"], bread: ["Respectable ", " Bread"], pancake: ["The Big ", " Pancake"] }[page], g = 0, k; if (!T) return "";
     for (k in r) g += r[k] * TK.foods[k].g;
-    var t = TASTES.filter(function (t) { return r[t[0]] && r[t[0]] * TK.foods[t[0]].g >= t[1] * g; })[0]; if (!t) return "";
+    var drops = TK.dyesIn(r).reduce(function (n, k) { return n + r[k] * TK.foods[k].g; }, 0), dyed = TK.dyeWord(r);
+    var t = TASTES.filter(function (t) { return t[0] === "dye" ? drops >= t[1] * g && drops : r[t[0]] && r[t[0]] * TK.foods[t[0]].g >= t[1] * g; })[0]; if (!t) return "";
+    if (t[0] === "dye") t = [t[0], t[1], dyed.charAt(0).toUpperCase() + dyed.slice(1)];
     return t[0] === "banana" && page === "cake" ? "Real Banana Bread" : T[0] + t[2] + T[1];
   };
   // the same food by another name when it came out of a muffin pan

@@ -117,7 +117,7 @@
 
   // desserts and baking use the stand mixer. Dinner gets a big bowl and a wooden spoon. A recipe decides for itself;
   // otherwise it goes by what is in the bowl, and anything sweet means the mixer
-  TK.dinner = "masa whole arepa teff zaatar scallion rice hominy pork broth tomato onion garlic chili ancho cilantro tortilla".split(" "); var SWEET = "sugar brown honey cocoa chips cream white vanilla mallow sprinkles gummy cola dye blue".split(" ");
+  TK.dinner = "masa whole arepa teff zaatar scallion rice hominy pork broth tomato onion garlic chili ancho cilantro tortilla".split(" "); var SWEET = "sugar brown honey cocoa chips cream white vanilla mallow sprinkles gummy cola dye dyered dyeorange dyeyellow dyegreen dyepurple dyepink dyeblack blue".split(" ");
   TK.byHand = function (r, recipe) {
     if (recipe) return recipe.hand !== undefined ? recipe.hand : !!recipe.pack && !/^(flan|churro)$/.test(recipe.makes);
     function any(l) { return l.some(function (k) { return r[k]; }); }

@@ -28,6 +28,11 @@ function tin(x, w, y0, y1, a, label, body) {
   const r = w / 2, k = r * .26, c = x + r, side = `M${x} ${y0}V${y1}A${r} ${k} 0 0 0 ${x + w} ${y1}V${y0}A${r} ${k} 0 0 1 ${x} ${y0}z`, b0 = y0 + (y1 - y0) * .24, b1 = y1 - (y1 - y0) * .12;
   return [p(side, H(...a)) + e(c, y0, r, k, G('#ffffff', '#cfd3e6'), ''), p(`M${x} ${b0}A${r} ${k} 0 0 0 ${x + w} ${b0}V${b1}A${r} ${k} 0 0 1 ${x} ${b1}z`, H(...label), 'stroke-width="1.8"') + body + clip(p(side, '#000'), sh(`M${x + w * .8} ${y0}h${w * .2}v${y1}h${-w * .2}z`, .14) + hi(`M${x + w * .13} ${y0 + k * 1.6}V${y1 - 1}`, w * .07, .6)) + e(c, y0, r * .78, k * .7, H('#aeb4d0', '#f4f6ff', '#b9bfd8'), `stroke="${INK}" stroke-width="1.6"`) + l(`M${x + 4} ${y1 - 1}A${r - 3} ${k} 0 0 0 ${x + w - 4} ${y1 - 1}`, '#fff', 1.6, 'opacity=".6"')];
 }
+// food coloring: a dropper bottle, mid drip. Light, middle and dark shade of the color
+function dropper(a, b, c) {
+  return [p('M34 50H74Q84 58 84 68V102Q84 112 74 112H34Q24 112 24 102V68Q24 58 34 50z', H(a, b, c)) + p('M36 34H72V50H36z', H('#ffffff', '#dfe6f8', '#a9b6d6')) + p('M46 34L50 10H58L62 34z', H('#ffffff', '#dfe6f8', '#a9b6d6')),
+    l('M42 37V48M50 37V48M58 37V48M66 37V48', '#8f97b5', 1.6) + q('M24 70Q54 65 84 70V96Q54 101 24 96z', G('#ffffff', '#eef3ff')) + p('M54 72q12 13 0 20q-12-7 0-20z', G(a, b), 'stroke-width="1.7"') + hi('M49 84q0 3 3 5', 2) + hi('M30 62Q32 57 38 55M30 100V104', 3.6) + hi('M52 14L50 30', 2.4), p('M100 62q12 16 0 23q-12-7 0-23z', G(a, b), 'stroke-width="2.8"') + p('M84 106Q86 98 100 98T116 106Q114 113 100 113T84 106z', G(a, c), 'stroke-width="2.8"') + hi('M92 103q4-2 8-2', 2.4) + hi('M95 76q0 3 3 4', 2)];
+}
 const ART = {
   flour() {
     const s = 'M24 40Q60 30 96 40Q104 76 98 108Q60 117 22 108Q16 76 24 40z', t = 'M26 41Q22 26 30 14Q60 22 90 14Q98 26 94 41Q60 31 26 41z';
@@ -218,10 +223,14 @@ const ART = {
     return [L.map(a => `<g transform="translate(${a[0]} ${a[1]}) rotate(${a[2]})">${p('M-9 -40Q0 -47 9 -40V36H-9z', '#a4572a')}</g>`).join('') + p('M22 60Q58 72 96 58L97 70Q58 84 23 72z', '#f3dcae') + p('M56 112Q62 96 78 96Q92 88 100 98Q114 100 116 112z', '#a4572a'),
       L.map(a => s(...a)).join('') + p('M22 60Q58 72 96 58L97 70Q58 84 23 72z', G('#fff0cf', '#e0bd80'), 'stroke-width="2"') + l('M24 66Q58 78 96 64', '#b98d48', 1.6) + p('M54 66q-14-14-18-2t18 2q14-14 20-3t-20 3z', '#f3dcae', 'stroke-width="1.9"') + p('M56 112Q62 96 78 96Q92 88 100 98Q114 100 116 112z', R(.4, .2, '#d08a52', '#a4572a', '#7a3b18'), 'stroke-width="2.4"') + dots(26, 5, 64, 99, 44, 12, 1.2, '#e8b484', .8)];
   },
-  dye() { // a dropper bottle, mid drip
-    return [p('M34 50H74Q84 58 84 68V102Q84 112 74 112H34Q24 112 24 102V68Q24 58 34 50z', H('#8fc0ff', '#2f74e6', '#1a46a8')) + p('M36 34H72V50H36z', H('#ffffff', '#dfe6f8', '#a9b6d6')) + p('M46 34L50 10H58L62 34z', H('#ffffff', '#dfe6f8', '#a9b6d6')),
-      l('M42 37V48M50 37V48M58 37V48M66 37V48', '#8f97b5', 1.6) + q('M24 70Q54 65 84 70V96Q54 101 24 96z', G('#ffffff', '#eef3ff')) + p('M54 72q12 13 0 20q-12-7 0-20z', G('#7ab4ff', '#1f63e0'), 'stroke-width="1.7"') + hi('M49 84q0 3 3 5', 2) + hi('M30 62Q32 57 38 55M30 100V104', 3.6) + hi('M52 14L50 30', 2.4), p('M100 62q12 16 0 23q-12-7 0-23z', G('#7ab4ff', '#1f63e0'), 'stroke-width="2.8"') + p('M84 106Q86 98 100 98T116 106Q114 113 100 113T84 106z', G('#5a9cff', '#1f56c8'), 'stroke-width="2.8"') + hi('M92 103q4-2 8-2', 2.4) + hi('M95 76q0 3 3 4', 2)];
-  },
+  dyered: () => dropper('#ff8a90', '#dc2438', '#98101f'),
+  dyeorange: () => dropper('#ffc480', '#ff8014', '#c25400'),
+  dyeyellow: () => dropper('#fff09a', '#ffd21c', '#d69a00'),
+  dyegreen: () => dropper('#98e29a', '#2fae48', '#1a7430'),
+  dye: () => dropper('#8fc0ff', '#2f74e6', '#1a46a8'),
+  dyepurple: () => dropper('#cfa0f4', '#8a3ccc', '#5a2090'),
+  dyepink: () => dropper('#ffbcdc', '#ff5fa8', '#c92f78'),
+  dyeblack: () => dropper('#7d778c', '#34303e', '#15121b'),
   sprinkles() {
     const z = seeded(21), C = ['#ff5fa2', '#ffd23f', '#4fc3f7', '#6fd36a', '#ff8a3a', '#a57cf0', '#ffffff'], bit = (x, y, w = 1.2) => { const a = z() * 180 | 0; return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a})">${p('M-4.500 -1.900H4.500Q6.400 0 4.500 1.900H-4.500Q-6.400 0 -4.500 -1.900z', C[z() * 7 | 0], `stroke-width="${w}"`)}</g>`; }; let s = '', o = '';
     for (let i = 0; i < 58; i++) s += bit(32 + z() * 44, 46 + z() * 62); [[91, 108], [103, 109], [97, 99], [110, 101]].forEach(([x, y]) => { o += bit(x, y, 2); });

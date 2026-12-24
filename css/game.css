@@ -154,7 +154,7 @@ button:disabled, .red:disabled, .hold:disabled, [aria-disabled=true]:is(#tly, #t
 #icing canvas { width: 100%; height: 34px; } #tops canvas { width: 54px; height: 44px; }
 #tops :is(#tset, #tfl) { background: #e9f8ff; font-size: 14px; line-height: 1.05; } #tly { display: flex; align-items: center; justify-content: center; gap: 6px; background: #ffd3e8; line-height: 1.05; } #tly svg { width: 40px; height: 34px; flex: none; } #tly[aria-disabled=true] svg { opacity: .45; } #tops #tfl[aria-pressed=true] { background: #dcf5d8; box-shadow: none; } #tops #tfl.need { background: var(--sun); box-shadow: inset 0 0 0 4px var(--red); }
 #coat [aria-pressed=true], #tops [aria-pressed=true] { background: var(--sun); box-shadow: inset 0 0 0 3px var(--red); }
-#flav { flex: 1.5 1 50%; } #flav button { padding: 3px; display: grid; place-items: center; } #flav i { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--ink); }
+#flav { flex: 1.5 1 50%; min-width: 0; } #flav button { padding: 3px; display: grid; place-items: center; } #flav i { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--ink); }
 #dc { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: left; } #dc span { display: grid; gap: 2px; } #dc small { font-size: 13px; } #dc:disabled { background: #eaf8ff; border-color: var(--ink); color: var(--ink); }
 #dc .th { position: relative; flex: none; width: 13px; height: 38px; border: 3px solid var(--ink); border-radius: 8px; background: #fff; overflow: hidden; } #dc u { position: absolute; left: 0; right: 0; bottom: 0; }
 #tops { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; } #tops button { flex: none; width: 78px; height: 74px; }
@@ -379,7 +379,7 @@ button:disabled, .red:disabled, .hold:disabled, [aria-disabled=true]:is(#tly, #t
   #was:not(.whole) canvas { height: 62px; } #was .got span:nth-child(n+3) { display: none; }
   #tray { min-height: 80px; } #tray button { width: 74px; height: 70px; } #tray svg { width: 64px; height: 64px; } #tray .all { height: 58px; }
 }
-@media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #coat > * { flex: 1 1 0; } #flav { flex: 1.4 1 0; } #flav button { min-height: 56px; } #flav i { width: 34px; height: 34px; } #icing canvas { height: 46px; } #icing button, #tops button { font-size: 15px; } #tops { flex-wrap: wrap; } #tops button { flex: 1 1 15%; height: 86px; } #coat { flex-wrap: nowrap; } #coat > button { flex: 1 1 0; } #flav button { min-width: 0; padding: 0; } #flav i { width: 30px; height: 30px; } #tops canvas { width: 80px; height: 56px; } }
+@media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #coat > * { flex: 1 1 0; } #coat #icing { flex: 1.25 1 0; } #coat #flav { flex: 1.65 1 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } #flav button { min-height: 44px; } #flav i { width: 28px; height: 28px; } #icing canvas { height: 46px; } #icing button, #tops button { font-size: 15px; } #tops { flex-wrap: wrap; } #tops button { flex: 1 1 15%; height: 86px; } #coat { flex-wrap: nowrap; } #coat > button { flex: 1 1 0; } #flav button { min-width: 0; padding: 0; } #flav i { width: 30px; height: 30px; } #tops canvas { width: 80px; height: 56px; } }
 @media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #doors { gap: 7px; } #doors button { grid-template-columns: none; align-content: center; justify-items: center; font-size: 14px; gap: 2px; min-height: 62px; padding: 3px 2px 7px; } #doors svg { width: 30px; height: 30px; } #doors small { left: 0; } }
 /* a tall, layered cake gets the middle of the Taste screen to itself, and the tasters stand on both sides */
 @media (min-width: 1000px) and (min-height: 560px) {
@@ -405,7 +405,7 @@ button:disabled, .red:disabled, .hold:disabled, [aria-disabled=true]:is(#tly, #t
   body:not(.dared)[data-ph=deco] #pip { display: none; } [data-ph=deco] #pipt { display: none; } [data-ph=deco] #pip { min-height: 0; padding: 2px; border: 0; background: none; box-shadow: none; }
   #dr { min-height: 26px; font-size: 13px; padding: 2px 22px 2px 6px; gap: 5px; } #dr u { width: 44px; height: 11px; } #rx #dr { display: none; } .dared #pip { row-gap: 2px; padding: 4px 8px; }
   #coat { gap: 4px; align-content: center; } #coat > * { flex: 1 1 30%; } #coat > button { flex: 1 1 40%; font-size: 13px; min-height: 40px; } #tly svg { width: 34px; height: 28px; } #dc { min-height: 40px; padding: 0 4px; gap: 4px; line-height: 1; } #dc .th { height: 30px; } #dc b { font-size: 13px; } #dc small { font-size: 11px; }
-  #icing, #flav { gap: 2px; } #flav { flex: 1.5 1 40%; align-items: center; } #flav button { min-height: 40px; padding: 0; border-width: 2px; } #flav i { width: 20px; height: 20px; } #icing button { min-height: 40px; font-size: 11px; padding: 0 2px 2px; } #icing canvas { height: 24px; }
+  #icing, #flav { gap: 2px; } #flav { flex: 1.5 1 40%; align-items: center; } #flav button { min-height: 40px; padding: 0; border-width: 2px; } #flav i { width: 24px; height: 24px; } #icing button { min-height: 40px; font-size: 11px; padding: 0 2px 2px; } #icing canvas { height: 24px; }
   #tops button { width: 62px; height: 54px; font-size: 11px; min-height: 0; } #tops canvas { width: 46px; height: 32px; } #tops button:nth-child(n+7) { width: 82px; } #tops :is(#tset, #tfl) { width: 84px; font-size: 13px; }
   #head { align-content: start; gap: 5px; overflow: hidden; }
   #steps button, #mb { min-height: 36px; font-size: 14px; gap: 3px; padding: 2px 3px; }
@@ -486,3 +486,5 @@ button:disabled, .red:disabled, .hold:disabled, [aria-disabled=true]:is(#tly, #t
 /* the tasting room keeps the same edges as the kitchen, so Settings and red stay put */
 @media (min-width: 720px) and (min-height: 560px) and (max-height: 770px), (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #res { padding: 8px 10px; } #res { grid-template-rows: auto auto auto auto minmax(110px, 1fr) auto; } }
 @media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #back2 { width: 100%; } #cut, #nx .red { min-height: 60px; } }
+/* phones: nine colors do not fit in a row, so they slide sideways, like the toppings */
+@media (max-width: 719px), (max-height: 559px) { #flav { overflow-x: auto; scrollbar-width: none; } #flav::-webkit-scrollbar { display: none; } #flav button { flex: 0 0 40px; } }

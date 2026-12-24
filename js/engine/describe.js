@@ -8,7 +8,8 @@
   TK.mixColor = mix;
   TK.colorOf = function (items) {
     var t = [0, 0, 0], w = 0;
-    for (var k in items) { var F = TK.foods[k], q = items[k] * F.g * (F.tint === undefined ? 1 : F.tint); hex(F.color).forEach(function (v, i) { t[i] += v * q; }); w += q; }
+    var dyes = TK.dyeColor(items);
+    for (var k in items) { var F = TK.foods[k], q = items[k] * F.g * (F.tint === undefined ? 1 : F.tint); (F.dye ? dyes : hex(F.color)).forEach(function (v, i) { t[i] += v * q; }); w += q; }
     return w ? t.map(function (v) { return v / w; }) : [240, 225, 190];
   };
   var TOAST = [[0.35, [226, 170, 92]], [1.3, [176, 104, 42]], [2.6, [92, 48, 22]], [5, [30, 22, 20]]];
