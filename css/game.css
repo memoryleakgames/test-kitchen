@@ -199,6 +199,9 @@ button:disabled, .red:disabled, .hold:disabled, [aria-disabled=true]:is(#tly, #t
 @keyframes bite { from { transform: translateY(95px) scale(1.5); } 60% { transform: translateY(8px) scale(1); opacity: 1; } to { transform: scale(.25); opacity: 0; } }
 @keyframes chew { to { transform: scale(1.03, .96); } }
 @keyframes yuck { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@keyframes whirl { to { transform: rotate(360deg); } }
+@keyframes woozy { 25% { transform: rotate(-5deg) translateX(-3px); } 75% { transform: rotate(5deg) translateX(3px); } }
+.whirl { transform-box: fill-box; transform-origin: center; animation: whirl 1.5s linear infinite; } .whirl.back { animation-direction: reverse; } .still .whirl { animation: none; }
 @keyframes hmm { 50% { transform: rotate(-5deg); } }
 @keyframes glad { 35% { transform: translateY(-12px); } 70% { transform: translateY(2px); } }
 /* the last slice, next to the new one */
@@ -488,3 +491,6 @@ button:disabled, .red:disabled, .hold:disabled, [aria-disabled=true]:is(#tly, #t
 @media (min-width: 720px) and (max-width: 999px) and (min-height: 560px) { #back2 { width: 100%; } #cut, #nx .red { min-height: 60px; } }
 /* phones: nine colors do not fit in a row, so they slide sideways, like the toppings */
 @media (max-width: 719px), (max-height: 559px) { #flav { overflow-x: auto; scrollbar-width: none; } #flav::-webkit-scrollbar { display: none; } #flav button { flex: 0 0 40px; } }
+/* nine doors on a small iPad held sideways */
+@media (min-width: 1000px) and (max-width: 1439px) { #doors { gap: 6px; } #doors button { font-size: 14.5px; gap: 4px; padding-inline: 2px; } #doors svg { width: 28px; height: 28px; } }
+@media (max-height: 420px) and (min-width: 560px) { #doors { gap: 2px; } #doors svg { width: 24px; height: 24px; } }

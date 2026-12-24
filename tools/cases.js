@@ -73,5 +73,5 @@ exports.HEAT = HEAT; exports.adds = adds; exports.bake = bake; exports.WELL = WE
 exports.list = function (TK) {
   return BAKES.map(function (b) { return { name: b[0], steps: adds(b[1]).concat(WELL, bake(b[2])), kind: b[3], lo: b[4], hi: b[5] }; })
     .concat(MIXES.map(function (b) { return { name: b[0], steps: hand(b[1]).concat(bake(b[2])), kind: b[3], fault: b[4], lo: b[5], hi: b[6] }; }))
-    .concat((TK.recipes || []).map(function (q) { return { name: "recipe " + q.name, steps: TK.recipeSteps(q), kind: q.makes, lo: 85 }; }));
+    .concat((TK.recipes || []).map(function (q) { return { name: "recipe " + q.name, steps: TK.recipeSteps(q), kind: q.gross ? ".*" : q.makes, lo: q.gross ? 0 : 85 }; }));
 };

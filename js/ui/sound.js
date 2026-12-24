@@ -74,6 +74,7 @@ const SND = {
     if (k === 'g') return tone([f, f * 1.25, f * 1.1, f * 1.35], .8, .3, { ...o, vowel: [300, 900] }); // mmm!
     if (m === 2) tone([f, f * 1.5, f * 1.7], .5, .3, o); else if (m === 1) tone([f, f * .92, f * 1.08], .55, .28, o); else { tone([f * 1.6, f * 1.1, f * .62], .7, .32, o); }
   },
+  dizzy(k) { const f = VOICE[k][1]; tone([f * 1.5, f * .8, f * 1.4, f * .75, f * 1.2, f * .6], 1.1, .3, { type: VOICE[k][0] === undefined ? 'sine' : VOICE[k][2], vowel: VOICE[k][0], wob: 9, soft: .05 }); },
   steam() { hiss(.8, .3, 5200, { type: 'highpass', rise: .1 }); tone([900, 1500], .7, .05); },
   sticker() { hiss(.05, .4, 1800); tone([500, 900], .1, .16, { at: .04 }); [784, 1047, 1319].forEach((f, i) => bell(f, .16 + i * .09, .13, .4)); },
   cheer() { [523, 659, 784, 1047].forEach((f, i) => bell(f, i * .11, .16, i === 3 ? .8 : .35)); },

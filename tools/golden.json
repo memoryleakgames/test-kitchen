@@ -288,6 +288,18 @@
   "recipe Apple Pecan Cake": [
    "cake",
    100
+  ],
+  "recipe Rotten Fruitcake": [
+   "cake",
+   41
+  ],
+  "recipe Swamp Nog Wobbler": [
+   "jello",
+   42
+  ],
+  "recipe Sock and Coal Stew": [
+   "stew",
+   32
   ]
  }
 }

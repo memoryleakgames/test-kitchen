@@ -89,13 +89,15 @@
    * var job = TK.rescue(plan); while (!job.next(10)) {}  job.best -> { plan, score, steps, ok, keep } */
   TK.rescue = function (plan, opt) {
     opt = opt || {};
+    var whole = plan, food = plan.steps.filter(function (s) { return s.do !== "add" || !TK.foods[s.what].taste.gross; }); // joke food comes out first. Nothing with it in can be saved
+    if (food.length < plan.steps.length && food.some(function (s) { return s.do === "add"; })) plan = { steps: food, o: plan.o };
     var OK = opt.ok || 65, width = opt.width || 8, depth = opt.depth || 9, keep = TK.odds(TK.totals(plan.steps)).slice(0, 2), seen = {}, base = 0, tried = 0;
     function look(p, steps, kind) { var j = score(p); tried++; var t = 0; j.faults.forEach(function (f, i) { t += f.cost * (i ? 0.75 : 1); }); return { plan: p, score: j.score, rank: 100 - t, // rank carries on below zero, so one hopeless dish can still beat another
        name: j.name, page: j.page, steps: steps, kind: kind }; }
-    var start = look(plan, 0), best = start, beam, todo = [], next = [], level = 0, job;
+    var start = look(whole, 0), best = start, beam, todo = [], next = [], level = 0, job;
     var fixed = { steps: TK.wellMixed(plan.steps), o: plan.o }; // first, the free fix: mix it properly
     if (start.score < OK) begin();
-    function begin() { var f = look(fixed, 1); base = f.rank; seen = {}; seen[key(plan)] = 1; level = 0; if (f.score > best.score) best = f; beam = [f]; expand();
+    function begin() { var f = look(fixed, 1); base = f.rank; seen = {}; seen[key(plan)] = seen[key(whole)] = 1; level = 0; if (f.score > best.score) best = f; beam = [f]; expand();
       // a cooler oven needs more time, so those two are also tried together
       if (HEATY.indexOf(start.page) >= 0 && plan.o.min) TK.heats.forEach(function (h) { if (h.tool === TK.heat(plan.o.heat).tool) TK.timesFor(plan.o.heat).forEach(function (m) { var q = { steps: plan.steps, o: Object.assign({}, plan.o, { heat: h.id, min: m }) }, id = key(q); if (m && !seen[id]) { seen[id] = 1; todo.push([q, 1, "heat"]); } }); }); }
     function key(p) { var r = TK.totals(p.steps); return Object.keys(r).sort().map(function (k) { return k + r[k]; }).join() + p.o.pan + p.o.heat + p.o.min; }

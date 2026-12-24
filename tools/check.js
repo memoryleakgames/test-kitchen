@@ -64,7 +64,9 @@ if (on("packs")) { // each pack recipe with one thing wrong must go wrong for th
     if (c[4]) ok(j.score >= c[4], c[0] + " is still fine: " + j.score);
   });
   TK.recipes.forEach(function (q) { var o = TK.safePlan({ steps: TK.recipeSteps(q).filter(function (x) { return !/pan|cook|flip|wrap/.test(x.do); }), o: q.o }); ok(o && o.o.pan === q.o.pan && o.o.heat === q.o.heat && o.o.min === q.o.min, "the kitchen can set up " + q.name); });
-  TK.recipes.forEach(function (q) { var j = TK.judge(TK.make({ steps: TK.recipeSteps(q).filter(function (x) { return !/pan|cook|flip|wrap/.test(x.do); }), o: q.o })), f = j.faults.filter(function (f) { return f.cost > 2.5 && TK.shades[f.id]; }); ok(!f.length, q.name + " was followed exactly, so nothing should be marked down: " + f.map(function (f) { return f.id + " " + f.cost.toFixed(1); }).join(", ")); });
+  TK.recipes.forEach(function (q) { if (q.gross) return; var j = TK.judge(TK.make({ steps: TK.recipeSteps(q).filter(function (x) { return !/pan|cook|flip|wrap/.test(x.do); }), o: q.o })), f = j.faults.filter(function (f) { return f.cost > 2.5 && TK.shades[f.id]; }); ok(!f.length, q.name + " was followed exactly, so nothing should be marked down: " + f.map(function (f) { return f.id + " " + f.cost.toFixed(1); }).join(", ")); });
+  TK.recipes.filter(function (q) { return q.gross; }).forEach(function (q) { var j = TK.judge(TK.cook(TK.recipeSteps(q))); ok(j.page === "humbug" && j.score < 65, q.name + " is meant to be awful"); });
+  Object.keys(TK.humbug).forEach(function (k) { var it = {}; it[k] = 1; var j = TK.judge(TK.make(plan(C.plus(C.CAKE, it), "cake", "medium", 30))); ok(j.page === "humbug" && TK.pip[k] && TK.humbug[k].petra.split(" ").length <= 14, "one " + k + " is enough to make them dizzy"); });
   done(C.slips.length + " ways to slip up on a pack recipe");
 }
 if (on("batches") || on("cases")) { // any size of batch has a heat and a time that bakes it through.
@@ -140,7 +142,7 @@ if (on("coach")) {
     var it = {}, keys = Object.keys(TK.foods); for (var y = 0; y < 2 + rnd() * 4; y++) it[keys[(rnd() * keys.length) | 0]] = 1 + ((rnd() * 4) | 0);
     var pl = plan(it, rnd() < 0.5 ? "cake" : "sheet", ["low", "medium", "inferno"][(rnd() * 3) | 0], [10, 20, 30, 45][(rnd() * 4) | 0], []), t0 = Date.now(), job = TK.rescue(pl); job.next(); var x = job.best;
     slow = Math.max(slow, Date.now() - t0); most = Math.max(most, job.tried()); if (!x.ok) { fail++; if (verbose) console.log("     closest " + x.score + " for " + JSON.stringify(it)); }
-    var odd = TK.oddest(it); if (odd) ok(TK.totals(x.plan.steps)[odd] > 0, "keeps the strangest ingredient: " + JSON.stringify(it));
+    var odd = TK.oddest(it); if (odd && !TK.gross(it)) ok(TK.totals(x.plan.steps)[odd] > 0, "keeps the strangest ingredient: " + JSON.stringify(it));
   }
   ok(fail <= R * 0.1, fail + " of " + R + " random disasters could not be rescued"); done("rescued " + (R - fail) + " of " + R + " random disasters, at most " + most + " remakes and " + slow + " ms");
 }
