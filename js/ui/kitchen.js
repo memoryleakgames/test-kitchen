@@ -415,6 +415,11 @@ let optFrom=null;
 function settings(on){if(on===!$('opt').hidden)return;letGo();paused=on;if(on)optFrom=document.activeElement;$('opt').hidden=!on;for(const n of document.querySelector('main').children)if(n!==$('opt'))n.inert=on;if(on){$('opc').focus({preventScroll:true});$('opt').scrollTop=0}else(optFrom&&optFrom.isConnected&&optFrom!==document.body?optFrom:$('mb')).focus({preventScroll:true})}
 $('mb').onclick=()=>settings(true);$('opc').onclick=()=>settings(false);
 const FS=document.documentElement;$('fu').hidden=!FS.requestFullscreen;$('fu').onclick=()=>{document.fullscreenElement?document.exitFullscreen():FS.requestFullscreen().catch(()=>{})};
+// Add to Home Screen. Only an iPhone or iPad needs the steps (iPads call themselves Macs); other browsers hand us their own install question
+const onHome=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;let askHome=null;
+$('hs').hidden=onHome||!apple;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();askHome=e;$('hs').hidden=false});addEventListener('appinstalled',()=>{askHome=null;$('hs').hidden=true});
+$('hs').onclick=()=>{if(askHome){askHome.prompt();askHome=null;$('hs').hidden=true;return}const p=$('hsp');p.hidden=!p.hidden;$('hs').setAttribute('aria-expanded',!p.hidden);if(!p.hidden)p.scrollIntoView({block:'nearest'})};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.closest('#ing,#tray,.hold')&&!['cut','go','ne','em'].includes(b.id))SND.tap()},true);
 // ---- keyboard and controller: arrows or the D-pad move between buttons, Esc or B goes back, P or Start opens Settings
 function backOut(){if(!$('opt').hidden)settings(false);else if(!$('fix').hidden)$('fn').click();else if(!$('nb').hidden)$('nbc').click();else if(!$('pg').hidden)$('pgc').click();else if(!$('ask').hidden)$('askx').click();else if(!$('inb').hidden)$('ix').click();else if(ph==='rk')($('rkb').hidden?$('rkg'):$('rkb')).click();else if(ph==='bk')$('bc').click();else if(ph==='da')$('dac').click();else if(ph==='rl')$('rc').click();else if(open)$('sx').click()}

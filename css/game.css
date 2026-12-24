@@ -101,6 +101,8 @@ body:not([data-ph=gather], .pantry) #shelf, body:not([data-ph=gather], [data-ph=
 
 /* settings */
 #opt { z-index: 8; font-size: calc(16px * var(--rt)); } #opt .hd { position: sticky; top: -16px; background: var(--pap); margin: -16px -16px 0; padding: 12px 16px 8px; z-index: 1; } #opc { min-width: 90px; }
+#hsp { background: var(--sun); border: 3px solid var(--ink); border-radius: 14px; padding: 8px 14px; } #hsp p { margin: 4px 0; } #hsp svg { width: 1.3em; height: 1.3em; vertical-align: -.25em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#hs[hidden], #hsp[hidden] { display: none; }
 .ml-settings label { border: 3px solid var(--ink) !important; border-radius: 14px; color: var(--ink) !important; } .ml-settings label:has(input:checked) { background: var(--sun) !important; } .ml-settings input { accent-color: var(--red); }
 
 /* the counter: what you gathered and haven't poured in yet */
